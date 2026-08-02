@@ -1,0 +1,74 @@
+{
+  "_comment": "Representative response from GET https://orthocal.info/api/gregorian/2026/06/18/ . Reading 'passage' arrays are truncated to two verses each for brevity; the live API returns the full passage. This file documents the shape OrthocalParser consumes.",
+  "pascha_distance": 67,
+  "julian_day_number": 2461210,
+  "year": 2026,
+  "month": 6,
+  "day": 18,
+  "weekday": 4,
+  "tone": 1,
+  "titles": [
+    "Thursday of the 3rd week after Pentecost"
+  ],
+  "summary_title": "Martyr Leontius and Companions",
+  "feast_level": 0,
+  "feast_level_description": "Liturgy",
+  "feasts": null,
+  "fast_level": 3,
+  "fast_level_desc": "Apostles Fast",
+  "fast_exception": 1,
+  "fast_exception_desc": "Wine and Oil are Allowed",
+  "saints": [
+    "Martyr Leontius and Companions"
+  ],
+  "service_notes": null,
+  "abbreviated_reading_indices": [0, 1],
+  "readings": [
+    {
+      "source": "Epistle",
+      "book": "Apostol",
+      "description": "",
+      "display": "Romans 8.22-27",
+      "short_display": "Rom 8.22-27",
+      "passage": [
+        {
+          "book": "ROM",
+          "chapter": 8,
+          "verse": 22,
+          "content": "For we know that the whole creation groaneth and travaileth in pain together until now.",
+          "paragraph_start": false
+        },
+        {
+          "book": "ROM",
+          "chapter": 8,
+          "verse": 23,
+          "content": "And not only they, but ourselves also, which have the firstfruits of the Spirit, even we ourselves groan within ourselves, waiting for the adoption, to wit, the redemption of our body.",
+          "paragraph_start": false
+        }
+      ]
+    },
+    {
+      "source": "Gospel",
+      "book": "Matthew",
+      "description": "",
+      "display": "Matthew 10.23-31",
+      "short_display": "Matt 10.23-31",
+      "passage": [
+        {
+          "book": "MAT",
+          "chapter": 10,
+          "verse": 23,
+          "content": "But when they persecute you in this city, flee ye into another: for verily I say unto you, Ye shall not have gone over the cities of Israel, till the Son of man be come.",
+          "paragraph_start": false
+        },
+        {
+          "book": "MAT",
+          "chapter": 10,
+          "verse": 24,
+          "content": "The disciple is not above his master, nor the servant above his lord.",
+          "paragraph_start": false
+        }
+      ]
+    }
+  ]
+}

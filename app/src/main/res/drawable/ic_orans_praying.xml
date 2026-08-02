@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A stylized "orans" figure: standing upright with both hands lifted in prayer —
+  the ancient posture of stillness and supplication. Used as the meditative
+  loading indicator while a catalog item is fetched. Tintable.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96"
+    android:tint="?attr/colorPrimary">
+
+    <!-- halo -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="2"
+        android:strokeAlpha="0.55"
+        android:pathData="M48,20 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+    <!-- head -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M48,14 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <!-- body / robe -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M48,22 C42,22 38,26 38,33 L36,72 C36,76 40,78 48,78 C56,78 60,76 60,72 L58,33 C58,26 54,22 48,22 Z" />
+    <!-- left raised arm -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M40,34 C34,33 28,30 25,24 L29,21 C32,26 37,29 41,30 Z" />
+    <!-- right raised arm -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M56,34 C62,33 68,30 71,24 L67,21 C64,26 59,29 55,30 Z" />
+</vector>

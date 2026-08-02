@@ -1,0 +1,100 @@
+<resources>
+    <string name="app_name">Simple Orthodoxy</string>
+
+    <string name="main_intro">A home-screen widget showing the day\'s Orthodox fasting, feasts, saints, and scripture readings from orthocal.info.</string>
+    <string name="main_add_widget">Add widget to home screen</string>
+    <string name="main_pin_hint">After tapping, confirm the placement on your home screen. You can also long-press the home screen and pick Simple Orthodoxy from the widget list.</string>
+    <string name="main_pin_unsupported">Your launcher doesn\'t support adding widgets from here. Long-press your home screen and choose Simple Orthodoxy from the widget list.</string>
+    <string name="notif_channel_name">Daily calendar</string>
+    <string name="notif_channel_desc">A daily summary of fasting, feasts, and saints.</string>
+    <string name="notif_hours_channel_name">Prayer hours</string>
+    <string name="notif_hours_channel_desc">A reminder at each of the canonical prayer hours.</string>
+    <string name="main_notif_heading">Daily notification</string>
+    <string name="main_notif_switch">Notify me each day</string>
+    <string name="main_notif_time">Time: %1$s</string>
+    <string name="main_notif_denied">Notification permission denied. Enable it in system settings.</string>
+
+    <string name="main_edit_heading">Edit your widgets</string>
+    <string name="main_edit_widget">Widget %1$d — %2$s</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_widgets">Widgets</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_icons">Icons</string>
+    <string name="nav_saints">Saints</string>
+    <string name="nav_open">Open navigation drawer</string>
+    <string name="nav_close">Close navigation drawer</string>
+    <string name="nav_header_subtitle">Orthodox calendar for the day</string>
+    <string name="home_error">Couldn\'t reach orthocal.info. Check your connection and try again.</string>
+    <string name="home_retry">Retry</string>
+    <string name="home_empty">No calendar information available for this day.</string>
+    <string name="home_prev_day">Previous day</string>
+    <string name="home_next_day">Next day</string>
+    <string name="home_today">Today</string>
+    <string name="home_pick_date">Pick a date</string>
+
+    <string name="main_hours_heading">Prayer hours</string>
+    <string name="main_hours_notify">Notify me at each hour</string>
+    <string name="hour_first">First Hour</string>
+    <string name="hour_third">Third Hour</string>
+    <string name="hour_sixth">Sixth Hour</string>
+    <string name="hour_ninth">Ninth Hour</string>
+
+    <string name="catalog_empty">Nothing here yet.</string>
+    <string name="catalog_error">Couldn\'t load this. Check your connection and try again.</string>
+    <string name="catalog_loading">In stillness, waiting…</string>
+    <string name="catalog_image_desc">Illustration</string>
+    <string name="catalog_retry">Retry</string>
+    <string name="catalog_follow">Follow</string>
+    <string name="catalog_unfollow">Following</string>
+    <string name="catalog_followed_toast">Added to your favorites</string>
+    <string name="catalog_unfollowed_toast">Removed from your favorites</string>
+    <string name="catalog_favorites_header">Favorites</string>
+    <string name="catalog_all_header">All</string>
+    <string name="catalog_add_favorite">Add to favorites</string>
+    <string name="catalog_remove_favorite">Remove from favorites</string>
+
+    <string name="notif_follow_channel_name">Followed days</string>
+    <string name="notif_follow_channel_desc">Alerts when a saint or icon you follow is commemorated.</string>
+    <string name="notif_follow_title">Commemorated today</string>
+
+    <string name="main_follow_heading">Followed saints &amp; icons</string>
+    <string name="main_follow_notify">Alert me when one is commemorated</string>
+    <string name="main_follow_summary">Star a saint or icon to follow it. You\'ll get one daily alert when any you follow is commemorated.</string>
+
+    <string name="widget_description">Orthodox calendar: fasting, feasts, saints, and readings.</string>
+    <string name="widget_loading_title">Loading…</string>
+    <string name="widget_empty_body">No sections selected. Tap and reconfigure the widget.</string>
+    <string name="widget_error_title">Unable to load</string>
+    <string name="widget_error_body">Could not reach orthocal.info. Tap to retry.</string>
+
+    <string name="config_title">Orthocal Widget</string>
+    <string name="config_calendar_heading">Calendar</string>
+    <string name="config_calendar_gregorian">New Calendar (Gregorian)</string>
+    <string name="config_calendar_julian">Old Calendar (Julian)</string>
+    <string name="config_appearance_heading">Appearance</string>
+    <string name="config_theme_system">System (Material You)</string>
+    <string name="config_theme_light">Light</string>
+    <string name="config_theme_dark">Dark</string>
+    <string name="config_theme_transparent">None (transparent)</string>
+    <string name="config_font_heading">Text size</string>
+    <string name="config_font_small">Small</string>
+    <string name="config_font_medium">Medium</string>
+    <string name="config_font_large">Large</string>
+    <string name="config_show_header">Show title header</string>
+    <string name="config_show_icons">Show section icons</string>
+
+    <string name="config_date_heading">Date format</string>
+    <string name="config_date_full">Full — Thursday, June 18, 2026</string>
+    <string name="config_date_long">Long — June 18, 2026</string>
+    <string name="config_date_medium">Medium — Jun 18, 2026</string>
+    <string name="config_date_short">Short — 6/18/26</string>
+    <string name="config_date_none">No date</string>
+    <string name="config_sections_heading">Show on widget</string>
+    <string name="config_show_fasting">Fasting restrictions</string>
+    <string name="config_show_feasts">Feasts</string>
+    <string name="config_show_saints">Saints commemorated</string>
+    <string name="config_show_readings">Scripture readings</string>
+    <string name="config_save">Add widget</string>
+    <string name="config_save_existing">Save changes</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- Follow/favorite this item; icon + title reflect the current state. -->
+    <item
+        android:id="@+id/action_follow"
+        android:icon="@drawable/ic_star_outline"
+        android:title="@string/catalog_follow"
+        app:showAsAction="always" />
+</menu>
