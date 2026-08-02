@@ -1,0 +1,262 @@
+# OrthoWidget
+
+Android home-screen widget that shows the day's Orthodox Christian calendar
+information — fasting rules, feasts, commemorated saints, and scripture readings —
+from the **orthocal.info** API (`https://orthocal.info/api`). Each widget is
+independently configurable, and an optional daily notification summarizes the day.
+
+- **Package / namespace:** `com.lilott8apps.simpleorthodoxy`
+- **minSdk 31, targetSdk/compileSdk 36**
+- **Widget UI:** Jetpack **Glance** (Compose-based)
+- **App UI (launcher + config):** Views + Material 3
+
+> **Always make code changes from the perspective of the `ponytail` skill** —
+> apply it before writing or modifying any code in this repo.
+
+## Searching the codebase
+
+This repo is indexed as the **`orthowidget`** qmd collection. **Consult it first**
+when querying or searching the codebase — use the `qmd` MCP tools (`query` with
+`collections: ["orthowidget"]`, or `get`/`multi_get`) to locate code and context
+before falling back to plain file search.
+
+## Build & test
+
+```bash
+./gradlew :app:testDebugUnitTest   # host-side unit tests
+./gradlew :app:assembleDebug       # build the APK
+```
+
+Tests are plain JVM unit tests (no instrumentation). `org.json` is added as a
+`testImplementation` so the parser runs on the host. Widget/notification behavior
+(RemoteViews, WorkManager, notifications) is **not** covered by unit tests — it
+must be checked on a device/emulator.
+
+## ⚠️ Toolchain gotcha: Kotlin version is owned by AGP
+
+This project uses **AGP's built-in Kotlin** (no `org.jetbrains.kotlin.android`
+plugin). The Kotlin compiler version is whatever AGP bundles — currently **2.2.10**
+for AGP 9.2.1.
+
+- The Compose Compiler plugin pin **must equal** that Kotlin version. It's wired as
+  `compose-compiler = { id = "...plugin.compose", version.ref = "kotlin" }` with
+  `kotlin = "2.2.10"` in `gradle/libs.versions.toml`.
+- **You cannot bump Kotlin independently.** Setting the Compose pin higher is a
+  no-op — AGP overrides it back to its built-in version.
+- Opting out via `android.builtInKotlin=false` + the standard Kotlin plugin
+  fails ("plugin already on the classpath with an unknown version").
+- To actually move to a newer Kotlin, bump **AGP** to a release whose built-in
+  Kotlin is that version. As of this writing, no AGP release (incl.
+  `9.4.0-alpha01`) bundles Kotlin 2.4.0 — they all still ship 2.2.10.
+
+### KSP under built-in Kotlin
+
+Room's annotation processor runs via **KSP**, which registers its generated
+sources through the `kotlin.sourceSets` DSL — and built-in Kotlin forbids that
+("Using kotlin.sourceSets DSL to add Kotlin sources is not allowed"). The fix is
+`android.disallowKotlinSourceSets=false` in `gradle.properties` (currently an
+*experimental* flag; it prints a warning but works). The KSP plugin version is
+`<kotlin>-<ksp>` and its kotlin half **must equal** AGP's built-in Kotlin
+(`2.2.10-…`), same rule as the Compose pin.
+
+## Architecture
+
+Data flows: **API → parse → cache → format → render**. The render targets (widget,
+notification) share the same data, caching, and formatting layers.
+
+### `data/` — data, caching, config
+- `OrthoDay` / `Reading` — domain model (only the fields the app uses).
+- `OrthocalApiClient` (`DaySource`) — fetches raw JSON via `HttpURLConnection`.
+  Two calendars: `gregorian` (New) and `julian` (Old).
+- `OrthocalParser` — JSON → `OrthoDay`. Pure, host-testable (uses `org.json`).
+- `OrthoRepository` — the cache orchestrator. **Three caching layers:**
+  1. **In-memory** parsed `OrthoDay` (process-wide singleton via `create()`), so
+     repeated renders (cosmetic config changes) skip disk + JSON parse.
+  2. **On-disk** `DayCache` — raw JSON keyed by `calendar` + date, via
+     `KeyValueStore`/`PrefsKeyValueStore` (SharedPreferences).
+  3. Net effect: **at most one successful network call per calendar per date.**
+     Only successful, parseable responses are cached, so failures retry. (Home
+     can browse arbitrary dates, so "date" means the requested one, not today.)
+- `WidgetConfig` + `WidgetPreferences` — per-`appWidgetId` settings
+  (SharedPreferences). Enums: `WidgetTheme` (System/Light/Dark/Transparent),
+  `DateStyle` (Full/Long/Medium/Short/None, mapping to `java.text.DateFormat`),
+  `FontScale`.
+- `NotificationPreferences` — global notification on/off + time.
+- `Hour` — enum of the four canonical prayer hours (`FIRST`/`THIRD`/`SIXTH`/`NINTH`),
+  each carrying a default time of day.
+- `HourTextProvider` + `FixedHourTextProvider` + `HourText` — pluggable source for
+  the per-hour text. The interface is a deliberate seam: the real source (bundled
+  SQLite or a remote API) is undecided, so `FixedHourTextProvider` returns
+  placeholder words (`"first"`/`"third"`/`"sixth"`/`"ninth"`) for now. Swap the
+  implementation in the `HourText` holder to change the source in one place.
+- `HoursPreferences` — per-`Hour` user-chosen time plus a global "notify at each
+  hour" toggle (SharedPreferences; mirrors `NotificationPreferences`).
+
+### `widget/` — Glance widget
+- `OrthoGlanceWidget` (`GlanceAppWidget`) + `OrthoGlanceWidgetReceiver`. Responsive
+  via `SizeMode.Responsive` (compact / medium / large size buckets).
+- `WidgetTextFormatter` — `OrthoDay` + `WidgetConfig` → `WidgetContent`
+  (title + typed `WidgetSection`s). Pure, host-testable. Reused by notifications.
+- `WidgetUi` — the Glance composables; theme colors, tinted section icons,
+  size-aware section trimming.
+- `RefreshScheduler` + `WidgetRefreshWorker` — WorkManager refresh: daily at local
+  midnight (network-constrained, so it fires on reconnect after offline/airplane),
+  on timezone/clock change (`TimeChangeReceiver`), and a retry on connectivity.
+- Section icons (`ic_section_*`) are tintable vector drawables.
+
+### `data/catalog/` — browsable Icons & Saints catalogs
+Backs the **Icons** and **Saints** hamburger panes. A single pre-seeded **Room**
+DB (`assets/catalog.db`, loaded via `createFromAsset`) holds both, distinguished
+by a `category` column.
+- `CatalogEntryEntity` / `CatalogDao` / `CatalogDatabase` — Room layer.
+  ⚠️ **`CatalogEntryEntity` is the only thing coupled to the shipped DB's exact
+  columns** (createFromAsset validates them at runtime) — its column names are an
+  **assumed schema** pending the real `.db`; adjust there and nowhere else.
+  Room's schema is exported to `app/schemas/` (`ksp { room.schemaLocation }`),
+  which carries the identity hash the prepackaged DB must match.
+- **Seed DB:** a throwaway `app/src/main/assets/catalog.db` (20 saints + 15
+  icons, all pre-cached so the full list→tap→loading→content flow works offline)
+  is generated by `tools/seed_catalog.py`. The script copies Room's exported
+  `createSql` + `room_master_table` identity hash + `user_version=1` so Room
+  accepts it. **Re-run the script after any `CatalogEntryEntity` change** (refresh
+  the hash/SQL from `app/schemas/.../1.json`), then replace with the real catalog.
+  `CatalogDatabase.create` falls back to an empty DB if the asset is missing.
+- `CatalogRepository` (mirrors `OrthoRepository`) — **DB-first** detail reads:
+  fresh cache (younger than `CACHE_TTL_MILLIS`, 14 days) is served as-is;
+  never-cached or expired rows are fetched via `CatalogDetailSource`, written back
+  with a timestamp, and returned. A failed refresh **falls back to stale content**
+  if present, else throws. All DB + network on `Dispatchers.IO`. Host-testable via
+  the injectable `now` clock + faked DAO/source.
+- `CatalogApiClient` (`CatalogDetailSource`) + `CatalogDetailParser` — fetch/parse
+  the per-item detail. ⚠️ The detail endpoint/host and response shape are **not
+  yet pinned down**; the parser reads the first present of a few likely keys and
+  the client resolves the row's `api_path` (absolute URL used as-is). Tighten both
+  once a sample response is in hand.
+
+### Favorites / follow + commemoration alerts
+A single **star** = favorite *and* follow (one combined action). Following an item
+makes it eligible for a daily alert when it's commemorated.
+- `data/FollowPreferences` — followed item ids + a global "alert me" boolean
+  (SharedPreferences). ⚠️ Deliberately **outside** `catalog.db` so swapping the
+  seeded catalog never wipes the user's favorites. Keyed by catalog item id.
+- `notify/FollowMatcher` — **pure, host-testable.** The catalog rows carry no
+  dates, so "is it their day?" is answered by **token-matching** a followed item's
+  name against the day's `titles`/`feasts`/`saints` from orthocal (which already
+  computes movable feasts). A match needs **all** significant name tokens present
+  (stopwords incl. "st"/"saint"/"holy" dropped) → precision over recall; very
+  differently-worded entries (some icons) may miss. This is the chosen tradeoff.
+- `notify/FollowAlertScheduler` + `FollowAlertWorker` — daily chained job
+  (mirrors `NotificationScheduler`/`DailyNotificationWorker`) that loads today's
+  `OrthoDay`, matches follows, and posts **one** alert listing them. Fires at the
+  daily-notification time (reuses `NotificationPreferences` time; no separate
+  picker) but is **independent of the daily-notification toggle** — gated only by
+  `FollowPreferences.alertsEnabled`. New channel `followed_days`. Re-armed by
+  `BootReceiver`; rescheduled when the alert toggle flips (toggling an individual
+  follow just calls `reschedule`, a no-op when alerts are off).
+  ⚠️ **Unverified end-to-end** — nothing here is unit-testable (WorkManager +
+  notifications), and with the throwaway seed catalog the matcher may never fire.
+  Confirm on-device once the real catalog lands; see `docs/ROADMAP.md`.
+  ⚠️ Hardcodes `useJulian = false`, so Old Calendar followers alert 13 days off.
+
+### `ui/catalog/` — catalog UI (Views)
+- `AlphabetScrollView` — self-contained compound view: a `RecyclerView`
+  (`CatalogAdapter`) plus an `AlphabetIndexBar` A–Z fast-scroll rail, with its own
+  loading/empty/message states. Owning its children means the two pane instances
+  (Icons, Saints) coexist without view-id collisions. Lazy-loaded on first reveal
+  by `MainActivity.loadCatalog`. Rows have **no star**: a row tap opens the item,
+  a **long-press** raises a one-item favorites popup (`MainActivity.showFavoriteMenu`).
+  **Favorited items float to the top** — the adapter keeps the alphabetical base
+  and applies a *stable* favorites-first sort (`resort()`), so each group stays
+  A→Z. `isFollowed` supplies order; `refresh()` re-sorts on return from detail
+  (`MainActivity.onResume`).
+- `CatalogDetailActivity` — opened on item tap. Inflates immediately, shows the
+  **orans** (`ic_orans_praying`, a pulsing standing-in-prayer figure) meditative
+  loading state, then renders content + a Coil-loaded image when the repository
+  returns. Has loading/content/error(retry) states. A toolbar **star** menu item
+  (`catalog_detail_menu`) toggles follow.
+
+### `notify/` — notifications
+- `OrthoNotifications` — builds/posts the notifications (daily summary reuses
+  `WidgetTextFormatter`; `showHour` posts a single prayer-hour reminder using the
+  `HourText` provider; `showFollowAlert` lists followed items commemorated today).
+  Owns three channels: `daily_calendar`, `prayer_hours`, and `followed_days`.
+- `NotificationScheduler` + `DailyNotificationWorker` — WorkManager job that chains
+  itself to the user's chosen time each day.
+- `HoursNotificationScheduler` + `HourNotificationWorker` — one unique chained
+  WorkManager job **per `Hour`** (the hour name is passed as input data). Each fire
+  posts the reminder and re-chains that hour for the next day. `reschedule` rebuilds
+  all four (or cancels when the toggle is off); `scheduleOne` is used when a single
+  hour's time changes. Reuses `NotificationScheduler.nextOccurrenceDelayMillis`.
+  Timing is WorkManager-approximate (subject to Doze), matching the daily notif.
+- `BootReceiver` — on `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`, calls
+  `NotificationScheduler.reschedule` + `HoursNotificationScheduler.reschedule` to
+  re-arm both schedules (both are pref-guarded/idempotent). **By design it does NOT
+  re-arm after a user force-stop** — that deliberately kills scheduled work and we
+  honor it; only reboots/updates restore.
+
+### App UI
+- `MainActivity` — a `DrawerLayout` shell (hamburger via `ActionBarDrawerToggle`)
+  with five swappable panes toggled by visibility (`showPane`), not fragments —
+  Home, Widgets, Icons, Saints, Settings (the catalog panes are described above):
+  - **Home** — the selected day's calendar content, fetched off the main thread via
+    the shared pipeline (`OrthoRepository.load(y, m, d)` → `WidgetTextFormatter.format`)
+    and rendered as Material cards (`item_day_section`); loading/error/content states.
+    **Any date is browsable:** a horizontal fling steps ±1 day (`attachDaySwipe`), the
+    toolbar calendar icon opens a `MaterialDatePicker`, and a "Today" action (hidden
+    while already on today) returns. Both toolbar items live in `home_menu` and are
+    shown only on this pane. `selectedDate` is a `Calendar` snapshotted per load so a
+    tap mid-fetch can't swap what renders; `Calendar.MONTH` is zero-based and the
+    repository/API want 1-12. Home and both notification workers are **Gregorian**
+    (`WidgetConfig()` default) — the Julian choice is per-widget only; there is no
+    app-global calendar setting.
+  - **Widgets** — pin-a-widget + the "edit existing widgets" list.
+  - **Settings** — the daily-notification toggle/time and the "Prayer hours" card
+    (per-hour time pickers + provider text + a notify toggle, rows built at runtime
+    from `Hour.entries`). The notify toggle requests POST_NOTIFICATIONS and drives
+    `HoursNotificationScheduler`; changing a single hour's time reschedules just that
+    hour. Also the **"Followed saints & icons"** card — a single global toggle
+    (requests POST_NOTIFICATIONS, drives `FollowAlertScheduler`).
+- `OrthoWidgetConfigureActivity` — the widget configuration screen.
+- `OrthoApp` — `Application`; applies Material You dynamic color, holds a
+  process-wide `appScope`.
+
+## Non-obvious behaviors (read before changing these)
+
+- **Glance config must be read inside the composition.** `OrthoGlanceWidget`
+  reads `WidgetPreferences.load(...)` *inside* `provideContent { }`, not before it.
+  Reading config before `provideContent` captures stale values, so setting changes
+  wouldn't appear on refresh. The data fetch (the only thing affected by the
+  calendar choice) stays outside.
+- **Refresh-on-save is in-process, not WorkManager.** `OrthoWidgetConfigureActivity`
+  renders via `lifecycleScope` + `updateAll(...)` and only calls `finish()` after
+  the render is pushed (with a timeout guard). This is what makes saves feel
+  instant; routing saves through WorkManager added perceptible latency.
+- **Avoid `getGlanceIdBy(...)` in fire-and-forget scopes** — it can throw and the
+  exception is swallowed, silently skipping the update. Use `updateAll(context)`.
+- **Date formatting is locale-aware** (`DateFormat` styles). Locale-sensitive tests
+  pass `Locale.US` for determinism.
+- **`MainActivity`'s `DrawerLayout` must NOT set `fitsSystemWindows="true"`.** With
+  targetSdk 36 edge-to-edge is forced; `fitsSystemWindows` on the `DrawerLayout`
+  installs its own inset listener that *consumes* the insets, so child
+  `OnApplyWindowInsetsListener`s never fire and content draws under the status bar.
+  Instead `applyEdgeToEdgeInsets()` pads the app bar (top) and content (bottom), and
+  pads the `NavigationView` header manually — `NavigationView` only insets its menu
+  items, not the header.
+
+## Examples
+
+See `docs/` for a representative API response and the rendered widget/notification
+output it produces:
+- `docs/sample-api-response.json`
+- `docs/EXAMPLES.md`
+
+## Where things stand
+
+`docs/ROADMAP.md` is the current state of play — read it before picking up work.
+The short version: the calendar core (fetch → cache → format → widget/notification)
+is finished and tested, but the **Icons, Saints, prayer-hours, and followed-saint
+alert features are working shells over placeholder data**. All four unblock together
+once the real catalog and detail endpoint are pinned down. Don't add configuration
+on top of them until they're proven to work with real content.
+
+`README.md` is the public-facing description of what the app does.
