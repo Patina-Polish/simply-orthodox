@@ -1,4 +1,4 @@
-# Simple Orthodoxy
+# Simply Orthodox
 
 An Android home-screen widget showing the day's Orthodox Christian calendar —
 fasting rules, feasts, commemorated saints, and scripture readings — sourced from
@@ -69,7 +69,7 @@ verified on a device or emulator.
 
 | | |
 |---|---|
-| Package | `com.lilott8apps.simpleorthodoxy` |
+| Package | `com.lilott8apps.simplyorthodox` |
 | minSdk / targetSdk | 31 / 36 |
 | Widget UI | Jetpack Glance (Compose) |
 | App UI | Views + Material 3 with dynamic color |

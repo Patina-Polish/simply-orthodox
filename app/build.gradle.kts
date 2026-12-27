@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.lilott8apps.simpleorthodoxy"
+    namespace = "com.lilott8apps.simplyorthodox"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -13,7 +13,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.lilott8apps.simpleorthodoxy"
+        applicationId = "com.lilott8apps.simplyorthodox"
         minSdk = 31
         targetSdk = 36
         versionCode = 1

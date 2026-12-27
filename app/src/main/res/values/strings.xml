@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">Simple Orthodoxy</string>
+    <string name="app_name">Simply Orthodox</string>
 
     <string name="main_intro">A home-screen widget showing the day\'s Orthodox fasting, feasts, saints, and scripture readings from orthocal.info.</string>
     <string name="main_add_widget">Add widget to home screen</string>
-    <string name="main_pin_hint">After tapping, confirm the placement on your home screen. You can also long-press the home screen and pick Simple Orthodoxy from the widget list.</string>
-    <string name="main_pin_unsupported">Your launcher doesn\'t support adding widgets from here. Long-press your home screen and choose Simple Orthodoxy from the widget list.</string>
+    <string name="main_pin_hint">After tapping, confirm the placement on your home screen. You can also long-press the home screen and pick Simply Orthodox from the widget list.</string>
+    <string name="main_pin_unsupported">Your launcher doesn\'t support adding widgets from here. Long-press your home screen and choose Simply Orthodox from the widget list.</string>
     <string name="notif_channel_name">Daily calendar</string>
     <string name="notif_channel_desc">A daily summary of fasting, feasts, and saints.</string>
     <string name="notif_hours_channel_name">Prayer hours</string>

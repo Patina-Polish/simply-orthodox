@@ -34,13 +34,13 @@
 
             <include layout="@layout/content_settings" />
 
-            <com.lilott8apps.simpleorthodoxy.ui.catalog.AlphabetScrollView
+            <com.lilott8apps.simplyorthodox.ui.catalog.AlphabetScrollView
                 android:id="@+id/content_icons"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="gone" />
 
-            <com.lilott8apps.simpleorthodoxy.ui.catalog.AlphabetScrollView
+            <com.lilott8apps.simplyorthodox.ui.catalog.AlphabetScrollView
                 android:id="@+id/content_saints"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"

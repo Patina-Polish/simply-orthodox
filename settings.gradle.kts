@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "OrthoWidget"
+rootProject.name = "SimplyOrthodox"
 include(":app")

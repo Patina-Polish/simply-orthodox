@@ -1,0 +1,25 @@
+package com.lilott8apps.simplyorthodox.data
+
+import android.content.Context
+
+/** Minimal string storage abstraction so cache logic can be tested off-device. */
+interface KeyValueStore {
+    fun getString(key: String): String?
+    fun putString(key: String, value: String)
+}
+
+/** [KeyValueStore] backed by a private SharedPreferences file. */
+class PrefsKeyValueStore(context: Context) : KeyValueStore {
+    private val prefs =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    override fun getString(key: String): String? = prefs.getString(key, null)
+
+    override fun putString(key: String, value: String) {
+        prefs.edit().putString(key, value).apply()
+    }
+
+    private companion object {
+        const val PREFS_NAME = "com.lilott8apps.simplyorthodox.DayCache"
+    }
+}

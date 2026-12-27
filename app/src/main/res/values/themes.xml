@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. Material 3 with dynamic color applied at runtime. -->
-    <style name="Theme.OrthoWidget" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.SimplyOrthodox" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 </resources>

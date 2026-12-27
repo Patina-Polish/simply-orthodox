@@ -15,7 +15,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OrthoWidget">
+        android:theme="@style/Theme.SimplyOrthodox">
 
         <activity
             android:name=".MainActivity"
@@ -59,12 +59,12 @@
             android:name=".ui.catalog.CatalogDetailActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.OrthoWidget" />
+            android:theme="@style/Theme.SimplyOrthodox" />
 
         <activity
             android:name=".OrthoWidgetConfigureActivity"
             android:exported="false"
-            android:theme="@style/Theme.OrthoWidget">
+            android:theme="@style/Theme.SimplyOrthodox">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>

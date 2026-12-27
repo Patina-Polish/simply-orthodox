@@ -1,24 +1,17 @@
-# OrthoWidget
+# Simply Orthodox
 
 Android home-screen widget that shows the day's Orthodox Christian calendar
 information — fasting rules, feasts, commemorated saints, and scripture readings —
 from the **orthocal.info** API (`https://orthocal.info/api`). Each widget is
 independently configurable, and an optional daily notification summarizes the day.
 
-- **Package / namespace:** `com.lilott8apps.simpleorthodoxy`
+- **Package / namespace:** `com.lilott8apps.simplyorthodox`
 - **minSdk 31, targetSdk/compileSdk 36**
 - **Widget UI:** Jetpack **Glance** (Compose-based)
 - **App UI (launcher + config):** Views + Material 3
 
 > **Always make code changes from the perspective of the `ponytail` skill** —
 > apply it before writing or modifying any code in this repo.
-
-## Searching the codebase
-
-This repo is indexed as the **`orthowidget`** qmd collection. **Consult it first**
-when querying or searching the codebase — use the `qmd` MCP tools (`query` with
-`collections: ["orthowidget"]`, or `get`/`multi_get`) to locate code and context
-before falling back to plain file search.
 
 ## Build & test
 
