@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+<rect width="108" height="108" fill="#7A1C22"/>
+<path d="M54,54C43,44 45,29 54,21C63,29 65,44 54,54z" transform="rotate(156 54 54)" fill="#D9782B" stroke="#7A1C22" stroke-width="1.6"/>
+<path d="M54,54C43,44 45,29 54,21C63,29 65,44 54,54z" transform="rotate(204 54 54)" fill="#D9782B" stroke="#7A1C22" stroke-width="1.6"/>
+<path d="M54,54C43,44 45,29 54,21C63,29 65,44 54,54z" transform="rotate(84 54 54)" fill="#E99B3A" stroke="#7A1C22" stroke-width="1.6"/>
+<path d="M54,54C43,44 45,29 54,21C63,29 65,44 54,54z" transform="rotate(276 54 54)" fill="#E99B3A" stroke="#7A1C22" stroke-width="1.6"/>
+<path d="M54,54C43,44 45,29 54,21C63,29 65,44 54,54z" transform="rotate(24 54 54)" fill="#F5C566" stroke="#7A1C22" stroke-width="1.6"/>
+<path d="M54,54C43,44 45,29 54,21C63,29 65,44 54,54z" transform="rotate(336 54 54)" fill="#F5C566" stroke="#7A1C22" stroke-width="1.6"/>
+<circle cx="54" cy="54" r="12" fill="#FBE7B4" stroke="#7A1C22" stroke-width="1.6"/>
+<circle cx="54" cy="54" r="8" fill="#5B2A1C"/>
+<path d="M49,55.5a5,5.8 0 1,0 10,0a5,5.8 0 1,0 -10,0z" fill="#E8B98A"/>
+</svg>
