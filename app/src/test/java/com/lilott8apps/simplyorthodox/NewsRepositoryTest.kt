@@ -6,6 +6,7 @@ import com.lilott8apps.simplyorthodox.data.NewsRepository
 import java.io.IOException
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -123,6 +124,15 @@ class NewsRepositoryTest {
         store.map["news_json"] = "{"
         store.map["news_checked_at"] = clock.toString()
         assertEquals("First", loadedTitle())
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun savedCopyIsReadableWithoutFetching() {
+        assertNull(repository.saved())
+        repository.load()
+        clock += TWO_HOURS // expired, but still worth showing while a refresh runs
+        assertEquals("First", repository.saved()?.items?.single()?.title)
         assertEquals(1, fetches)
     }
 

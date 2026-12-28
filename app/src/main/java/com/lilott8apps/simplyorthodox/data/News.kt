@@ -58,9 +58,13 @@ class NewsRepository(
     private val now: () -> Long = System::currentTimeMillis,
 ) {
 
+    /** The saved copy, however old, or null. Lets the UI show something before [load]. */
+    fun saved(): NewsFeed? =
+        store.getString(KEY_JSON)?.let { runCatching { NewsParser.parse(it) }.getOrNull() }
+
     /** Blocking. Falls back to the saved copy; throws only if there is nothing to show. */
     fun load(): NewsFeed {
-        val saved = store.getString(KEY_JSON)?.let { runCatching { NewsParser.parse(it) }.getOrNull() }
+        val saved = saved()
         val age = now() - (store.getString(KEY_CHECKED_AT)?.toLongOrNull() ?: 0L)
         // A negative age means the clock moved back, so the saved time means nothing.
         if (saved != null && age in 0 until MAX_AGE_MILLIS) return saved

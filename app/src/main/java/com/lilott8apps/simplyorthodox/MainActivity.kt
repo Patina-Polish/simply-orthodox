@@ -155,9 +155,14 @@ class MainActivity : AppCompatActivity() {
         setupHours()
         setupFollow()
 
-        // Default pane.
-        if (savedInstanceState == null) showPane(R.id.nav_home)
+        // Rotating, or coming back after the system closed us, returns to the same pane.
+        showPane(savedInstanceState?.getInt(KEY_PANE) ?: R.id.nav_home)
         loadHomeContent()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_PANE, currentPaneId)
     }
 
     // --- Navigation drawer ----------------------------------------------------
@@ -255,16 +260,18 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Shows the news, checking for newer if the saved copy is old enough (the
-     * repository decides). Headlines already on screen stay up while it runs and
-     * if it fails.
+     * repository decides). The saved headlines go up first, so a slow connection
+     * never hides them, and they stay up if the check fails.
      */
     private fun loadNews() {
         if (newsJob?.isActive == true) return
         if (!contentNews.hasContent) contentNews.showLoading()
+        val repository = NewsRepository.create(this)
         newsJob = lifecycleScope.launch {
-            runCatching {
-                withContext(Dispatchers.IO) { NewsRepository.create(this@MainActivity).load() }
+            if (!contentNews.hasContent) {
+                withContext(Dispatchers.IO) { repository.saved() }?.let { contentNews.submit(it) }
             }
+            runCatching { withContext(Dispatchers.IO) { repository.load() } }
                 .onSuccess { contentNews.submit(it) }
                 .onFailure { if (!contentNews.hasContent) contentNews.showError() }
         }
@@ -800,6 +807,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
+        const val KEY_PANE = "pane"
         /** Minimum horizontal travel (px) before a fling counts as a day swipe. */
         const val SWIPE_MIN_DISTANCE = 120f
         /** Minimum horizontal fling speed (px/s) to step the day. */
