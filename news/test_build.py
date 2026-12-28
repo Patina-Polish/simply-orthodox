@@ -93,7 +93,8 @@ class ParseFeedTest(unittest.TestCase):
           <entry><title>One</title><link rel="self" href="https://a.example/self"/>
             <link rel="alternate" href="https://a.example/one"/>
             <published>2026-12-23T01:33:01Z</published><updated>2026-12-24T00:00:00Z</updated>
-            <category term="News"/><summary>Sum</summary><content>Body</content></entry>
+            <category term="News">
+            </category><summary>Sum</summary><content>Body</content></entry>
           <entry><title>Two</title><link href="https://a.example/two"/>
             <updated>2026-12-22T01:00:00+01:00</updated>
             <content type="html">&lt;p&gt;Body&lt;/p&gt;</content></entry></feed>"""

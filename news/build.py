@@ -84,7 +84,7 @@ def parse_feed(body, source_id, now):
             continue
         excerpt = fields.get("description") or fields.get("summary") or fields.get("content") or ""
         # RSS puts a tag in the element's text, Atom in its "term".
-        tags = [clean(c.text or c.get("term") or "", TAG_LENGTH)
+        tags = [clean((c.text or "").strip() or c.get("term") or "", TAG_LENGTH)
                 for c in entry if _local(c) == "category"]
         items.append({"source": source_id, "title": title, "url": link,
                       "published": _timestamp(published), "excerpt": clean(excerpt, EXCERPT_LENGTH),
