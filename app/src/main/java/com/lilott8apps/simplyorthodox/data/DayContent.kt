@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.lilott8apps.simplyorthodox.R
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
@@ -30,6 +31,18 @@ data class DaySection(val kind: SectionKind, val lines: List<String>) {
 fun OrthoDay.sections(): List<DaySection> =
     SectionKind.entries.map { DaySection(it, lines(it)) }.filter { it.lines.isNotEmpty() }
 
+/**
+ * [sections] for Home, led by what the day celebrates. Feasts go last when there is no
+ * feast, only a level of service.
+ */
+fun OrthoDay.homeSections(): List<DaySection> = sections().sortedBy {
+    when (it.kind) {
+        SectionKind.FEASTS -> if (feasts.isEmpty()) 2 else 0
+        SectionKind.SAINTS -> 0
+        SectionKind.FASTING, SectionKind.READINGS -> 1
+    }
+}
+
 private fun OrthoDay.lines(kind: SectionKind): List<String> = when (kind) {
     SectionKind.FASTING -> listOfNotNull(fastLevelDesc, fastExceptionDesc)
         .filter { it.isNotBlank() }
@@ -55,6 +68,25 @@ fun OrthoDay.title(style: DateStyle, locale: Locale = Locale.getDefault()): Stri
     return listOfNotNull(formattedDate(style, locale), label).joinToString(" — ")
 }
 
+/** "Monday of the " before a numbered week, but not before "2nd Sunday of Pascha". */
+private val WEEKDAY_OF_WEEK = Regex("^\\w+day of the (?=\\w+ week )", RegexOption.IGNORE_CASE)
+
+/** The day's name for Home, without the weekday when the date above already covers it. */
+val OrthoDay.headline: String
+    get() = titles.joinToString("\n") { it.replace(WEEKDAY_OF_WEEK, "") }
+
+/**
+ * What the day celebrates that neither its name nor its feasts and saints already say,
+ * one per line. Usually nothing, so null.
+ */
+val OrthoDay.celebration: String?
+    get() {
+        val shown = titles + feasts + saints
+        return summaryTitle?.takeIf { it !in shown }
+            ?.split("; ")?.filter { it !in shown }
+            ?.joinToString("\n")?.ifBlank { null }
+    }
+
 private fun OrthoDay.formattedDate(style: DateStyle, locale: Locale): String? {
     if (style == DateStyle.NONE) return null
     val calendar = Calendar.getInstance(locale).apply {
@@ -62,5 +94,8 @@ private fun OrthoDay.formattedDate(style: DateStyle, locale: Locale): String? {
         // Noon avoids any daylight-saving edge effects on the date.
         set(year, month - 1, day, 12, 0, 0)
     }
-    return DateFormat.getDateInstance(style.javaStyle, locale).format(calendar.time)
+    // Day first everywhere: US English would otherwise put the month first.
+    val format = if (style == DateStyle.SHORT) SimpleDateFormat("dd/MM/yy", locale)
+    else DateFormat.getDateInstance(style.javaStyle, locale)
+    return format.format(calendar.time)
 }

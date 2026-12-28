@@ -13,7 +13,7 @@ import java.text.DateFormat
  *  - FULL:   "Thursday, June 18, 2026"
  *  - LONG:   "June 18, 2026"
  *  - MEDIUM: "Jun 18, 2026"
- *  - SHORT:  "6/18/26"
+ *  - SHORT:  "18/06/26" (always day first, whatever the locale)
  *  - NONE:   (no date)
  */
 enum class DateStyle(val javaStyle: Int) {

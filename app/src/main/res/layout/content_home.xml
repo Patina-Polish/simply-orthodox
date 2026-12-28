@@ -19,14 +19,33 @@
                 android:id="@+id/home_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <!-- The day's liturgical name, e.g. "31st week after Pentecost". -->
+            <TextView
+                android:id="@+id/home_theme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                android:visibility="gone" />
+
+            <!-- What is celebrated, when neither the name nor a card says it. -->
+            <TextView
+                android:id="@+id/home_celebration"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:visibility="gone" />
 
             <!-- One card per section, populated at runtime. -->
             <LinearLayout
                 android:id="@+id/home_sections"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="16dp"
                 android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
