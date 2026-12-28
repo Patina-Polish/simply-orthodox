@@ -71,7 +71,7 @@ object NewsParser {
  * Loads the news file, checking for a new one at most every two hours. The app
  * reads only this file and never the outlets themselves; see CLAUDE.md.
  */
-// ponytail: no in-memory layer, the file is under 200 KB and only parsed when the pane opens.
+// ponytail: no in-memory layer, the file is well under 1 MB and only parsed when the pane opens.
 class NewsRepository(
     private val store: KeyValueStore,
     private val fetch: () -> String,

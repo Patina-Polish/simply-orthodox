@@ -7,4 +7,5 @@
     android:layout_height="wrap_content"
     app:checkedIconVisible="false"
     app:chipIconSize="12dp"
+    app:chipIconVisible="true"
     app:iconStartPadding="6dp" />
