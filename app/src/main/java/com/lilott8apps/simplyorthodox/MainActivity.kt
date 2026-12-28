@@ -38,8 +38,11 @@ import com.google.android.material.navigation.NavigationView
 import com.lilott8apps.simplyorthodox.data.FollowPreferences
 import com.lilott8apps.simplyorthodox.data.Hour
 import com.lilott8apps.simplyorthodox.data.HourText
+import com.lilott8apps.simplyorthodox.data.NewsFilter
 import com.lilott8apps.simplyorthodox.data.NewsItem
+import com.lilott8apps.simplyorthodox.data.NewsPeriod
 import com.lilott8apps.simplyorthodox.data.NewsRepository
+import com.lilott8apps.simplyorthodox.data.NewsSort
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogCategory
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogListItem
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogRepository
@@ -89,6 +92,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var contentSaints: AlphabetScrollView
     private lateinit var contentNews: NewsView
     private var newsJob: Job? = null
+    private val newsRepository by lazy { NewsRepository.create(this) }
 
     /** Catalog panes load lazily on first reveal; tracks which have loaded. */
     private val loadedCatalogs = mutableSetOf<CatalogCategory>()
@@ -129,6 +133,7 @@ class MainActivity : AppCompatActivity() {
         setupHome()
         setupWidgets()
         setupReminders()
+        setupNewsFilter(savedInstanceState)
 
         // Rotating, or coming back after the system closed us, returns to the same pane.
         showPane(savedInstanceState?.getInt(KEY_PANE) ?: R.id.nav_home)
@@ -137,6 +142,8 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_PANE, currentPaneId)
+        outState.putString(KEY_NEWS_SORT, contentNews.filter.sort.name)
+        outState.putString(KEY_NEWS_PERIOD, contentNews.filter.period.name)
     }
 
     // --- Navigation drawer ----------------------------------------------------
@@ -249,6 +256,16 @@ class MainActivity : AppCompatActivity() {
 
     // --- News -----------------------------------------------------------------
 
+    /** Picked outlets are remembered for good; sort and time only last through a rotation. */
+    private fun setupNewsFilter(state: Bundle?) {
+        contentNews.filter = NewsFilter(
+            sources = newsRepository.selectedSources,
+            sort = NewsSort.entries.find { it.name == state?.getString(KEY_NEWS_SORT) } ?: NewsSort.NEWEST,
+            period = NewsPeriod.entries.find { it.name == state?.getString(KEY_NEWS_PERIOD) } ?: NewsPeriod.ANY,
+        )
+        contentNews.onFilterChange = { newsRepository.selectedSources = it.sources }
+    }
+
     /**
      * Shows the news, checking for newer if the saved copy is old enough (the
      * repository decides). The saved headlines go up first, so a slow connection
@@ -257,12 +274,11 @@ class MainActivity : AppCompatActivity() {
     private fun loadNews() {
         if (newsJob?.isActive == true) return
         if (!contentNews.hasContent) contentNews.showLoading()
-        val repository = NewsRepository.create(this)
         newsJob = lifecycleScope.launch {
             if (!contentNews.hasContent) {
-                withContext(Dispatchers.IO) { repository.saved() }?.let { contentNews.submit(it) }
+                withContext(Dispatchers.IO) { newsRepository.saved() }?.let { contentNews.submit(it) }
             }
-            runCatching { withContext(Dispatchers.IO) { repository.load() } }
+            runCatching { withContext(Dispatchers.IO) { newsRepository.load() } }
                 .onSuccess { contentNews.submit(it) }
                 .onFailure { if (!contentNews.hasContent) contentNews.showError() }
         }
@@ -566,5 +582,7 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_PANE = "pane"
+        const val KEY_NEWS_SORT = "news_sort"
+        const val KEY_NEWS_PERIOD = "news_period"
     }
 }
