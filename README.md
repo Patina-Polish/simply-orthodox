@@ -4,7 +4,8 @@ An Android home-screen widget showing the day's Orthodox Christian calendar —
 fasting rules, feasts, commemorated saints, and scripture readings — sourced from
 [orthocal.info](https://orthocal.info).
 
-No account, no tracking, no ads. One network call per calendar per day, cached on disk.
+No account, no tracking, no ads. Calendar data takes one network call per calendar per
+day, cached on disk.
 
 ---
 
@@ -26,6 +27,11 @@ clock changes, and retries on reconnect if the device was offline.
 
 **In-app day browser.** Open the app for the same content in full. Fling left/right
 to step a day, tap the calendar icon to jump to any date, tap "Today" to come back.
+
+**News.** Headlines from Orthodox outlets across jurisdictions, newest first. Tap one to
+read it on the outlet's own site. The app reads a single file that a scheduled job
+rebuilds every two hours, so it never puts load on the outlets. The list of outlets is
+[news/sources.json](news/sources.json).
 
 **Daily notification.** Optional summary at a time you pick.
 
@@ -101,4 +107,5 @@ worth reading before changing anything.
 
 ## Credits
 
-Calendar data from the [orthocal.info](https://orthocal.info) API.
+Calendar data from the [orthocal.info](https://orthocal.info) API. Headlines and excerpts
+belong to the outlets listed in [news/sources.json](news/sources.json).

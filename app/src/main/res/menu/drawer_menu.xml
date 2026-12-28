@@ -7,6 +7,10 @@
             android:icon="@drawable/ic_nav_home"
             android:title="@string/nav_home" />
         <item
+            android:id="@+id/nav_news"
+            android:icon="@drawable/ic_nav_news"
+            android:title="@string/nav_news" />
+        <item
             android:id="@+id/nav_widgets"
             android:icon="@drawable/ic_nav_widgets"
             android:title="@string/nav_widgets" />

@@ -61,6 +61,16 @@ their followed saints alert on the wrong day, 13 days off. This is currently a
 deliberate deferral (there is no app-global calendar setting) but it reads as a bug
 to the user experiencing it. Worth resolving while in the notification code.
 
+## News feed: before a public release
+
+`news.json` is served from GitHub Pages, and its address is compiled into the app.
+Point `NEWS_URL` in `News.kt` (and `PUBLISHED_URL` in `news/build.py`) at a domain we
+own before other people install it. After that, changing hosts is a DNS change instead
+of an app update.
+
+The Serbian Orthodox Church feed fails from GitHub because `spc.rs` sends the wrong
+intermediate certificate. It will start working by itself if they fix it.
+
 ## Housekeeping
 
 - `ExampleUnitTest` and `ExampleInstrumentedTest` are Android Studio scaffolding.

@@ -75,6 +75,9 @@ notification) share the same data, caching, and formatting layers.
   `DateStyle` (Full/Long/Medium/Short/None, mapping to `java.text.DateFormat`),
   `FontScale`.
 - `NotificationPreferences` — global notification on/off + time.
+- `News.kt` — `NewsRepository` / `NewsParser` / `NewsItem`. Reads only our published
+  `news.json` (see "News feed" below), at most every 2 hours, and falls back to the
+  saved copy when a fetch fails.
 - `Hour` — enum of the four canonical prayer hours (`FIRST`/`THIRD`/`SIXTH`/`NINTH`),
   each carrying a default time of day.
 - `HourTextProvider` + `FixedHourTextProvider` + `HourText` — pluggable source for
@@ -189,8 +192,8 @@ makes it eligible for a daily alert when it's commemorated.
 
 ### App UI
 - `MainActivity` — a `DrawerLayout` shell (hamburger via `ActionBarDrawerToggle`)
-  with five swappable panes toggled by visibility (`showPane`), not fragments —
-  Home, Widgets, Icons, Saints, Settings (the catalog panes are described above):
+  with six swappable panes toggled by visibility (`showPane`), not fragments —
+  Home, News, Widgets, Icons, Saints, Settings (the catalog panes are described above):
   - **Home** — the selected day's calendar content, fetched off the main thread via
     the shared pipeline (`OrthoRepository.load(y, m, d)` → `WidgetTextFormatter.format`)
     and rendered as Material cards (`item_day_section`); loading/error/content states.
@@ -202,6 +205,9 @@ makes it eligible for a daily alert when it's commemorated.
     repository/API want 1-12. Home and both notification workers are **Gregorian**
     (`WidgetConfig()` default) — the Julian choice is per-widget only; there is no
     app-global calendar setting.
+  - **News** — `NewsView` (`ui/news/`), a self-contained list with its own states.
+    Loads when the pane opens and on resume; the repository decides whether to fetch.
+    Tapping an item opens the outlet's page in the browser.
   - **Widgets** — pin-a-widget + the "edit existing widgets" list.
   - **Settings** — the daily-notification toggle/time and the "Prayer hours" card
     (per-hour time pickers + provider text + a notify toggle, rows built at runtime

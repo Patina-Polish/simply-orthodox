@@ -3,9 +3,11 @@ package com.lilott8apps.simplyorthodox
 import android.Manifest
 import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.GestureDetector
@@ -34,11 +36,14 @@ import com.google.android.material.navigation.NavigationView
 import com.lilott8apps.simplyorthodox.data.FollowPreferences
 import com.lilott8apps.simplyorthodox.data.Hour
 import com.lilott8apps.simplyorthodox.data.HourText
+import com.lilott8apps.simplyorthodox.data.NewsItem
+import com.lilott8apps.simplyorthodox.data.NewsRepository
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogCategory
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogListItem
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogRepository
 import com.lilott8apps.simplyorthodox.ui.catalog.AlphabetScrollView
 import com.lilott8apps.simplyorthodox.ui.catalog.CatalogDetailActivity
+import com.lilott8apps.simplyorthodox.ui.news.NewsView
 import com.lilott8apps.simplyorthodox.data.HoursPreferences
 import com.lilott8apps.simplyorthodox.data.NotificationPreferences
 import com.lilott8apps.simplyorthodox.data.OrthoRepository
@@ -53,6 +58,7 @@ import com.lilott8apps.simplyorthodox.widget.SectionType
 import com.lilott8apps.simplyorthodox.widget.WidgetContent
 import com.lilott8apps.simplyorthodox.widget.WidgetTextFormatter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
@@ -60,10 +66,12 @@ import java.util.Calendar
 
 /**
  * Entry point for the app. A navigation drawer (hamburger) switches between
- * three panes:
+ * six panes:
  *  - **Home** — today's Orthodox calendar content, fetched from the shared
  *    data pipeline ([OrthoRepository] → [WidgetTextFormatter]).
+ *  - **News** — headlines from Orthodox outlets ([NewsRepository]).
  *  - **Widgets** — pin a widget and edit existing ones.
+ *  - **Icons** and **Saints** — browsable catalogs ([CatalogRepository]).
  *  - **Settings** — the daily-notification and prayer-hours options.
  */
 class MainActivity : AppCompatActivity() {
@@ -77,6 +85,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var contentSettings: View
     private lateinit var contentIcons: AlphabetScrollView
     private lateinit var contentSaints: AlphabetScrollView
+    private lateinit var contentNews: NewsView
+    private var newsJob: Job? = null
 
     /** Catalog panes load lazily on first reveal; tracks which have loaded. */
     private val loadedCatalogs = mutableSetOf<CatalogCategory>()
@@ -162,6 +172,9 @@ class MainActivity : AppCompatActivity() {
         contentSettings = findViewById(R.id.content_settings)
         contentIcons = findViewById(R.id.content_icons)
         contentSaints = findViewById(R.id.content_saints)
+        contentNews = findViewById(R.id.content_news)
+        contentNews.onRetry = { loadNews() }
+        contentNews.onItemClick = { openArticle(it) }
         for (pane in listOf(contentIcons, contentSaints)) {
             pane.onItemClick = { CatalogDetailActivity.start(this, it.id, it.name) }
             pane.isFollowed = { FollowPreferences.isFollowed(this, it) }
@@ -211,18 +224,21 @@ class MainActivity : AppCompatActivity() {
     private fun showPane(itemId: Int) {
         currentPaneId = itemId
         contentHome.visibility = if (itemId == R.id.nav_home) View.VISIBLE else View.GONE
+        contentNews.visibility = if (itemId == R.id.nav_news) View.VISIBLE else View.GONE
         contentWidgets.visibility = if (itemId == R.id.nav_widgets) View.VISIBLE else View.GONE
         contentSettings.visibility = if (itemId == R.id.nav_settings) View.VISIBLE else View.GONE
         contentIcons.visibility = if (itemId == R.id.nav_icons) View.VISIBLE else View.GONE
         contentSaints.visibility = if (itemId == R.id.nav_saints) View.VISIBLE else View.GONE
 
         when (itemId) {
+            R.id.nav_news -> loadNews()
             R.id.nav_icons -> loadCatalog(CatalogCategory.ICONS, contentIcons)
             R.id.nav_saints -> loadCatalog(CatalogCategory.SAINTS, contentSaints)
         }
 
         toolbar.setTitle(
             when (itemId) {
+                R.id.nav_news -> R.string.nav_news
                 R.id.nav_widgets -> R.string.nav_widgets
                 R.id.nav_settings -> R.string.nav_settings
                 R.id.nav_icons -> R.string.nav_icons
@@ -233,6 +249,33 @@ class MainActivity : AppCompatActivity() {
         findViewById<NavigationView>(R.id.nav_view).setCheckedItem(itemId)
         // The date actions belong to Home only.
         invalidateOptionsMenu()
+    }
+
+    // --- News -----------------------------------------------------------------
+
+    /**
+     * Shows the news, checking for newer if the saved copy is old enough (the
+     * repository decides). Headlines already on screen stay up while it runs and
+     * if it fails.
+     */
+    private fun loadNews() {
+        if (newsJob?.isActive == true) return
+        if (!contentNews.hasContent) contentNews.showLoading()
+        newsJob = lifecycleScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) { NewsRepository.create(this@MainActivity).load() }
+            }
+                .onSuccess { contentNews.submit(it) }
+                .onFailure { if (!contentNews.hasContent) contentNews.showError() }
+        }
+    }
+
+    private fun openArticle(item: NewsItem) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.news_no_browser, Toast.LENGTH_LONG).show()
+        }
     }
 
     // --- Catalog panes (Icons / Saints) ---------------------------------------
@@ -750,6 +793,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // Rebuild the edit list each time so it reflects newly added/removed widgets.
         populateExistingWidgets()
+        if (currentPaneId == R.id.nav_news) loadNews()
         // A follow toggled on the detail screen should show on return.
         if (currentPaneId == R.id.nav_icons) contentIcons.refresh()
         if (currentPaneId == R.id.nav_saints) contentSaints.refresh()

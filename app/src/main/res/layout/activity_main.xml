@@ -30,6 +30,12 @@
 
             <include layout="@layout/content_home" />
 
+            <com.lilott8apps.simplyorthodox.ui.news.NewsView
+                android:id="@+id/content_news"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
             <include layout="@layout/content_widgets" />
 
             <include layout="@layout/content_settings" />
