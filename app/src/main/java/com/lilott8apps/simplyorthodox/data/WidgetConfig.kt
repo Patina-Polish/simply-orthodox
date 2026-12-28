@@ -1,5 +1,8 @@
 package com.lilott8apps.simplyorthodox.data
 
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.text.DateFormat
 
 /**
@@ -18,24 +21,14 @@ enum class DateStyle(val javaStyle: Int) {
     LONG(DateFormat.LONG),
     MEDIUM(DateFormat.MEDIUM),
     SHORT(DateFormat.SHORT),
-    NONE(-1);
-
-    companion object {
-        fun fromName(name: String?): DateStyle =
-            entries.firstOrNull { it.name == name } ?: FULL
-    }
+    NONE(-1)
 }
 
 /** Relative text size for the widget. */
 enum class FontScale(val multiplier: Float) {
     SMALL(0.85f),
     MEDIUM(1.0f),
-    LARGE(1.25f);
-
-    companion object {
-        fun fromName(name: String?): FontScale =
-            entries.firstOrNull { it.name == name } ?: MEDIUM
-    }
+    LARGE(1.25f)
 }
 
 /** Appearance of the widget background/text. */
@@ -46,18 +39,16 @@ enum class WidgetTheme {
     DARK,
 
     /** No background at all; text uses the system day/night palette. */
-    TRANSPARENT;
-
-    companion object {
-        fun fromName(name: String?): WidgetTheme =
-            entries.firstOrNull { it.name == name } ?: SYSTEM
-    }
+    TRANSPARENT
 }
 
 /**
- * Per-widget configuration controlling the calendar, appearance, and which
- * sections are rendered. Plain data class so it is trivial to unit test.
+ * One widget's settings: its calendar, appearance, and which sections it shows.
+ *
+ * Saved as JSON using these property and enum names, so renaming one resets that
+ * setting on people's widgets. A new setting only needs a property with a default.
  */
+@Serializable
 data class WidgetConfig(
     val useJulian: Boolean = false,
     val theme: WidgetTheme = WidgetTheme.SYSTEM,
@@ -70,7 +61,27 @@ data class WidgetConfig(
     val showFeasts: Boolean = true,
     val showReadings: Boolean = true,
 ) {
-    /** True when no body sections would be shown; the UI uses this to warn the user. */
-    val showsNothing: Boolean
-        get() = !showFasting && !showSaints && !showFeasts && !showReadings
+    fun shows(kind: SectionKind): Boolean = when (kind) {
+        SectionKind.FASTING -> showFasting
+        SectionKind.FEASTS -> showFeasts
+        SectionKind.SAINTS -> showSaints
+        SectionKind.READINGS -> showReadings
+    }
+
+    fun toJson(): String = JSON.encodeToString(serializer(), this)
+
+    companion object {
+        private val JSON = Json {
+            encodeDefaults = true // so changing a default never changes a saved widget
+            ignoreUnknownKeys = true // a setting that was removed
+            coerceInputValues = true // an enum option that was removed
+        }
+
+        /** Anything missing or unreadable in [json] gets its default. */
+        fun fromJson(json: String): WidgetConfig = try {
+            JSON.decodeFromString(serializer(), json)
+        } catch (_: SerializationException) {
+            WidgetConfig()
+        }
+    }
 }

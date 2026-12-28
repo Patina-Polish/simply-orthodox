@@ -12,10 +12,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.lilott8apps.simplyorthodox.R
+import com.lilott8apps.simplyorthodox.data.DateStyle
 import com.lilott8apps.simplyorthodox.data.OrthoDay
-import com.lilott8apps.simplyorthodox.data.WidgetConfig
-import com.lilott8apps.simplyorthodox.widget.SectionType
-import com.lilott8apps.simplyorthodox.widget.WidgetTextFormatter
+import com.lilott8apps.simplyorthodox.data.sections
+import com.lilott8apps.simplyorthodox.data.title
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.abs
@@ -62,32 +62,25 @@ class HomeView @JvmOverloads constructor(
     }
 
     private fun render(day: OrthoDay) {
-        val content = WidgetTextFormatter.format(day, WidgetConfig())
-        title.text = content.title
+        title.text = day.title(DateStyle.FULL)
         sections.removeAllViews()
-        if (content.isEmpty) {
+        val content = day.sections()
+        if (content.isEmpty()) {
             sections.addView(TextView(context).apply {
                 setText(R.string.home_empty)
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
             })
         }
-        for (section in content.sections) {
+        for (section in content) {
             val card = LayoutInflater.from(context).inflate(R.layout.item_day_section, sections, false)
             card.findViewById<ImageView>(R.id.section_icon).apply {
-                setImageResource(sectionIcon(section.type))
+                setImageResource(section.kind.icon)
                 visibility = VISIBLE
             }
-            card.findViewById<TextView>(R.id.section_header).text = section.header
-            card.findViewById<TextView>(R.id.section_body).text = section.body
+            card.findViewById<TextView>(R.id.section_header).setText(section.kind.title)
+            card.findViewById<TextView>(R.id.section_body).text = section.stacked
             sections.addView(card)
         }
-    }
-
-    private fun sectionIcon(type: SectionType): Int = when (type) {
-        SectionType.FASTING -> R.drawable.ic_section_fasting
-        SectionType.FEASTS -> R.drawable.ic_section_feasts
-        SectionType.SAINTS -> R.drawable.ic_section_saints
-        SectionType.READINGS -> R.drawable.ic_section_readings
     }
 
     private fun attachDaySwipe() {

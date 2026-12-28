@@ -1,5 +1,8 @@
 package com.lilott8apps.simplyorthodox
 
+import com.lilott8apps.simplyorthodox.data.DateStyle
+import com.lilott8apps.simplyorthodox.data.FontScale
+import com.lilott8apps.simplyorthodox.data.SectionKind
 import com.lilott8apps.simplyorthodox.data.WidgetConfig
 import com.lilott8apps.simplyorthodox.data.WidgetTheme
 import org.junit.Assert.assertEquals
@@ -9,36 +12,56 @@ import org.junit.Test
 
 class WidgetConfigTest {
 
+    private val custom = WidgetConfig(
+        useJulian = true,
+        theme = WidgetTheme.TRANSPARENT,
+        fontScale = FontScale.LARGE,
+        showHeader = false,
+        dateStyle = DateStyle.SHORT,
+        showIcons = false,
+        showFasting = false,
+        showSaints = false,
+        showFeasts = false,
+        showReadings = false,
+    )
+
     @Test
-    fun themeFromNameRoundTrips() {
-        for (theme in WidgetTheme.entries) {
-            assertEquals(theme, WidgetTheme.fromName(theme.name))
-        }
+    fun savedSettingsReadBackTheSame() {
+        assertEquals(custom, WidgetConfig.fromJson(custom.toJson()))
+        assertEquals(WidgetConfig(), WidgetConfig.fromJson(WidgetConfig().toJson()))
+    }
+
+    /** Otherwise changing a default later would change widgets people already set up. */
+    @Test
+    fun settingsLeftAtTheirDefaultAreSavedToo() {
+        assertTrue(""""theme":"SYSTEM"""" in WidgetConfig().toJson())
     }
 
     @Test
-    fun themeFromNameFallsBackToSystem() {
-        assertEquals(WidgetTheme.SYSTEM, WidgetTheme.fromName(null))
-        assertEquals(WidgetTheme.SYSTEM, WidgetTheme.fromName("nonsense"))
+    fun aSettingMissingFromSavedDataGetsItsDefault() {
+        assertEquals(WidgetConfig(theme = WidgetTheme.DARK), WidgetConfig.fromJson("""{"theme":"DARK"}"""))
     }
 
     @Test
-    fun defaultsShowEverythingWithSystemTheme() {
-        val config = WidgetConfig()
-        assertEquals(WidgetTheme.SYSTEM, config.theme)
-        assertTrue(config.showHeader)
-        assertFalse(config.useJulian)
-        assertFalse(config.showsNothing)
-    }
-
-    @Test
-    fun showsNothingWhenAllSectionsOff() {
-        val config = WidgetConfig(
-            showFasting = false,
-            showFeasts = false,
-            showSaints = false,
-            showReadings = false,
+    fun aSettingOrOptionThatNoLongerExistsIsIgnored() {
+        assertEquals(
+            WidgetConfig(useJulian = true),
+            WidgetConfig.fromJson("""{"useJulian":true,"theme":"SEPIA","retired":1}"""),
         )
-        assertTrue(config.showsNothing)
+    }
+
+    @Test
+    fun unreadableSettingsFallBackToDefaults() {
+        assertEquals(WidgetConfig(), WidgetConfig.fromJson("not json"))
+    }
+
+    @Test
+    fun everySectionShowsByDefaultAndCanBeTurnedOff() {
+        assertTrue(SectionKind.entries.all(WidgetConfig()::shows))
+
+        assertFalse(WidgetConfig(showFasting = false).shows(SectionKind.FASTING))
+        assertFalse(WidgetConfig(showFeasts = false).shows(SectionKind.FEASTS))
+        assertFalse(WidgetConfig(showSaints = false).shows(SectionKind.SAINTS))
+        assertFalse(WidgetConfig(showReadings = false).shows(SectionKind.READINGS))
     }
 }

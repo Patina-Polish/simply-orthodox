@@ -2,8 +2,8 @@
 
 Traces the sample API response in [`sample-api-response.json`](./sample-api-response.json)
 through the app's formatting layers so you can see what reaches the screen. The
-inputs/outputs below are produced by `OrthocalParser` → `WidgetTextFormatter`
-(`widget/WidgetTextFormatter.kt`) and the renderers in `widget/WidgetUi.kt` /
+inputs/outputs below are produced by `OrthocalParser` → `DayContent`
+(`data/DayContent.kt`) and the renderers in `widget/WidgetUi.kt` /
 `notify/OrthoNotifications.kt`.
 
 ## 1. API response → `OrthoDay`
@@ -28,25 +28,27 @@ OrthoDay(
 )
 ```
 
-## 2. `OrthoDay` → `WidgetContent` (default config, en-US)
+## 2. `OrthoDay` → title and sections (en-US)
 
-`WidgetTextFormatter.format(day, WidgetConfig())` with the default config
-(`DateStyle.FULL`, all sections on):
+`day.title(DateStyle.FULL)` and `day.sections()`:
 
 ```
 title = "Thursday, June 18, 2026 — Martyr Leontius and Companions"
 
 sections:
-  FASTING  "Fasting"         -> "Apostles Fast — Wine and Oil are Allowed"
-  FEASTS   "Feasts"          -> "Liturgy"
-  SAINTS   "Commemorations"  -> "• Martyr Leontius and Companions"
-  READINGS "Readings"        -> "Epistle: Romans 8.22-27\nGospel: Matthew 10.23-31"
+  FASTING  -> ["Apostles Fast — Wine and Oil are Allowed"]
+  FEASTS   -> ["Liturgy"]
+  SAINTS   -> ["Martyr Leontius and Companions"]
+  READINGS -> ["Epistle: Romans 8.22-27", "Gospel: Matthew 10.23-31"]
 ```
+
+The widget and Home stack a section's lines (`stacked`, with bullets for saints); the
+notification puts them on one line (`oneLine`).
 
 ## 3. Widget render (icons on)
 
-In a medium/large widget with section icons enabled, each icon'd row drops the
-header (the icon labels it); the iconless Readings row keeps its header:
+In a medium/large widget with section icons enabled, each row drops the
+header (the icon labels it):
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -55,9 +57,8 @@ header (the icon labels it); the iconless Readings row keeps its header:
 │ 🕊  Apostles Fast — Wine and Oil are Allowed   │   ← FASTING  (tinted icon)
 │ 🍞  Liturgy                                     │   ← FEASTS
 │ ⛪  • Martyr Leontius and Companions            │   ← SAINTS
-│ Readings                                       │   ← READINGS (no icon → header kept)
-│ Epistle: Romans 8.22-27                        │
-│ Gospel: Matthew 10.23-31                       │
+│ 📖  Epistle: Romans 8.22-27                    │   ← READINGS
+│     Gospel: Matthew 10.23-31                   │
 └──────────────────────────────────────────────┘
 ```
 
@@ -77,9 +78,9 @@ Title:     Jun 18, 2026 — Martyr Leontius and Companions
 Collapsed: Apostles Fast — Wine and Oil are Allowed
 Expanded:  Fasting: Apostles Fast — Wine and Oil are Allowed
            Feasts: Liturgy
-           Commemorations: • Martyr Leontius and Companions
+           Commemorations: Martyr Leontius and Companions
            Readings: Epistle: Romans 8.22-27 · Gospel: Matthew 10.23-31
 ```
 
 > Icons in section 3 are illustrative; the app uses the tintable vector drawables
-> `res/drawable/ic_section_{fasting,feasts,saints}.xml`. Readings has no icon.
+> `res/drawable/ic_section_{fasting,feasts,saints,readings}.xml`.

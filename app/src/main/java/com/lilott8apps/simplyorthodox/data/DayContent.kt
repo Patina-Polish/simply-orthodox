@@ -1,0 +1,66 @@
+package com.lilott8apps.simplyorthodox.data
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.lilott8apps.simplyorthodox.R
+import java.text.DateFormat
+import java.util.Calendar
+import java.util.Locale
+
+/** The kinds of content a day can have, in display order. */
+enum class SectionKind(@param:StringRes val title: Int, @param:DrawableRes val icon: Int) {
+    FASTING(R.string.section_fasting, R.drawable.ic_section_fasting),
+    FEASTS(R.string.section_feasts, R.drawable.ic_section_feasts),
+    SAINTS(R.string.section_saints, R.drawable.ic_section_saints),
+    READINGS(R.string.section_readings, R.drawable.ic_section_readings),
+}
+
+/** One kind of content for a day: at least one line, one item each. */
+data class DaySection(val kind: SectionKind, val lines: List<String>) {
+
+    /** One item per line, for the widget and Home. */
+    val stacked: String
+        get() = lines.joinToString("\n") { if (kind == SectionKind.SAINTS) "• $it" else it }
+
+    /** Everything on a single line, for the notification. */
+    val oneLine: String get() = lines.joinToString(" · ")
+}
+
+/** Everything the day has to show; kinds with nothing are left out. */
+fun OrthoDay.sections(): List<DaySection> =
+    SectionKind.entries.map { DaySection(it, lines(it)) }.filter { it.lines.isNotEmpty() }
+
+private fun OrthoDay.lines(kind: SectionKind): List<String> = when (kind) {
+    SectionKind.FASTING -> listOfNotNull(fastLevelDesc, fastExceptionDesc)
+        .filter { it.isNotBlank() }
+        .joinToString(" — ")
+        .let { if (it.isEmpty()) emptyList() else listOf(it) }
+
+    SectionKind.FEASTS -> {
+        val level = feastLevelDescription
+            ?.takeIf { it.isNotBlank() && !it.equals("no memory", ignoreCase = true) }
+        (listOfNotNull(level) + feasts).distinct()
+    }
+
+    SectionKind.SAINTS -> saints
+
+    SectionKind.READINGS -> readings.map {
+        if (it.source.isBlank()) it.display else "${it.source}: ${it.display}"
+    }
+}
+
+/** The date in the given [style] and the day's label, or whichever of them there is. */
+fun OrthoDay.title(style: DateStyle, locale: Locale = Locale.getDefault()): String {
+    val label = summaryTitle?.takeIf { it.isNotBlank() } ?: titles.firstOrNull()
+    return listOfNotNull(formattedDate(style, locale), label).joinToString(" — ")
+}
+
+private fun OrthoDay.formattedDate(style: DateStyle, locale: Locale): String? {
+    if (style == DateStyle.NONE) return null
+    val calendar = Calendar.getInstance(locale).apply {
+        clear()
+        // Noon avoids any daylight-saving edge effects on the date.
+        set(year, month - 1, day, 12, 0, 0)
+    }
+    return DateFormat.getDateInstance(style.javaStyle, locale).format(calendar.time)
+}

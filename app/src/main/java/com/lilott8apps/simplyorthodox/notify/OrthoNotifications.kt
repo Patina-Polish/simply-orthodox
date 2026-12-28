@@ -13,9 +13,8 @@ import com.lilott8apps.simplyorthodox.data.DateStyle
 import com.lilott8apps.simplyorthodox.data.Hour
 import com.lilott8apps.simplyorthodox.data.HourText
 import com.lilott8apps.simplyorthodox.data.OrthoDay
-import com.lilott8apps.simplyorthodox.data.WidgetConfig
-import com.lilott8apps.simplyorthodox.widget.SectionType
-import com.lilott8apps.simplyorthodox.widget.WidgetTextFormatter
+import com.lilott8apps.simplyorthodox.data.sections
+import com.lilott8apps.simplyorthodox.data.title
 
 /** Builds and posts the daily liturgical notification. */
 object OrthoNotifications {
@@ -60,14 +59,11 @@ object OrthoNotifications {
         val notifier = NotificationManagerCompat.from(context)
         if (!notifier.areNotificationsEnabled()) return
 
-        val content = WidgetTextFormatter.format(day, WidgetConfig(dateStyle = DateStyle.MEDIUM))
-        val title = content.title.ifBlank { context.getString(R.string.app_name) }
-
-        val fasting = content.sections.firstOrNull { it.type == SectionType.FASTING }?.body
-        val collapsed = fasting ?: content.sections.firstOrNull()?.body.orEmpty()
-        val expanded = content.sections.joinToString("\n") { section ->
-            "${section.header}: ${section.body.replace("\n", " · ")}"
-        }
+        val title = day.title(DateStyle.MEDIUM).ifBlank { context.getString(R.string.app_name) }
+        val sections = day.sections()
+        // Fasting comes first whenever there is any.
+        val collapsed = sections.firstOrNull()?.oneLine.orEmpty()
+        val expanded = sections.joinToString("\n") { "${context.getString(it.kind.title)}: ${it.oneLine}" }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_section_fasting)

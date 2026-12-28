@@ -26,15 +26,12 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.lilott8apps.simplyorthodox.R
+import com.lilott8apps.simplyorthodox.data.DaySection
+import com.lilott8apps.simplyorthodox.data.OrthoDay
 import com.lilott8apps.simplyorthodox.data.WidgetConfig
 import com.lilott8apps.simplyorthodox.data.WidgetTheme
-
-/** Everything the widget composable needs to render one update. */
-internal data class WidgetRenderState(
-    val config: WidgetConfig,
-    val content: WidgetContent?,
-    val isError: Boolean,
-)
+import com.lilott8apps.simplyorthodox.data.sections
+import com.lilott8apps.simplyorthodox.data.title
 
 private data class GlanceColors(
     val background: androidx.glance.unit.ColorProvider,
@@ -66,18 +63,12 @@ private fun colorsFor(theme: WidgetTheme): GlanceColors = when (theme) {
     )
 }
 
-private fun iconFor(type: SectionType): Int? = when (type) {
-    SectionType.FASTING -> R.drawable.ic_section_fasting
-    SectionType.FEASTS -> R.drawable.ic_section_feasts
-    SectionType.SAINTS -> R.drawable.ic_section_saints
-    SectionType.READINGS -> R.drawable.ic_section_readings
-}
-
+/** Renders [day] as [config] asks, or an error when it is null. */
 @Composable
-internal fun OrthoWidgetContent(state: WidgetRenderState, onClick: GlanceModifier) {
+internal fun OrthoWidgetContent(config: WidgetConfig, day: OrthoDay?, onClick: GlanceModifier) {
     val context = LocalContext.current
-    val colors = colorsFor(state.config.theme)
-    val scale = state.config.fontScale.multiplier
+    val colors = colorsFor(config.theme)
+    val scale = config.fontScale.multiplier
     // Below this height there's only room for the header plus a line or two.
     val compact = LocalSize.current.height < 100.dp
 
@@ -89,8 +80,8 @@ internal fun OrthoWidgetContent(state: WidgetRenderState, onClick: GlanceModifie
             .padding(10.dp)
             .then(onClick)
     ) {
-        val title = state.content?.title.orEmpty()
-        if (state.config.showHeader && title.isNotBlank()) {
+        val title = day?.title(config.dateStyle).orEmpty()
+        if (config.showHeader && title.isNotBlank()) {
             Text(
                 text = title,
                 maxLines = if (compact) 1 else 2,
@@ -104,14 +95,13 @@ internal fun OrthoWidgetContent(state: WidgetRenderState, onClick: GlanceModifie
         }
 
         when {
-            state.isError -> BodyText(
+            day == null -> BodyText(
                 context.getString(R.string.widget_error_body), colors.body, compact, scale,
             )
 
             else -> {
-                val sections = state.content?.sections.orEmpty()
-                // `sections` already reflects the enabled toggles; on small widgets
-                // just cap how many of them are shown (don't override the choice).
+                val sections = day.sections().filter { config.shows(it.kind) }
+                // On small widgets just cap how many of the chosen ones are shown.
                 val shown = if (compact) sections.take(2) else sections
 
                 if (shown.isEmpty()) {
@@ -119,7 +109,7 @@ internal fun OrthoWidgetContent(state: WidgetRenderState, onClick: GlanceModifie
                 } else {
                     shown.forEachIndexed { index, section ->
                         if (index > 0) Spacer(GlanceModifier.height(4.dp))
-                        SectionRow(section, state.config.showIcons, colors, compact, scale)
+                        SectionRow(section, config.showIcons, colors, compact, scale)
                     }
                 }
             }
@@ -129,31 +119,30 @@ internal fun OrthoWidgetContent(state: WidgetRenderState, onClick: GlanceModifie
 
 @Composable
 private fun SectionRow(
-    section: WidgetSection,
+    section: DaySection,
     showIcons: Boolean,
     colors: GlanceColors,
     compact: Boolean,
     scale: Float,
 ) {
-    val iconRes = iconFor(section.type)
-    val withIcon = showIcons && iconRes != null
+    val header = LocalContext.current.getString(section.kind.title)
     val iconSize = (18 * scale).dp
 
     Row(
         modifier = GlanceModifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
     ) {
-        if (withIcon) {
+        if (showIcons) {
             Image(
-                provider = ImageProvider(iconRes!!),
-                contentDescription = section.header,
+                provider = ImageProvider(section.kind.icon),
+                contentDescription = header,
                 colorFilter = androidx.glance.ColorFilter.tint(colors.body),
                 modifier = GlanceModifier.size(iconSize),
             )
             Spacer(GlanceModifier.width(8.dp))
         }
         // With an icon the icon labels the row; otherwise prefix the header.
-        val text = if (withIcon) section.body else "${section.header}\n${section.body}"
+        val text = if (showIcons) section.stacked else "$header\n${section.stacked}"
         Text(
             text = text,
             maxLines = if (compact) 1 else 4,

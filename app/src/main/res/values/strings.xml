@@ -26,6 +26,10 @@
     <string name="nav_open">Open navigation drawer</string>
     <string name="nav_close">Close navigation drawer</string>
     <string name="nav_header_subtitle">Orthodox calendar for the day</string>
+    <string name="section_fasting">Fasting</string>
+    <string name="section_feasts">Feasts</string>
+    <string name="section_saints">Commemorations</string>
+    <string name="section_readings">Readings</string>
     <string name="home_loading">Loading this day…</string>
     <string name="home_error">Couldn\'t reach orthocal.info. Check your connection and try again.</string>
     <string name="home_retry">Retry</string>

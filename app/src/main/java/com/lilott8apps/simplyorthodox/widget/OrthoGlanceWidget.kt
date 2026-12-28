@@ -43,13 +43,9 @@ class OrthoGlanceWidget : GlanceAppWidget() {
             // Read the config here so every (re)composition reflects the latest
             // saved settings — this is what makes setting changes take effect.
             val config = WidgetPreferences.load(context, appWidgetId)
-            val state = WidgetRenderState(
-                config = config,
-                content = day?.let { WidgetTextFormatter.format(it, config) },
-                isError = day == null,
-            )
             OrthoWidgetContent(
-                state = state,
+                config = config,
+                day = day,
                 onClick = GlanceModifier.clickable(actionRunCallback<RefreshAction>()),
             )
         }

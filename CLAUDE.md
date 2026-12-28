@@ -34,6 +34,7 @@ for AGP 9.2.1.
 - The Compose Compiler plugin pin **must equal** that Kotlin version. It's wired as
   `compose-compiler = { id = "...plugin.compose", version.ref = "kotlin" }` with
   `kotlin = "2.2.10"` in `gradle/libs.versions.toml`.
+- The serialization plugin (`kotlin-serialization`) is pinned to the same version ref.
 - **You cannot bump Kotlin independently.** Setting the Compose pin higher is a
   no-op — AGP overrides it back to its built-in version.
 - Opting out via `android.builtInKotlin=false` + the standard Kotlin plugin
@@ -70,8 +71,14 @@ notification) share the same data, caching, and formatting layers.
   2. **On-disk** `DayCache` — raw JSON per calendar for the **7 dates nearest today**
      (`KeyValueStore`/`PrefsKeyValueStore`), so browsing never evicts today.
   Only successful, parseable responses are cached, so failures retry.
-- `WidgetConfig` + `WidgetPreferences` — per-`appWidgetId` settings
-  (SharedPreferences). Enums: `WidgetTheme` (System/Light/Dark/Transparent),
+- `DayContent.kt` — `OrthoDay.title(style)` and `OrthoDay.sections()`: what a day has to
+  show, shared by the widget, Home and the daily notification. Sections keep their
+  items as separate lines, and each renderer picks `stacked` or `oneLine`.
+  `SectionKind` owns each section's name and icon. Pure, host-testable.
+- `WidgetConfig` + `WidgetPreferences` — per-`appWidgetId` settings, saved as one JSON
+  value per widget (kotlinx.serialization) and deleted when the widget is removed. A
+  new setting is a property with a default; no storage code. Property and enum names
+  are the saved format, so renaming one resets it on people's widgets. Enums: `WidgetTheme` (System/Light/Dark/Transparent),
   `DateStyle` (Full/Long/Medium/Short/None, mapping to `java.text.DateFormat`),
   `FontScale`.
 - `News.kt` — `NewsRepository` / `NewsParser` / `NewsItem`. Reads only our published
@@ -88,8 +95,6 @@ notification) share the same data, caching, and formatting layers.
 ### `widget/` — Glance widget
 - `OrthoGlanceWidget` (`GlanceAppWidget`) + `OrthoGlanceWidgetReceiver`. Responsive
   via `SizeMode.Responsive` (compact / medium / large size buckets).
-- `WidgetTextFormatter` — `OrthoDay` + `WidgetConfig` → `WidgetContent`
-  (title + typed `WidgetSection`s). Pure, host-testable. Reused by notifications.
 - `WidgetUi` — the Glance composables; theme colors, tinted section icons,
   size-aware section trimming.
 - `RefreshScheduler` + `WidgetRefreshWorker` — WorkManager refresh: daily at local
@@ -164,8 +169,8 @@ makes it eligible for a daily alert when it's commemorated.
   (`catalog_detail_menu`) toggles follow.
 
 ### `notify/` — notifications
-- `OrthoNotifications` — builds/posts the notifications (daily summary reuses
-  `WidgetTextFormatter`; `showHour` posts a single prayer-hour reminder using the
+- `OrthoNotifications` — builds/posts the notifications (daily summary uses
+  `DayContent`; `showHour` posts a single prayer-hour reminder using the
   `HourText` provider; `showFollowAlert` lists followed items commemorated today).
   Owns three channels: `daily_calendar`, `prayer_hours`, and `followed_days`.
 - `Reminders` — every reminder's on/off setting, time and schedule. Three kinds
@@ -186,7 +191,7 @@ makes it eligible for a daily alert when it's commemorated.
   Home, News, Widgets, Icons, Saints, Settings (the catalog panes are described above):
   - **Home** — `HomeView` + `HomeViewModel` (`ui/home/`). The model owns the shown date
     and its load: a new date cancels the previous load, and the date survives rotation.
-    The view renders `WidgetTextFormatter` output as cards (`item_day_section`).
+    The view renders `DayContent` sections as cards (`item_day_section`).
     **Any date is browsable:** a horizontal fling steps ±1 day, the toolbar calendar
     icon opens a `MaterialDatePicker`, and "Today" (hidden while on today) returns.
     Both toolbar items live in `home_menu` and stay in `MainActivity`. Home and the
