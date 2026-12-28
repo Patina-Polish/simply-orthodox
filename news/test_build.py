@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
-from build import BuildError, build, clean, parse_feed
+from build import BuildError, build, clean, keep, parse_feed
 
 NOW = datetime(2026, 12, 27, 18, 17, tzinfo=timezone.utc)
 A = {"id": "a", "name": "Site A", "feed": "https://a.example/feed"}
@@ -108,15 +108,42 @@ class ParseFeedTest(unittest.TestCase):
             item("good"))
         self.assertEqual([i["title"] for i in parse_feed(body, "a", NOW)], ["good"])
 
-    def test_ten_newest(self):
+    def test_newest_first(self):
         items = [item(str(n), date=format_datetime(NOW - timedelta(hours=n))) for n in range(12)]
         random.Random(1).shuffle(items)
         self.assertEqual([i["title"] for i in parse_feed(rss(*items), "a", NOW)],
-                         [str(n) for n in range(10)])
+                         [str(n) for n in range(12)])
 
     def test_doctype_rejected(self):
         with self.assertRaises(ValueError):
             parse_feed(rss(item()).replace(b"<rss", b"<!DOCTYPE rss><rss"), "a", NOW)
+
+
+class KeepTest(unittest.TestCase):
+    def posts(self, count, days_old=0):
+        return [{"source": "a", "title": str(n), "url": "https://a.example/%s/%s" % (days_old, n),
+                 "published": (NOW - timedelta(days=days_old, seconds=n)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 "excerpt": ""} for n in range(count)]
+
+    def test_adds_to_history(self):
+        fresh, old = self.posts(10), self.posts(1, days_old=13)
+        self.assertEqual(keep(fresh, old, NOW), fresh + old)
+
+    def test_drops_old_posts(self):
+        fresh = self.posts(10)
+        self.assertEqual(keep(fresh, self.posts(1, days_old=15), NOW), fresh)
+
+    def test_quiet_outlet_keeps_ten(self):
+        old = self.posts(12, days_old=30)
+        self.assertEqual(keep([], old, NOW), old[:10])
+
+    def test_edited_post(self):
+        old = self.posts(1)
+        edited = [dict(old[0], title="Edited")]
+        self.assertEqual(keep(edited, old, NOW), edited)
+
+    def test_caps_a_flood(self):
+        self.assertEqual(keep(self.posts(200), [], NOW), self.posts(150))
 
 
 class BuildFeedTest(unittest.TestCase):
@@ -124,11 +151,11 @@ class BuildFeedTest(unittest.TestCase):
         out = run([A, B], previous(A, B),
                   fetcher({A["feed"]: OSError("down"), B["feed"]: rss(item("Fresh"))}), NOW)
         self.assertEqual(titles(out, "a"), ["Old"])
-        self.assertEqual(titles(out, "b"), ["Fresh"])
+        self.assertEqual(titles(out, "b"), ["Fresh", "Old"])
         self.assertEqual(out["sources"], [dict(A, etag='"e1"', lastModified="lm1"),
                                           dict(B, etag='"e2"', lastModified="lm2")])
         self.assertEqual(out["updated"], "2026-12-27T18:17:00Z")
-        self.assertEqual([i["title"] for i in out["items"]], ["Fresh", "Old"])
+        self.assertEqual([i["title"] for i in out["items"]], ["Fresh", "Old", "Old"])
 
     def test_html_page_counts_as_failure(self):
         for body in (b"<html><body>Blocked</body></html>", b"<!doctype html><p>x", rss()):
@@ -156,9 +183,7 @@ class BuildFeedTest(unittest.TestCase):
 
     def test_unreadable_previous(self):
         with self.assertRaises(BuildError):
-            run([A, B], None, fetcher({A["feed"]: OSError(), B["feed"]: rss(item())}), NOW)
-        out = run([A], None, fetcher({A["feed"]: rss(item("Fresh"))}), NOW)
-        self.assertEqual(titles(out, "a"), ["Fresh"])
+            run([A], None, fetcher({A["feed"]: rss(item("Fresh"))}), NOW)
 
     def test_first_run_publishes_without_a_failed_feed(self):
         out = run([A, B], {}, fetcher({A["feed"]: OSError(), B["feed"]: rss(item("Fresh"))}), NOW)
@@ -169,12 +194,23 @@ class BuildFeedTest(unittest.TestCase):
             run([A], previous(A), fetcher({A["feed"]: OSError()}), NOW)
 
 
+def contrast_with_white(color):
+    """WCAG contrast ratio; the app puts white badge text on these."""
+    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05)
+
+
 class SourceListTest(unittest.TestCase):
     def test_real_source_list(self):
         sources = json.loads(Path(__file__).with_name("sources.json").read_text("utf-8"))
         self.assertEqual(len({s["id"] for s in sources}), len(sources))
+        self.assertEqual(len({s["short"] for s in sources}), len(sources))
         for s in sources:
-            self.assertEqual(set(s), {"id", "name", "feed"})
+            self.assertEqual(set(s), {"id", "name", "short", "color", "feed"})
+            self.assertIn(len(s["short"]), range(1, 5), s)
+            self.assertRegex(s["color"], r"^#[0-9A-F]{6}$")
+            self.assertGreaterEqual(contrast_with_white(s["color"]), 4.5, s)
             self.assertTrue(s["feed"].startswith("https://"), s)
 
 
