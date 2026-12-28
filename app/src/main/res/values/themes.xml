@@ -2,5 +2,7 @@
     <!-- Base application theme. Material 3 with dynamic color applied at runtime. -->
     <style name="Theme.SimplyOrthodox" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
+        <!-- Dark status bar icons. The night theme keeps the default, light ones. -->
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

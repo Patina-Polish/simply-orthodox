@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
@@ -25,6 +26,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
@@ -191,6 +193,21 @@ class MainActivity : AppCompatActivity() {
         )
         drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
+
+        // Back closes the drawer, but only while it is showing; otherwise the
+        // system handles back as usual.
+        val closeDrawerOnBack = onBackPressedDispatcher.addCallback(this, enabled = false) {
+            drawerLayout.closeDrawer(GravityCompat.START)
+        }
+        drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
+                closeDrawerOnBack.isEnabled = slideOffset > 0f
+            }
+        })
+        // A drawer restored open (e.g. after rotation) never reports a slide.
+        drawerLayout.doOnLayout {
+            closeDrawerOnBack.isEnabled = drawerLayout.isDrawerOpen(GravityCompat.START)
+        }
 
         findViewById<NavigationView>(R.id.nav_view).setNavigationItemSelectedListener { item ->
             showPane(item.itemId)
@@ -359,15 +376,6 @@ class MainActivity : AppCompatActivity() {
             R.id.action_today -> { goToToday(); true }
             else -> super.onOptionsItemSelected(item)
         }
-
-    override fun onBackPressed() {
-        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            drawerLayout.closeDrawer(GravityCompat.START)
-        } else {
-            @Suppress("DEPRECATION")
-            super.onBackPressed()
-        }
-    }
 
     // --- Home: today's calendar content ---------------------------------------
 
