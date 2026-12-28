@@ -198,7 +198,7 @@ makes it eligible for a daily alert when it's commemorated.
   Home, News, Widgets, Icons, Saints, Settings (the catalog panes are described above):
   - **Home** — `HomeView` + `HomeViewModel` (`ui/home/`). The model owns the shown date
     and its load: a new date cancels the previous load, and the date survives rotation.
-    The view shows the date small, the day's name (`titles`) as the headline, then
+    The view shows the date small, the day's name (`OrthoDay.headline`), then
     `OrthoDay.homeSections()` as cards (`item_day_section`), what's celebrated first.
     `OrthoDay.celebration` adds a line only for what no card already says.
     **Any date is browsable:** a horizontal fling steps ±1 day, the toolbar calendar

@@ -6,6 +6,7 @@ import com.lilott8apps.simplyorthodox.data.OrthoDay
 import com.lilott8apps.simplyorthodox.data.Reading
 import com.lilott8apps.simplyorthodox.data.SectionKind
 import com.lilott8apps.simplyorthodox.data.celebration
+import com.lilott8apps.simplyorthodox.data.headline
 import com.lilott8apps.simplyorthodox.data.homeSections
 import com.lilott8apps.simplyorthodox.data.sections
 import com.lilott8apps.simplyorthodox.data.title
@@ -58,6 +59,19 @@ class DayContentTest {
         assertEquals(null, day.copy(summaryTitle = "Feast A; St B").celebration)
         assertEquals(null, day.copy(summaryTitle = day.titles.first()).celebration)
         assertEquals(null, day.copy(summaryTitle = null).celebration)
+    }
+
+    @Test
+    fun headlineDropsTheWeekdayOnlyBeforeANumberedWeek() {
+        fun headline(title: String) = sampleDay().copy(titles = listOf(title)).headline
+
+        assertEquals("31st week after Pentecost", headline("Monday of the 31st week after Pentecost"))
+        assertEquals("First Week of Lent", headline("Tuesday of the First Week of Lent"))
+        // Without its weekday, this Monday would claim to be a Sunday.
+        for (name in listOf(
+            "Monday of the 2nd Sunday of Pascha", "Sunday of the Prodigal Son",
+            "Monday of Meatfare", "30th Sunday after Pentecost", "Bright Monday",
+        )) assertEquals(name, headline(name))
     }
 
     @Test

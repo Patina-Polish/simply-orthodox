@@ -22,7 +22,7 @@
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- The day's liturgical name, e.g. "Monday of the 31st week after Pentecost". -->
+            <!-- The day's liturgical name, e.g. "31st week after Pentecost". -->
             <TextView
                 android:id="@+id/home_theme"
                 android:layout_width="match_parent"

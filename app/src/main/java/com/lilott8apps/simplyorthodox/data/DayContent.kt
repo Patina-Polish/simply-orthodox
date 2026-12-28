@@ -68,6 +68,13 @@ fun OrthoDay.title(style: DateStyle, locale: Locale = Locale.getDefault()): Stri
     return listOfNotNull(formattedDate(style, locale), label).joinToString(" — ")
 }
 
+/** "Monday of the " before a numbered week, but not before "2nd Sunday of Pascha". */
+private val WEEKDAY_OF_WEEK = Regex("^\\w+day of the (?=\\w+ week )", RegexOption.IGNORE_CASE)
+
+/** The day's name for Home, without the weekday when the date above already covers it. */
+val OrthoDay.headline: String
+    get() = titles.joinToString("\n") { it.replace(WEEKDAY_OF_WEEK, "") }
+
 /**
  * What the day celebrates that neither its name nor its feasts and saints already say,
  * one per line. Usually nothing, so null.

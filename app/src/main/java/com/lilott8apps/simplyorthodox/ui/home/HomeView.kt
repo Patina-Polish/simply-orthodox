@@ -18,6 +18,7 @@ import com.lilott8apps.simplyorthodox.R
 import com.lilott8apps.simplyorthodox.data.OrthoDay
 import com.lilott8apps.simplyorthodox.data.Vestment
 import com.lilott8apps.simplyorthodox.data.celebration
+import com.lilott8apps.simplyorthodox.data.headline
 import com.lilott8apps.simplyorthodox.data.homeSections
 import com.lilott8apps.simplyorthodox.data.vestment
 import java.time.format.DateTimeFormatter
@@ -59,7 +60,7 @@ class HomeView @JvmOverloads constructor(
     fun show(state: HomeState) {
         // The date shows right away: it confirms the swipe before anything loads.
         title.text = state.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
-        theme.showOrHide(state.day?.titles?.joinToString("\n"))
+        theme.showOrHide(state.day?.headline)
         celebration.showOrHide(state.day?.celebration)
         if (state.day != null) {
             render(state.day)
