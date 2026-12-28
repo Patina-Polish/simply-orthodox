@@ -206,8 +206,9 @@ makes it eligible for a daily alert when it's commemorated.
     only, with no app-global calendar setting.
   - **News** — `NewsView` (`ui/news/`), a self-contained list with its own states.
     `NewsFilter.kt` (`data/`) decides what shows and in what order; pure, host-testable.
-    Picked outlets are remembered (`NewsRepository.selectedSources`); sort and time reset
-    when the app reopens. Here a color means the outlet, not its liturgical meaning.
+    Picked outlets and topics are remembered (`NewsRepository`); sort and time reset when
+    the app reopens. Posts with no topic are filtered as `UNLABELED`. Here a color means
+    the outlet, not its liturgical meaning.
     Loads when the pane opens and on resume; the repository decides whether to fetch.
     Tapping an item opens the outlet's page in the browser.
   - **Widgets** — pin-a-widget + the "edit existing widgets" list.

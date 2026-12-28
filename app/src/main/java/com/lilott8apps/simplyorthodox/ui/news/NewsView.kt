@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.PopupMenu
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.MenuCompat
 import androidx.core.view.isVisible
@@ -27,7 +28,10 @@ import com.lilott8apps.simplyorthodox.data.NewsItem
 import com.lilott8apps.simplyorthodox.data.NewsPeriod
 import com.lilott8apps.simplyorthodox.data.NewsSort
 import com.lilott8apps.simplyorthodox.data.NewsSource
+import com.lilott8apps.simplyorthodox.data.NewsTopic
+import com.lilott8apps.simplyorthodox.data.UNLABELED
 import com.lilott8apps.simplyorthodox.data.matching
+import com.lilott8apps.simplyorthodox.data.topicIds
 import java.time.Instant
 import java.time.ZoneId
 
@@ -62,12 +66,13 @@ class NewsView @JvmOverloads constructor(
     private val message: TextView
     private val content: View
     private val updated: TextView
-    private val chips: ChipGroup
+    private val sourceChips: ChipGroup
+    private val topicRow: View
+    private val topicChips: ChipGroup
     private val list: RecyclerView
     private val noMatch: View
 
     private var feed: NewsFeed? = null
-    private var chipSources = emptyList<NewsSource>()
 
     init {
         LayoutInflater.from(context).inflate(R.layout.content_news, this, true)
@@ -77,7 +82,9 @@ class NewsView @JvmOverloads constructor(
         content = findViewById(R.id.news_content)
         updated = findViewById(R.id.news_updated)
         findViewById<View>(R.id.news_retry_button).setOnClickListener { onRetry?.invoke() }
-        chips = findViewById(R.id.news_chips)
+        sourceChips = findViewById(R.id.news_chips)
+        topicRow = findViewById(R.id.news_topic_row)
+        topicChips = findViewById(R.id.news_topic_chips)
         noMatch = findViewById(R.id.news_no_match)
         list = findViewById(R.id.news_list)
         list.layoutManager = LinearLayoutManager(context)
@@ -126,40 +133,65 @@ class NewsView @JvmOverloads constructor(
         ).joinToString(" · ")
     }
 
+    /** One filter chip. [name] is what TalkBack reads; [color] is its dot, if it has one. */
+    private data class Option(val id: String, val label: String, val name: String, val color: Int? = null)
+
     private fun renderChips(feed: NewsFeed) {
-        // An outlet with no posts gets no chip, unless it's picked and needs unpicking.
-        val withPosts = feed.items.mapTo(HashSet()) { it.source.id }
-        val sources = feed.sources.filter { it.id in withPosts || it.id in filter.sources }
-        if (sources != chipSources || chips.childCount == 0) {
-            chipSources = sources
-            chips.removeAllViews()
-            addChip(context.getString(R.string.news_all_sources)) { change(filter.copy(sources = emptySet())) }
-            for (source in sources) {
-                addChip(source.short) { toggle(source.id) }.apply {
-                    contentDescription = source.name
-                    setChipIconResource(R.drawable.news_badge)
-                    chipIconTint = ColorStateList.valueOf(sourceColor(source))
+        // Nothing to show means no chip, unless it's picked and needs unpicking.
+        val sourceIds = feed.items.mapTo(HashSet()) { it.source.id } + filter.sources
+        renderRow(
+            sourceChips, R.string.news_all_sources,
+            feed.sources.filter { it.id in sourceIds }
+                .map { Option(it.id, it.short, it.name, sourceColor(it)) },
+            picked = { it.sources }, pick = { copy(sources = it) },
+        )
+        topicRow.isVisible = feed.topics.isNotEmpty()
+        val topicIds = feed.items.flatMapTo(HashSet()) { it.topicIds() } + filter.topics
+        val unlabeled = NewsTopic(UNLABELED, context.getString(R.string.news_unlabeled))
+        renderRow(
+            topicChips, R.string.news_all_topics,
+            (feed.topics + unlabeled).filter { it.id in topicIds }.map { Option(it.id, it.name, it.name) },
+            picked = { it.topics }, pick = { copy(topics = it) },
+        )
+    }
+
+    private fun renderRow(
+        group: ChipGroup,
+        @StringRes allLabel: Int,
+        options: List<Option>,
+        picked: (NewsFilter) -> Set<String>,
+        pick: NewsFilter.(Set<String>) -> NewsFilter,
+    ) {
+        // Rebuilding loses the row's scroll position, so only do it when the chips differ.
+        if (group.tag != options) {
+            group.tag = options
+            group.removeAllViews()
+            addChip(group, context.getString(allLabel)) { change(filter.pick(emptySet())) }
+            for (option in options) {
+                val chip = addChip(group, option.label) {
+                    // Going by the chips also forgets ids that are no longer listed.
+                    val now = options.map { it.id }.filterTo(HashSet()) { it in picked(filter) }
+                    if (!now.remove(option.id)) now.add(option.id)
+                    change(filter.pick(now))
+                }
+                chip.contentDescription = option.name
+                if (option.color != null) {
+                    chip.setChipIconResource(R.drawable.news_badge)
+                    chip.chipIconTint = ColorStateList.valueOf(option.color)
                 }
             }
         }
-        val picked = sources.map { it.id in filter.sources }
-        (chips.getChildAt(0) as Chip).isChecked = picked.none { it }
-        picked.forEachIndexed { i, on -> (chips.getChildAt(i + 1) as Chip).isChecked = on }
+        val on = options.map { it.id in picked(filter) }
+        (group.getChildAt(0) as Chip).isChecked = on.none { it }
+        on.forEachIndexed { i, checked -> (group.getChildAt(i + 1) as Chip).isChecked = checked }
     }
 
-    private fun addChip(label: String, onClick: () -> Unit): Chip {
-        val chip = LayoutInflater.from(context).inflate(R.layout.chip_news, chips, false) as Chip
+    private fun addChip(group: ChipGroup, label: String, onClick: () -> Unit): Chip {
+        val chip = LayoutInflater.from(context).inflate(R.layout.chip_news, group, false) as Chip
         chip.text = label
         chip.setOnClickListener { onClick() }
-        chips.addView(chip)
+        group.addView(chip)
         return chip
-    }
-
-    private fun toggle(id: String) {
-        // Going by the chips also forgets outlets that are no longer listed.
-        val picked = chipSources.map { it.id }.filterTo(HashSet()) { it in filter.sources }
-        if (!picked.remove(id)) picked.add(id)
-        change(filter.copy(sources = picked))
     }
 
     private fun showMenu(anchor: View) {
@@ -258,7 +290,9 @@ private class NewsAdapter(
         holder.badge.setTextColor(if (holder.itemView.isNight()) Color.BLACK else Color.WHITE)
         holder.title.text = item.title
         holder.meta.text = holder.itemView.context.getString(
-            R.string.news_meta, item.source.name, relativeTime(item.published),
+            R.string.news_meta,
+            (listOf(item.source.name) + item.topics.map { it.name }).joinToString(" · "),
+            relativeTime(item.published),
         )
         holder.excerpt.text = item.excerpt
         holder.excerpt.visibility = if (item.excerpt.isBlank()) View.GONE else View.VISIBLE

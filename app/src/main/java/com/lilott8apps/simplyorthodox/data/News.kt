@@ -3,6 +3,7 @@ package com.lilott8apps.simplyorthodox.data
 import android.content.Context
 import java.time.Instant
 import java.time.format.DateTimeParseException
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -11,17 +12,26 @@ import org.json.JSONObject
  */
 data class NewsSource(val id: String, val name: String, val short: String, val color: Int?)
 
-/** One headline. [excerpt] may be blank. */
+/** What a post is about, from the feed's own list, so it can change without an app update. */
+data class NewsTopic(val id: String, val name: String)
+
+/** One headline. [excerpt] may be blank and [topics] empty. */
 data class NewsItem(
     val source: NewsSource,
     val title: String,
     val url: String,
     val published: Instant,
     val excerpt: String,
+    val topics: List<NewsTopic>,
 )
 
 /** [updated] is when the publishing job last ran, not when the app fetched it. */
-data class NewsFeed(val updated: Instant, val sources: List<NewsSource>, val items: List<NewsItem>)
+data class NewsFeed(
+    val updated: Instant,
+    val sources: List<NewsSource>,
+    val topics: List<NewsTopic>,
+    val items: List<NewsItem>,
+)
 
 /** Parses the `news.json` built by `news/build.py`, skipping unusable items. */
 object NewsParser {
@@ -33,11 +43,15 @@ object NewsParser {
         val sourceList = root.getJSONArray("sources")
         val sources = (0 until sourceList.length()).map { parseSource(sourceList.getJSONObject(it)) }
         val byId = sources.associateBy { it.id }
+        val topicList = root.optJSONArray("topics") ?: JSONArray() // absent in older saved copies
+        val topics = (0 until topicList.length()).map(topicList::getJSONObject)
+            .map { NewsTopic(it.getString("id"), it.getString("name")) }
         val items = root.getJSONArray("items")
         return NewsFeed(
             updated = Instant.parse(root.getString("updated")),
             sources = sources,
-            items = (0 until items.length()).mapNotNull { parseItem(items.getJSONObject(it), byId) },
+            topics = topics,
+            items = (0 until items.length()).mapNotNull { parseItem(items.getJSONObject(it), byId, topics) },
         )
     }
 
@@ -52,7 +66,11 @@ object NewsParser {
         )
     }
 
-    private fun parseItem(json: JSONObject, sources: Map<String, NewsSource>): NewsItem? {
+    private fun parseItem(
+        json: JSONObject,
+        sources: Map<String, NewsSource>,
+        topics: List<NewsTopic>,
+    ): NewsItem? {
         val title = json.optString("title")
         val url = json.optString("url")
         // Links get handed to other apps, so only let web addresses through.
@@ -63,7 +81,17 @@ object NewsParser {
             return null
         }
         val source = json.optString("source")
-        return NewsItem(sources[source] ?: NewsSource(source, source, source, null), title, url, published, json.optString("excerpt"))
+        val topicIds = json.optJSONArray("topics") ?: JSONArray()
+        return NewsItem(
+            source = sources[source] ?: NewsSource(source, source, source, null),
+            title = title,
+            url = url,
+            published = published,
+            excerpt = json.optString("excerpt"),
+            topics = (0 until topicIds.length()).mapNotNull { i ->
+                topics.find { it.id == topicIds.optString(i) }
+            },
+        )
     }
 }
 
@@ -80,8 +108,16 @@ class NewsRepository(
 
     /** Ids of the outlets the user picked in the News pane; none means all of them. */
     var selectedSources: Set<String>
-        get() = store.getString(KEY_SOURCES).orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
+        get() = ids(KEY_SOURCES)
         set(value) = store.putString(KEY_SOURCES, value.joinToString(","))
+
+    /** The same for topics; may include [UNLABELED]. */
+    var selectedTopics: Set<String>
+        get() = ids(KEY_TOPICS)
+        set(value) = store.putString(KEY_TOPICS, value.joinToString(","))
+
+    private fun ids(key: String) =
+        store.getString(key).orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
 
     /** The saved copy, however old, or null. Lets the UI show something before [load]. */
     fun saved(): NewsFeed? =
@@ -111,6 +147,7 @@ class NewsRepository(
         private const val KEY_JSON = "news_json"
         private const val KEY_CHECKED_AT = "news_checked_at"
         private const val KEY_SOURCES = "news_sources"
+        private const val KEY_TOPICS = "news_topics"
 
         fun create(context: Context) =
             NewsRepository(PrefsKeyValueStore(context), fetch = { httpGet(NEWS_URL) })

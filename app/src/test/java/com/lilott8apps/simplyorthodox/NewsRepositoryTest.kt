@@ -77,6 +77,32 @@ class NewsRepositoryTest {
     fun badColorIsIgnored() = assertNull(parseSource(""","color":"red"""").color)
 
     @Test
+    fun parsesTopics() {
+        val feed = NewsParser.parse(
+            """{"updated":"2026-12-27T18:17:00Z","sources":[],
+                "topics":[{"id":"theology","name":"Theology"}],
+                "items":[{"source":"oca","title":"T","url":"https://a.example/","topics":["theology","gone"],
+                          "published":"2026-12-23T01:33:01Z"}]}"""
+        )
+        assertEquals(listOf("Theology"), feed.topics.map { it.name })
+        assertEquals(feed.topics, feed.items.single().topics)
+    }
+
+    @Test
+    fun oldFeedWithoutTopics() {
+        val feed = NewsParser.parse(feed("Headline"))
+        assertEquals(0, feed.topics.size)
+        assertEquals(0, feed.items.single().topics.size)
+    }
+
+    @Test
+    fun remembersSelectedTopicsApartFromSources() {
+        repository.selectedTopics = setOf("theology")
+        assertEquals(setOf("theology"), NewsRepository(store, fetch = { "" }).selectedTopics)
+        assertEquals(emptySet<String>(), repository.selectedSources)
+    }
+
+    @Test
     fun remembersSelectedSources() {
         assertEquals(emptySet<String>(), repository.selectedSources)
         repository.selectedSources = setOf("oca", "iocc")
