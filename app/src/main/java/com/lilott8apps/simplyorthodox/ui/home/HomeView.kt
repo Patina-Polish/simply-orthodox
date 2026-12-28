@@ -1,6 +1,7 @@
 package com.lilott8apps.simplyorthodox.ui.home
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.LayoutInflater
@@ -11,11 +12,15 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
+import com.google.android.material.card.MaterialCardView
 import com.lilott8apps.simplyorthodox.R
 import com.lilott8apps.simplyorthodox.data.DateStyle
 import com.lilott8apps.simplyorthodox.data.OrthoDay
+import com.lilott8apps.simplyorthodox.data.Vestment
 import com.lilott8apps.simplyorthodox.data.sections
 import com.lilott8apps.simplyorthodox.data.title
+import com.lilott8apps.simplyorthodox.data.vestment
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.abs
@@ -75,12 +80,25 @@ class HomeView @JvmOverloads constructor(
             val card = LayoutInflater.from(context).inflate(R.layout.item_day_section, sections, false)
             card.findViewById<ImageView>(R.id.section_icon).apply {
                 setImageResource(section.kind.icon)
-                visibility = VISIBLE
             }
+            day.vestment(section.kind)?.let { color(card as MaterialCardView, it) }
             card.findViewById<TextView>(R.id.section_header).setText(section.kind.title)
             card.findViewById<TextView>(R.id.section_body).text = section.stacked
             sections.addView(card)
         }
+    }
+
+    /** A disc of the liturgical color behind the icon, and a faint wash of it on the card. */
+    private fun color(card: MaterialCardView, vestment: Vestment) {
+        val color = context.getColor(vestment.color)
+        card.findViewById<ImageView>(R.id.section_icon).apply {
+            setBackgroundResource(R.drawable.vestment_disc)
+            backgroundTintList = ColorStateList.valueOf(color)
+            imageTintList = ColorStateList.valueOf(context.getColor(vestment.glyph))
+        }
+        card.setCardBackgroundColor(
+            ColorUtils.blendARGB(card.cardBackgroundColor.defaultColor, color, WASH),
+        )
     }
 
     private fun attachDaySwipe() {
@@ -104,6 +122,8 @@ class HomeView @JvmOverloads constructor(
     }
 
     private companion object {
+        /** How much of the liturgical color a card takes on; low, so text stays readable. */
+        const val WASH = 0.12f
         /** Minimum horizontal travel (px) before a fling counts as a day swipe. */
         const val SWIPE_MIN_DISTANCE = 120f
         /** Minimum horizontal fling speed (px/s) to step the day. */

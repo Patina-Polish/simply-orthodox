@@ -15,6 +15,7 @@ import com.lilott8apps.simplyorthodox.data.WidgetPreferences
 import com.lilott8apps.simplyorthodox.data.WidgetTheme
 import com.lilott8apps.simplyorthodox.widget.OrthoGlanceWidget
 import androidx.glance.appwidget.updateAll
+import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -36,6 +37,7 @@ class OrthoWidgetConfigureActivity : AppCompatActivity() {
     private lateinit var dateGroup: RadioGroup
     private lateinit var headerSwitch: CompoundButton
     private lateinit var iconsSwitch: CompoundButton
+    private lateinit var iconColorsGroup: RadioGroup
     private lateinit var fastingSwitch: CompoundButton
     private lateinit var saintsSwitch: CompoundButton
     private lateinit var feastsSwitch: CompoundButton
@@ -65,6 +67,11 @@ class OrthoWidgetConfigureActivity : AppCompatActivity() {
         dateGroup = findViewById(R.id.date_group)
         headerSwitch = findViewById(R.id.switch_header)
         iconsSwitch = findViewById(R.id.switch_icons)
+        iconColorsGroup = findViewById(R.id.icon_colors_group)
+        // Without icons there is nothing to color.
+        iconsSwitch.setOnCheckedChangeListener { _, checked ->
+            iconColorsGroup.children.forEach { it.isEnabled = checked }
+        }
         fastingSwitch = findViewById(R.id.switch_fasting)
         saintsSwitch = findViewById(R.id.switch_saints)
         feastsSwitch = findViewById(R.id.switch_feasts)
@@ -112,6 +119,9 @@ class OrthoWidgetConfigureActivity : AppCompatActivity() {
         )
         headerSwitch.isChecked = config.showHeader
         iconsSwitch.isChecked = config.showIcons
+        iconColorsGroup.check(
+            if (config.liturgicalColors) R.id.radio_icon_colors_liturgical else R.id.radio_icon_colors_theme
+        )
         fastingSwitch.isChecked = config.showFasting
         saintsSwitch.isChecked = config.showSaints
         feastsSwitch.isChecked = config.showFeasts
@@ -140,6 +150,7 @@ class OrthoWidgetConfigureActivity : AppCompatActivity() {
             else -> DateStyle.FULL
         },
         showIcons = iconsSwitch.isChecked,
+        liturgicalColors = iconColorsGroup.checkedRadioButtonId == R.id.radio_icon_colors_liturgical,
         showFasting = fastingSwitch.isChecked,
         showSaints = saintsSwitch.isChecked,
         showFeasts = feastsSwitch.isChecked,

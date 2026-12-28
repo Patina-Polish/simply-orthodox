@@ -25,7 +25,7 @@
     <string name="nav_saints">Saints</string>
     <string name="nav_open">Open navigation drawer</string>
     <string name="nav_close">Close navigation drawer</string>
-    <string name="nav_header_subtitle">Orthodox calendar for the day</string>
+    <string name="nav_header_subtitle">A simple guide for a rich faith</string>
     <string name="section_fasting">Fasting</string>
     <string name="section_feasts">Feasts</string>
     <string name="section_saints">Commemorations</string>
@@ -95,6 +95,10 @@
     <string name="config_font_large">Large</string>
     <string name="config_show_header">Show title header</string>
     <string name="config_show_icons">Show section icons</string>
+    <string name="config_icon_colors_heading">Icon colors</string>
+    <string name="config_icon_colors_theme">Match theme</string>
+    <string name="config_icon_colors_liturgical">Liturgical</string>
+    <string name="config_icon_colors_summary">Liturgical: white for feasts of the Lord, blue for the Theotokos, red for martyrs, green for monastics, gold for scripture and all other saints and feasts, purple for fasts, black for Holy Week.</string>
 
     <string name="config_date_heading">Date format</string>
     <string name="config_date_full">Full — Thursday, June 18, 2026</string>

@@ -75,6 +75,12 @@ notification) share the same data, caching, and formatting layers.
   show, shared by the widget, Home and the daily notification. Sections keep their
   items as separate lines, and each renderer picks `stacked` or `oneLine`.
   `SectionKind` owns each section's name and icon. Pure, host-testable.
+- `Vestment` + `OrthoDay.vestment(kind)`: the liturgical color of a day's section, each
+  color with **one meaning only** (see the table in
+  `docs/superpowers/specs/2026-12-28-liturgical-icon-colors-design.md`). Goes by the
+  wording of feast and saint names. Pure, host-testable. Drawn as a
+  disc behind the section icon: on widgets whose `liturgicalColors` is on, and always
+  on Home, which also washes the card in it.
 - `WidgetConfig` + `WidgetPreferences` — per-`appWidgetId` settings, saved as one JSON
   value per widget (kotlinx.serialization) and deleted when the widget is removed. A
   new setting is a property with a default; no storage code. Property and enum names
@@ -231,8 +237,10 @@ A GitHub Action runs `news/build.py` every 2 hours. It fetches the RSS/Atom feed
 - **Glance config must be read inside the composition.** `OrthoGlanceWidget`
   reads `WidgetPreferences.load(...)` *inside* `provideContent { }`, not before it.
   Reading config before `provideContent` captures stale values, so setting changes
-  wouldn't appear on refresh. The data fetch (the only thing affected by the
-  calendar choice) stays outside.
+  wouldn't appear on refresh. Glance also keeps a composition alive for a while after
+  a render, and updates in that time don't re-run `provideGlance`. So `save` bumps a
+  Compose state that `load` reads, and the day reloads when the calendar changes. To
+  check: save two different settings in a row, within a few seconds.
 - **Refresh-on-save is in-process, not WorkManager.** `OrthoWidgetConfigureActivity`
   renders via `lifecycleScope` + `updateAll(...)` and only calls `finish()` after
   the render is pushed (with a timeout guard). This is what makes saves feel

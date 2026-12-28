@@ -27,17 +27,28 @@
     <color name="widget_title_transparent">#FFFFFFFF</color>
     <color name="widget_body_transparent">#FFF2F2F2</color>
 
-    <!-- News card accents: vestment colors, cycled down the list. -->
-    <color name="news_accent_gold">#FFA87400</color>
-    <color name="news_accent_blue">#FF2F6DB5</color>
-    <color name="news_accent_red">#FFB3373B</color>
-    <color name="news_accent_green">#FF3B7F4A</color>
-    <color name="news_accent_purple">#FF7A4DA8</color>
+    <!-- Accents: vestment colors, for the menu icons and cycled down the news list. -->
+    <color name="accent_gold">#FFA87400</color>
+    <color name="accent_blue">#FF2F6DB5</color>
+    <color name="accent_red">#FFB3373B</color>
+    <color name="accent_green">#FF3B7F4A</color>
+    <color name="accent_purple">#FF7A4DA8</color>
     <integer-array name="news_accents">
-        <item>@color/news_accent_gold</item>
-        <item>@color/news_accent_blue</item>
-        <item>@color/news_accent_red</item>
-        <item>@color/news_accent_green</item>
-        <item>@color/news_accent_purple</item>
+        <item>@color/accent_gold</item>
+        <item>@color/accent_blue</item>
+        <item>@color/accent_red</item>
+        <item>@color/accent_green</item>
+        <item>@color/accent_purple</item>
     </integer-array>
+
+    <!-- Widget icon discs: same in light and dark, each with a glyph that reads on it. -->
+    <color name="vestment_white">#FFFFFFFF</color>
+    <color name="vestment_blue">#FF2F6DB5</color>
+    <color name="vestment_red">#FFB3373B</color>
+    <color name="vestment_green">#FF3B7F4A</color>
+    <color name="vestment_gold">#FFE3B341</color>
+    <color name="vestment_purple">#FF6B3FA0</color>
+    <color name="vestment_black">#FF1A1A1A</color>
+    <color name="vestment_glyph_light">#FFFFFFFF</color>
+    <color name="vestment_glyph_dark">#FF1C1B1F</color>
 </resources>

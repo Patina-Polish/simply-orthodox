@@ -56,6 +56,8 @@ data class WidgetConfig(
     val showHeader: Boolean = true,
     val dateStyle: DateStyle = DateStyle.FULL,
     val showIcons: Boolean = true,
+    /** Color the icons by [Vestment] instead of the theme. */
+    val liturgicalColors: Boolean = false,
     val showFasting: Boolean = true,
     val showSaints: Boolean = true,
     val showFeasts: Boolean = true,

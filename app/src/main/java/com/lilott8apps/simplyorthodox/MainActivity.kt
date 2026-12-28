@@ -181,7 +181,9 @@ class MainActivity : AppCompatActivity() {
             closeDrawerOnBack.isEnabled = drawerLayout.isDrawerOpen(GravityCompat.START)
         }
 
-        findViewById<NavigationView>(R.id.nav_view).setNavigationItemSelectedListener { item ->
+        val navView = findViewById<NavigationView>(R.id.nav_view)
+        navView.itemIconTintList = null // each menu item has its own iconTint
+        navView.setNavigationItemSelectedListener { item ->
             showPane(item.itemId)
             drawerLayout.closeDrawer(GravityCompat.START)
             true
