@@ -9,12 +9,15 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.lilott8apps.simplyorthodox.R
 import com.lilott8apps.simplyorthodox.data.OrthoDay
 import com.lilott8apps.simplyorthodox.data.WidgetConfig
 import com.lilott8apps.simplyorthodox.widget.SectionType
 import com.lilott8apps.simplyorthodox.widget.WidgetTextFormatter
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.math.abs
 
 /** The Home pane: one day's calendar content, with its own loading and error states. */
@@ -28,15 +31,15 @@ class HomeView @JvmOverloads constructor(
     /** A horizontal swipe: +1 for the next day, -1 for the previous. */
     var onStep: ((Long) -> Unit)? = null
 
-    private val progress: View
+    private val loading: View
     private val error: View
-    private val scroll: View
+    private val scroll: ScrollView
     private val title: TextView
     private val sections: LinearLayout
 
     init {
         LayoutInflater.from(context).inflate(R.layout.content_home, this, true)
-        progress = findViewById(R.id.home_progress)
+        loading = findViewById(R.id.home_loading)
         error = findViewById(R.id.home_error)
         scroll = findViewById(R.id.home_scroll)
         title = findViewById(R.id.home_title)
@@ -46,10 +49,16 @@ class HomeView @JvmOverloads constructor(
     }
 
     fun show(state: HomeState) {
-        state.day?.let(::render)
-        scroll.visibility = if (state.day != null) VISIBLE else GONE
+        if (state.day != null) {
+            render(state.day)
+        } else {
+            // Just the date, right away: it confirms the swipe before anything loads.
+            title.text = state.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
+            sections.removeAllViews()
+            scroll.scrollTo(0, 0)
+        }
         error.visibility = if (state.failed) VISIBLE else GONE
-        progress.visibility = if (state.day == null && !state.failed) VISIBLE else GONE
+        loading.visibility = if (state.day == null && !state.failed) VISIBLE else GONE
     }
 
     private fun render(day: OrthoDay) {
