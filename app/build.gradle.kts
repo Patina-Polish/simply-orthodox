@@ -40,7 +40,7 @@ android {
 }
 
 // Export Room's schema JSON (carries the identity hash) so the pre-seeded
-// asset DB can be built to match exactly. See data/catalog and tools/seed.
+// asset DB can be built to match exactly. See tools/import_catalog.py.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }

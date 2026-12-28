@@ -8,7 +8,7 @@ interface CatalogDao {
 
     /** Alphabetical list for a catalog; used to build the AlphabetScrollView. */
     @Query(
-        "SELECT id, name FROM catalog_entries WHERE category = :category " +
+        "SELECT id, name, image FROM catalog_entries WHERE category = :category " +
             "ORDER BY name COLLATE NOCASE ASC"
     )
     suspend fun listByCategory(category: String): List<CatalogListItem>
@@ -17,17 +17,19 @@ interface CatalogDao {
     @Query("SELECT * FROM catalog_entries WHERE id = :id LIMIT 1")
     suspend fun findById(id: String): CatalogEntryEntity?
 
+    /** The icons of a saint, or the saints on an icon. */
+    @Query(
+        "SELECT id, name, image FROM catalog_entries WHERE id IN (" +
+            "SELECT icon_id FROM icon_saints WHERE saint_id = :id " +
+            "UNION SELECT saint_id FROM icon_saints WHERE icon_id = :id) " +
+            "ORDER BY name COLLATE NOCASE ASC"
+    )
+    suspend fun linkedTo(id: String): List<CatalogListItem>
+
     /** Id + name for a set of ids (e.g. the followed items), alphabetical. */
     @Query(
-        "SELECT id, name FROM catalog_entries WHERE id IN (:ids) " +
+        "SELECT id, name, image FROM catalog_entries WHERE id IN (:ids) " +
             "ORDER BY name COLLATE NOCASE ASC"
     )
     suspend fun namesByIds(ids: Collection<String>): List<CatalogListItem>
-
-    /** Writes the fetched content back onto the row, stamping the cache time. */
-    @Query(
-        "UPDATE catalog_entries SET content = :content, image_url = :imageUrl, " +
-            "cached_at = :cachedAt WHERE id = :id"
-    )
-    suspend fun updateCache(id: String, content: String, imageUrl: String?, cachedAt: Long)
 }

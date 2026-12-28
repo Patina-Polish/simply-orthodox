@@ -1,153 +1,59 @@
 package com.lilott8apps.simplyorthodox
 
-import com.lilott8apps.simplyorthodox.data.catalog.CatalogApiException
-import com.lilott8apps.simplyorthodox.data.catalog.CatalogCategory
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogDao
-import com.lilott8apps.simplyorthodox.data.catalog.CatalogDetailSource
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogEntryEntity
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogListItem
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
+import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** In-memory [CatalogDao] backed by a mutable row map. */
-private class FakeDao(rows: List<CatalogEntryEntity>) : CatalogDao {
-    val rows = rows.associateBy { it.id }.toMutableMap()
+private class FakeDao(
+    private val rows: List<CatalogEntryEntity>,
+    private val linked: List<CatalogListItem> = emptyList(),
+) : CatalogDao {
+    override suspend fun listByCategory(category: String) =
+        rows.filter { it.category == category }.map { CatalogListItem(it.id, it.name, it.image) }
 
-    override suspend fun listByCategory(category: String): List<CatalogListItem> =
-        rows.values.filter { it.category == category }
-            .sortedBy { it.name.lowercase() }
-            .map { CatalogListItem(it.id, it.name) }
-
-    override suspend fun findById(id: String): CatalogEntryEntity? = rows[id]
-
-    override suspend fun namesByIds(ids: Collection<String>): List<CatalogListItem> =
-        rows.values.filter { it.id in ids }
-            .sortedBy { it.name.lowercase() }
-            .map { CatalogListItem(it.id, it.name) }
-
-    override suspend fun updateCache(id: String, content: String, imageUrl: String?, cachedAt: Long) {
-        rows[id]?.let { rows[id] = it.copy(content = content, imageUrl = imageUrl, cachedAt = cachedAt) }
-    }
+    override suspend fun findById(id: String) = rows.find { it.id == id }
+    override suspend fun linkedTo(id: String) = linked
+    override suspend fun namesByIds(ids: Collection<String>) = error("unused")
 }
 
-/** Counts fetches and returns a fixed body (or throws). */
-private class FakeSource(
-    private val body: String = """{"content":"fresh body","image":"http://img/x.png"}""",
-    private val failTimes: Int = 0,
-) : CatalogDetailSource {
-    var calls = 0
-        private set
-
-    override fun fetch(apiPath: String): String {
-        calls++
-        if (calls <= failTimes) throw CatalogApiException("network down")
-        return body
-    }
-}
-
+/** The queries themselves are covered by `tools/test_import_catalog.py`. */
 class CatalogRepositoryTest {
 
-    private val day = 24L * 60 * 60 * 1000
-    private val now = 1_000_000_000_000L
+    private fun entry(id: String, category: String, image: String? = null) =
+        CatalogEntryEntity(id, category, "Name", "Body", "", image, "Credit $id")
 
-    private fun row(
-        id: String = "athanasius",
-        name: String = "Athanasius",
-        content: String? = null,
-        cachedAt: Long = 0L,
-    ) = CatalogEntryEntity(
-        id = id,
-        category = CatalogCategory.SAINTS.storageValue,
-        name = name,
-        apiPath = "saints/$id",
-        content = content,
-        imageUrl = if (content != null) "http://img/cached.png" else null,
-        cachedAt = cachedAt,
-    )
-
-    private fun repo(dao: CatalogDao, source: CatalogDetailSource) =
-        CatalogRepository(dao, source, now = { now })
+    private val saint = entry("saint:Q1", "saint")
+    private val icon = entry("icon:a", "icon", "own.webp")
 
     @Test
-    fun freshCacheIsServedWithoutFetching() = runBlocking {
-        val source = FakeSource()
-        val repo = repo(FakeDao(listOf(row(content = "cached body", cachedAt = now - day))), source)
-
-        val detail = repo.detail("athanasius")
-
-        assertEquals(0, source.calls)
-        assertEquals("cached body", detail.content)
+    fun `a saint shows its first icon and credits it too`() = runBlocking {
+        val icons = listOf(CatalogListItem("icon:a", "A", "own.webp"), CatalogListItem("icon:c", "C", "c.webp"))
+        val detail = CatalogRepository(FakeDao(listOf(saint, icon), icons)).detail("saint:Q1")!!
+        assertEquals("own.webp", detail.image)
+        assertEquals("Credit saint:Q1\n\nCredit icon:a", detail.credit)
     }
 
     @Test
-    fun neverCachedTriggersFetchAndStores() = runBlocking {
-        val source = FakeSource()
-        val dao = FakeDao(listOf(row(content = null, cachedAt = 0L)))
-        val repo = repo(dao, source)
-
-        val detail = repo.detail("athanasius")
-
-        assertEquals(1, source.calls)
-        assertEquals("fresh body", detail.content)
-        // Row was updated with the fetched content + stamp.
-        assertEquals("fresh body", dao.rows["athanasius"]?.content)
-        assertEquals(now, dao.rows["athanasius"]?.cachedAt)
+    fun `a saint without icons has no image`() = runBlocking {
+        assertNull(CatalogRepository(FakeDao(listOf(saint))).detail("saint:Q1")!!.image)
     }
 
     @Test
-    fun expiredCacheIsRefetched() = runBlocking {
-        val source = FakeSource()
-        // Cached 15 days ago; TTL is 14 days.
-        val repo = repo(FakeDao(listOf(row(content = "stale", cachedAt = now - 15 * day))), source)
-
-        val detail = repo.detail("athanasius")
-
-        assertEquals(1, source.calls)
-        assertEquals("fresh body", detail.content)
+    fun `an icon shows its own image`() = runBlocking {
+        val saints = listOf(CatalogListItem("saint:Q1", "Name"))
+        val detail = CatalogRepository(FakeDao(listOf(icon), saints)).detail("icon:a")!!
+        assertEquals("own.webp", detail.image)
+        assertEquals("Credit icon:a", detail.credit)
+        assertEquals(saints, detail.linked)
     }
 
     @Test
-    fun fetchFailureFallsBackToStaleContent() = runBlocking {
-        val source = FakeSource(failTimes = 1)
-        val repo = repo(FakeDao(listOf(row(content = "stale", cachedAt = now - 30 * day))), source)
-
-        val detail = repo.detail("athanasius")
-
-        assertEquals(1, source.calls)
-        assertEquals("stale", detail.content) // served despite the failed refresh
-    }
-
-    @Test
-    fun fetchFailureWithNoCacheThrows() {
-        val source = FakeSource(failTimes = 1)
-        val repo = repo(FakeDao(listOf(row(content = null, cachedAt = 0L))), source)
-
-        assertThrows(CatalogApiException::class.java) {
-            runBlocking { repo.detail("athanasius") }
-        }
-    }
-
-    @Test
-    fun unknownIdThrows() {
-        val repo = repo(FakeDao(emptyList()), FakeSource())
-        assertThrows(CatalogApiException::class.java) {
-            runBlocking { repo.detail("nobody") }
-        }
-    }
-
-    @Test
-    fun listIsAlphabeticalForCategory() = runBlocking {
-        val dao = FakeDao(
-            listOf(
-                row(id = "basil", name = "Basil"),
-                row(id = "anna", name = "Anna"),
-                row(id = "zoe", name = "Zoe"),
-            ),
-        )
-        val names = repo(dao, FakeSource()).list(CatalogCategory.SAINTS).map { it.name }
-        assertEquals(listOf("Anna", "Basil", "Zoe"), names)
+    fun `an entry no longer in the catalog is null`() = runBlocking {
+        assertNull(CatalogRepository(FakeDao(listOf(saint))).detail("saint-nicholas-of-myra"))
     }
 }

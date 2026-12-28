@@ -3,10 +3,9 @@ package com.lilott8apps.simplyorthodox.ui.catalog
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.MenuItem
-import android.view.View
-import android.view.animation.AlphaAnimation
-import android.view.animation.Animation
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -18,64 +17,52 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import coil.load
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.button.MaterialButton
 import com.lilott8apps.simplyorthodox.R
 import com.lilott8apps.simplyorthodox.data.FollowPreferences
+import com.lilott8apps.simplyorthodox.data.catalog.CatalogCategory
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogItemDetail
+import com.lilott8apps.simplyorthodox.data.catalog.CatalogListItem
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogRepository
+import com.lilott8apps.simplyorthodox.data.catalog.IMAGE_BASE_URL
 import kotlinx.coroutines.launch
+import java.time.MonthDay
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
- * Shows a single catalog item (icon or saint). The view inflates immediately
- * and shows the meditative orans loading state; the content is fetched/cached
- * off the main thread by [CatalogRepository] and rendered when it arrives.
+ * Shows one icon or saint from the shipped catalog, with links to the saints or
+ * icons it goes with. Everything but the images works offline; until an image
+ * arrives (or if it can't) the praying figure stands in.
  */
 class CatalogDetailActivity : AppCompatActivity() {
 
-    private lateinit var loadingView: View
-    private lateinit var loadingImage: ImageView
-    private lateinit var scrollView: View
-    private lateinit var errorView: View
-    private lateinit var bodyText: TextView
-    private lateinit var image: ImageView
-
-    private lateinit var repository: CatalogRepository
     private lateinit var itemId: String
     private var followMenuItem: MenuItem? = null
-
-    private val pulse = AlphaAnimation(0.45f, 1f).apply {
-        duration = 1100
-        repeatMode = Animation.REVERSE
-        repeatCount = Animation.INFINITE
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_catalog_detail)
 
-        repository = CatalogRepository.create(this)
         itemId = intent.getStringExtra(EXTRA_ID).orEmpty()
-        val name = intent.getStringExtra(EXTRA_NAME).orEmpty()
 
         val toolbar = findViewById<MaterialToolbar>(R.id.detail_toolbar)
-        toolbar.title = name
+        toolbar.title = intent.getStringExtra(EXTRA_NAME).orEmpty()
         toolbar.setNavigationOnClickListener { finish() }
         toolbar.inflateMenu(R.menu.catalog_detail_menu)
         toolbar.setOnMenuItemClickListener(::onMenuItem)
         followMenuItem = toolbar.menu.findItem(R.id.action_follow)
-        renderFollowState()
-
-        loadingView = findViewById(R.id.detail_loading)
-        loadingImage = findViewById(R.id.detail_loading_image)
-        scrollView = findViewById(R.id.detail_scroll)
-        errorView = findViewById(R.id.detail_error)
-        bodyText = findViewById(R.id.detail_body)
-        image = findViewById(R.id.detail_image)
-
-        findViewById<MaterialButton>(R.id.detail_retry).setOnClickListener { load() }
         applyEdgeToEdgeInsets()
 
-        load()
+        lifecycleScope.launch {
+            val detail = CatalogRepository.create(this@CatalogDetailActivity).detail(itemId)
+            if (detail == null) finish() else render(detail)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // A linked entry can lead back here, where the star may have changed.
+        renderFollowState()
     }
 
     private fun onMenuItem(item: MenuItem): Boolean = when (item.itemId) {
@@ -102,41 +89,60 @@ class CatalogDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun load() {
-        showLoading()
-        lifecycleScope.launch {
-            runCatching { repository.detail(itemId) }
-                .onSuccess { render(it) }
-                .onFailure { showError() }
-        }
-    }
-
     private fun render(detail: CatalogItemDetail) {
-        bodyText.text = detail.content
-        if (detail.imageUrl.isNullOrBlank()) {
-            image.isVisible = false
-        } else {
-            image.isVisible = true
-            image.load(detail.imageUrl)
+        val entry = detail.entry
+        findViewById<ImageView>(R.id.detail_image).apply {
+            isVisible = detail.image != null
+            contentDescription = getString(R.string.catalog_image_desc, entry.name)
+            showCatalogImage(detail.image)
         }
-        loadingImage.clearAnimation()
-        loadingView.isVisible = false
-        errorView.isVisible = false
-        scrollView.isVisible = true
+        showText(R.id.detail_feasts, formatFeastDays(entry.feastDays))
+        showText(R.id.detail_body, entry.body)
+        showText(R.id.detail_credit, detail.credit)
+
+        findViewById<TextView>(R.id.detail_linked_heading).apply {
+            isVisible = detail.linked.isNotEmpty()
+            setText(
+                if (entry.category == CatalogCategory.ICONS.storageValue) R.string.catalog_linked_saints
+                else R.string.catalog_linked_icons
+            )
+        }
+        val list = findViewById<ViewGroup>(R.id.detail_linked)
+        detail.linked.forEach { addLinked(list, it) }
     }
 
-    private fun showLoading() {
-        scrollView.isVisible = false
-        errorView.isVisible = false
-        loadingView.isVisible = true
-        loadingImage.startAnimation(pulse)
+    private fun showText(viewId: Int, value: String) {
+        findViewById<TextView>(viewId).apply {
+            text = value
+            isVisible = value.isNotBlank()
+        }
     }
 
-    private fun showError() {
-        loadingImage.clearAnimation()
-        loadingView.isVisible = false
-        scrollView.isVisible = false
-        errorView.isVisible = true
+    private fun addLinked(list: ViewGroup, item: CatalogListItem) {
+        val row = layoutInflater.inflate(R.layout.item_catalog_linked, list, false)
+        row.findViewById<TextView>(R.id.linked_name).text = item.name
+        row.findViewById<ImageView>(R.id.linked_image).apply {
+            isVisible = item.image != null
+            showCatalogImage(item.image)
+        }
+        row.setOnClickListener { start(this, item.id, item.name) }
+        list.addView(row)
+    }
+
+    private fun ImageView.showCatalogImage(name: String?) {
+        if (name == null) return
+        load(IMAGE_BASE_URL + name) {
+            placeholder(R.drawable.ic_orans_praying)
+            error(R.drawable.ic_orans_praying)
+        }
+    }
+
+    /** "01-27,09-13" as "January 27 · September 13", in the phone's language. */
+    private fun formatFeastDays(days: String): String {
+        val locale = Locale.getDefault()
+        val format = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale)
+        return days.split(',').filter { it.isNotBlank() }
+            .joinToString(" · ") { MonthDay.parse("--$it").format(format) }
     }
 
     /** targetSdk 36 forces edge-to-edge; pad the app bar (top) and content (bottom). */
@@ -145,7 +151,7 @@ class CatalogDetailActivity : AppCompatActivity() {
             v.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top)
             insets
         }
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.detail_content_frame)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.detail_scroll)) { v, insets ->
             v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
             insets
         }

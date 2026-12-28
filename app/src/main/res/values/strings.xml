@@ -65,10 +65,10 @@
     <string name="hour_ninth">Ninth Hour</string>
 
     <string name="catalog_empty">Nothing here yet.</string>
-    <string name="catalog_error">Couldn\'t load this. Check your connection and try again.</string>
-    <string name="catalog_loading">In stillness, waiting…</string>
-    <string name="catalog_image_desc">Illustration</string>
-    <string name="catalog_retry">Retry</string>
+    <string name="catalog_error">Couldn\'t load this. Try again later.</string>
+    <string name="catalog_image_desc">Image of %1$s</string>
+    <string name="catalog_linked_saints">Saints shown</string>
+    <string name="catalog_linked_icons">Icons</string>
     <string name="catalog_follow">Follow</string>
     <string name="catalog_unfollow">Following</string>
     <string name="catalog_followed_toast">Added to your favorites</string>

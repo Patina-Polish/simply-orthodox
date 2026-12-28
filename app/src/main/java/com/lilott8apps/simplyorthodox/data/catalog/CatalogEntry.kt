@@ -14,42 +14,47 @@ enum class CatalogCategory(val storageValue: String) {
 }
 
 /**
- * One row of the pre-seeded catalog database.
- *
- * ⚠️ ASSUMED SCHEMA — adjust the column names/types here to match the real
- * bundled `.db` once it's provided. Because the DB is loaded via
- * `createFromAsset`, Room validates these columns against the shipped table at
- * runtime; a mismatch throws. Keep all schema coupling confined to this class.
- *
- * Seeded fields (present in the shipped DB): [id], [category], [name], [apiPath].
- * Cache fields (written by the app after a fetch, nullable/zero when unseeded):
- * [content], [imageUrl], [cachedAt].
+ * One approved saint or icon. The rows ship in `assets/catalog.db`, written by
+ * `tools/import_catalog.py`; the app never changes them. A change to these columns
+ * needs a new database version and a matching change in that script.
  */
 @Entity(tableName = "catalog_entries")
 data class CatalogEntryEntity(
+    /** `saint:<Wikidata id>` or `icon:<hash>`. Favorites are saved by it, so it's permanent. */
     @PrimaryKey
-    @ColumnInfo(name = "id")
     val id: String,
-    @ColumnInfo(name = "category")
     val category: String,
-    @ColumnInfo(name = "name")
     val name: String,
-    /** The API request to follow for this item's detail content. */
-    @ColumnInfo(name = "api_path")
-    val apiPath: String,
-    /** Cached detail body (text/HTML). Null until first fetched. */
-    @ColumnInfo(name = "content")
-    val content: String? = null,
-    /** Cached image URL parsed from the detail response. Null when none. */
-    @ColumnInfo(name = "image_url")
-    val imageUrl: String? = null,
-    /** Epoch millis of the last successful fetch; 0 means never fetched. */
-    @ColumnInfo(name = "cached_at")
-    val cachedAt: Long = 0L,
+    /** Empty for most icons. */
+    val body: String,
+    /** Comma-separated `MM-DD`; empty when unknown. */
+    @ColumnInfo(name = "feast_days")
+    val feastDays: String,
+    /** File name under [IMAGE_BASE_URL]. Icons only. */
+    val image: String?,
+    /** Whose work this is and its license; must be shown with the entry. */
+    val credit: String,
 )
 
-/** Lightweight projection for the alphabet list (no heavy content column). */
+/** An icon and a saint it shows. */
+@Entity(tableName = "icon_saints", primaryKeys = ["icon_id", "saint_id"])
+data class IconSaintEntity(
+    @ColumnInfo(name = "icon_id")
+    val iconId: String,
+    @ColumnInfo(name = "saint_id")
+    val saintId: String,
+)
+
+/** What a list row needs. */
 data class CatalogListItem(
     val id: String,
     val name: String,
+    val image: String? = null,
 )
+
+/**
+ * Where the scraper repo publishes the images.
+ * ponytail: github.io address; move to a domain we own before a public release
+ * (docs/ROADMAP.md), because installed apps keep using it.
+ */
+const val IMAGE_BASE_URL = "https://lilott8.github.io/ortho-crawler/icons/"
