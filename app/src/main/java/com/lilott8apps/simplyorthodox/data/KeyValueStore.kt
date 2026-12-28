@@ -9,10 +9,14 @@ interface KeyValueStore {
     fun remove(key: String)
 }
 
-/** [KeyValueStore] backed by a private SharedPreferences file. */
-class PrefsKeyValueStore(context: Context) : KeyValueStore {
+/**
+ * [KeyValueStore] backed by a private SharedPreferences file. The default file holds the
+ * cached days and news, and Android reads a whole file at once, so anything needed as
+ * the app opens belongs in another one.
+ */
+class PrefsKeyValueStore(context: Context, name: String = CACHE) : KeyValueStore {
     private val prefs =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     override fun getString(key: String): String? = prefs.getString(key, null)
 
@@ -25,6 +29,6 @@ class PrefsKeyValueStore(context: Context) : KeyValueStore {
     }
 
     private companion object {
-        const val PREFS_NAME = "com.lilott8apps.simplyorthodox.DayCache"
+        const val CACHE = "com.lilott8apps.simplyorthodox.DayCache"
     }
 }

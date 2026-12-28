@@ -102,6 +102,7 @@ object NewsParser {
 // ponytail: no in-memory layer, the file is well under 1 MB and only parsed when the pane opens.
 class NewsRepository(
     private val store: KeyValueStore,
+    private val choices: KeyValueStore,
     private val fetch: () -> String,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
@@ -109,15 +110,15 @@ class NewsRepository(
     /** Ids of the outlets the user picked in the News pane; none means all of them. */
     var selectedSources: Set<String>
         get() = ids(KEY_SOURCES)
-        set(value) = store.putString(KEY_SOURCES, value.joinToString(","))
+        set(value) = choices.putString(KEY_SOURCES, value.joinToString(","))
 
     /** The same for topics; may include [UNLABELED]. */
     var selectedTopics: Set<String>
         get() = ids(KEY_TOPICS)
-        set(value) = store.putString(KEY_TOPICS, value.joinToString(","))
+        set(value) = choices.putString(KEY_TOPICS, value.joinToString(","))
 
     private fun ids(key: String) =
-        store.getString(key).orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
+        choices.getString(key).orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
 
     /** The saved copy, however old, or null. Lets the UI show something before [load]. */
     fun saved(): NewsFeed? =
@@ -144,12 +145,17 @@ class NewsRepository(
         // Move this to a domain we own before a public release; see docs/ROADMAP.md.
         private const val NEWS_URL = "https://lilott8.github.io/simply-orthodox/news.json"
         private const val MAX_AGE_MILLIS = 2 * 60 * 60 * 1000L
+        private const val CHOICES_FILE = "com.lilott8apps.simplyorthodox.NewsChoices"
         private const val KEY_JSON = "news_json"
         private const val KEY_CHECKED_AT = "news_checked_at"
         private const val KEY_SOURCES = "news_sources"
         private const val KEY_TOPICS = "news_topics"
 
         fun create(context: Context) =
-            NewsRepository(PrefsKeyValueStore(context), fetch = { httpGet(NEWS_URL) })
+            NewsRepository(
+                store = PrefsKeyValueStore(context),
+                choices = PrefsKeyValueStore(context, CHOICES_FILE),
+                fetch = { httpGet(NEWS_URL) },
+            )
     }
 }
