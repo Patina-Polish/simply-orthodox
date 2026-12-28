@@ -197,7 +197,8 @@ makes it eligible for a daily alert when it's commemorated.
   Home, News, Widgets, Icons, Saints, Settings (the catalog panes are described above):
   - **Home** — `HomeView` + `HomeViewModel` (`ui/home/`). The model owns the shown date
     and its load: a new date cancels the previous load, and the date survives rotation.
-    The view renders `DayContent` sections as cards (`item_day_section`).
+    The view shows the date, the day's name (`titles`) and `OrthoDay.celebration` as
+    separate lines, then `DayContent` sections as cards (`item_day_section`).
     **Any date is browsable:** a horizontal fling steps ±1 day, the toolbar calendar
     icon opens a `MaterialDatePicker`, and "Today" (hidden while on today) returns.
     Both toolbar items live in `home_menu` and stay in `MainActivity`. Home and the
@@ -229,6 +230,9 @@ A GitHub Action runs `news/build.py` every 2 hours. It fetches the RSS/Atom feed
 - Add or remove an outlet by editing `sources.json`. Treat an `id` as permanent. Each
   needs a `short` badge (1-4 characters) and a `color` that white text reads on; the
   tests check both. The app gets them from `news.json`, so no app release is needed.
+- `topics.json` maps outlets' tags to our topics; a source's optional `topic` is its
+  default when no tag matches. Topics are worked out on every run, so a changed rule
+  relabels old posts and needs no app release. Treat a topic `id` as permanent too.
 - The published file is also the archive: each run adds to it and keeps two weeks per
   outlet (at least 10 posts), because feeds list only their latest few. So a failed feed
   keeps its items, and the run fails without publishing if every feed fails or the

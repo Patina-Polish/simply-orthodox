@@ -8,15 +8,21 @@ from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
-from build import BuildError, build, clean, keep, parse_feed
+from build import BuildError, build, clean, keep, parse_feed, topics_of
 
 NOW = datetime(2026, 12, 27, 18, 17, tzinfo=timezone.utc)
 A = {"id": "a", "name": "Site A", "feed": "https://a.example/feed"}
+RULES = {
+    "topics": [{"id": "life", "name": "Church life"}, {"id": "world", "name": "World Orthodoxy"}],
+    "tags": {"parish life": "life", "diaspora": "world"},
+    "prefixes": {"church of ": "world"},
+}
 B = {"id": "b", "name": "Site B", "feed": "https://b.example/feed"}
 
 
-def item(title="Title", link="https://a.example/1", date="Fri, 25 Dec 2026 08:39:30 +0300", desc="Text"):
-    fields = (("title", title), ("link", link), ("pubDate", date), ("description", desc))
+def item(title="Title", link="https://a.example/1", date="Fri, 25 Dec 2026 08:39:30 +0300", desc="Text", tags=()):
+    fields = (("title", title), ("link", link), ("pubDate", date), ("description", desc),
+              *(("category", t) for t in tags))
     return "<item>%s</item>" % "".join(
         "<%s><![CDATA[%s]]></%s>" % (k, v, k) for k, v in fields if v is not None)
 
@@ -28,7 +34,7 @@ def rss(*items):
 
 def old_item(source, title="Old"):
     return {"source": source, "title": title, "url": "https://x.example/old",
-            "published": "2026-12-20T00:00:00Z", "excerpt": ""}
+            "published": "2026-12-20T00:00:00Z", "excerpt": "", "tags": ["Parish Life"]}
 
 
 def previous(*sources):
@@ -52,7 +58,7 @@ def fetcher(bodies, calls=None):
 def run(*args):
     """build() with its log lines kept out of the test output."""
     with contextlib.redirect_stdout(io.StringIO()):
-        return build(*args)
+        return build(*args, RULES)
 
 
 def titles(feed, source):
@@ -80,22 +86,30 @@ class ParseFeedTest(unittest.TestCase):
     def test_rss(self):
         self.assertEqual(parse_feed(rss(item()), "a", NOW), [{
             "source": "a", "title": "Title", "url": "https://a.example/1",
-            "published": "2026-12-25T05:39:30Z", "excerpt": "Text"}])
+            "published": "2026-12-25T05:39:30Z", "excerpt": "Text", "tags": []}])
 
     def test_atom(self):
         body = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>Site</title>
           <entry><title>One</title><link rel="self" href="https://a.example/self"/>
             <link rel="alternate" href="https://a.example/one"/>
             <published>2026-12-23T01:33:01Z</published><updated>2026-12-24T00:00:00Z</updated>
-            <summary>Sum</summary><content>Body</content></entry>
+            <category term="News"/><summary>Sum</summary><content>Body</content></entry>
           <entry><title>Two</title><link href="https://a.example/two"/>
             <updated>2026-12-22T01:00:00+01:00</updated>
             <content type="html">&lt;p&gt;Body&lt;/p&gt;</content></entry></feed>"""
         self.assertEqual(parse_feed(body, "a", NOW), [
             {"source": "a", "title": "One", "url": "https://a.example/one",
-             "published": "2026-12-23T01:33:01Z", "excerpt": "Sum"},
+             "published": "2026-12-23T01:33:01Z", "excerpt": "Sum", "tags": ["News"]},
             {"source": "a", "title": "Two", "url": "https://a.example/two",
-             "published": "2026-12-22T00:00:00Z", "excerpt": "Body"}])
+             "published": "2026-12-22T00:00:00Z", "excerpt": "Body", "tags": []}])
+
+    def test_tags(self):
+        body = rss(item(tags=["Ecumenical &amp; Interfaith", " ", "x" * 500] + [str(n) for n in range(50)]))
+        tags = parse_feed(body, "a", NOW)[0]["tags"]
+        self.assertEqual(tags[0], "Ecumenical & Interfaith")
+        self.assertNotIn("", tags)
+        self.assertEqual(len(tags), 20)
+        self.assertLessEqual(max(map(len, tags)), 80)
 
     def test_missing_excerpt(self):
         self.assertEqual(parse_feed(rss(item(desc=None)), "a", NOW)[0]["excerpt"], "")
@@ -146,7 +160,51 @@ class KeepTest(unittest.TestCase):
         self.assertEqual(keep(self.posts(200), [], NOW), self.posts(150))
 
 
+class TopicsTest(unittest.TestCase):
+    def test_tags_match_ignoring_case(self):
+        self.assertEqual(topics_of(["PARISH LIFE", "Other"], A, RULES), ["life"])
+
+    def test_prefix(self):
+        self.assertEqual(topics_of(["Church of Cyprus"], A, RULES), ["world"])
+        self.assertEqual(topics_of(["The Church of Cyprus"], A, RULES), [])
+
+    def test_several_in_listed_order_without_repeats(self):
+        tags = ["Diaspora", "Church of Greece", "Parish life"]
+        self.assertEqual(topics_of(tags, A, RULES), ["life", "world"])
+
+    def test_outlet_default_only_when_nothing_matches(self):
+        source = dict(A, topic="life")
+        self.assertEqual(topics_of(["Other"], source, RULES), ["life"])
+        self.assertEqual(topics_of(["Diaspora"], source, RULES), ["world"])
+
+
 class BuildFeedTest(unittest.TestCase):
+    def test_topics_published_and_worked_out_again_for_old_posts(self):
+        old = previous(A)
+        old["items"][0]["topics"] = ["gone"]
+        out = run([A], old, fetcher({A["feed"]: rss(item("Fresh", tags=["Diaspora"]))}), NOW)
+        self.assertEqual(out["topics"], RULES["topics"])
+        self.assertEqual([i["topics"] for i in out["items"]], [["world"], ["life"]])
+
+    def test_posts_without_tags_force_one_full_fetch(self):
+        old = previous(A)
+        del old["items"][0]["tags"]
+        calls = {}
+        out = run([A], old, fetcher({A["feed"]: rss(item("Fresh"))}, calls), NOW)
+        self.assertEqual(calls[A["feed"]], (None, None))
+        run([A], out, fetcher({A["feed"]: None}, calls), NOW)
+        self.assertEqual(calls[A["feed"]], ('"e2"', "lm2"))
+
+    def test_failed_fetch_still_needs_the_full_fetch(self):
+        old = previous(A, B)
+        del old["items"][0]["tags"]
+        calls = {}
+        bodies = {A["feed"]: OSError(), B["feed"]: rss(item())}
+        out = run([A, B], old, fetcher(bodies, calls), NOW)
+        self.assertEqual([i["topics"] for i in out["items"] if i["source"] == "a"], [[]])
+        run([A, B], out, fetcher(bodies, calls), NOW)
+        self.assertEqual(calls[A["feed"]], (None, None))
+
     def test_failed_feed_keeps_old_items(self):
         out = run([A, B], previous(A, B),
                   fetcher({A["feed"]: OSError("down"), B["feed"]: rss(item("Fresh"))}), NOW)
@@ -202,12 +260,26 @@ def contrast_with_white(color):
 
 
 class SourceListTest(unittest.TestCase):
+    def test_real_topic_rules(self):
+        rules = json.loads(Path(__file__).with_name("topics.json").read_text("utf-8"))
+        ids = [t["id"] for t in rules["topics"]]
+        self.assertEqual(len(set(ids)), len(ids))
+        self.assertNotIn("unlabeled", ids)  # the app's own id for posts with no topic
+        for table in (rules["tags"], rules["prefixes"]):
+            for tag, topic in table.items():
+                self.assertEqual(tag, tag.lower())
+                self.assertIn(topic, ids)
+
     def test_real_source_list(self):
+        rules = json.loads(Path(__file__).with_name("topics.json").read_text("utf-8"))
+        topic_ids = {t["id"] for t in rules["topics"]}
         sources = json.loads(Path(__file__).with_name("sources.json").read_text("utf-8"))
         self.assertEqual(len({s["id"] for s in sources}), len(sources))
         self.assertEqual(len({s["short"] for s in sources}), len(sources))
         for s in sources:
-            self.assertEqual(set(s), {"id", "name", "short", "color", "feed"})
+            self.assertEqual(set(s) - {"topic"}, {"id", "name", "short", "color", "feed"})
+            if "topic" in s:
+                self.assertIn(s["topic"], topic_ids)
             self.assertIn(len(s["short"]), range(1, 5), s)
             self.assertRegex(s["color"], r"^#[0-9A-F]{6}$")
             self.assertGreaterEqual(contrast_with_white(s["color"]), 4.5, s)

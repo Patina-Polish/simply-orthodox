@@ -4,8 +4,8 @@
   { "id": "oca", "name": "Orthodox Church in America", "short": "OCA", "color": "#2E7D32", "feed": "https://www.oca.org/news/feed" },
   { "id": "orthodox-observer", "name": "Orthodox Observer", "short": "OO", "color": "#6B3FA0", "feed": "https://orthodoxobserver.org/feed/" },
   { "id": "serbian", "name": "Serbian Orthodox Church", "short": "SOC", "color": "#6D4C41", "feed": "https://spc.rs/en/feed/" },
-  { "id": "rocor-eastern", "name": "Eastern American Diocese", "short": "EAD", "color": "#00707A", "feed": "https://eadiocese.org/news/index.rss?cid=2" },
+  { "id": "rocor-eastern", "name": "Eastern American Diocese", "short": "EAD", "color": "#00707A", "topic": "church-life", "feed": "https://eadiocese.org/news/index.rss?cid=2" },
   { "id": "basilica", "name": "Basilica.ro", "short": "BAS", "color": "#8A6100", "feed": "https://basilica.ro/en/feed/" },
   { "id": "assembly", "name": "Assembly of Bishops", "short": "AOB", "color": "#455A64", "feed": "https://www.assemblyofbishops.org/news/rss" },
-  { "id": "iocc", "name": "IOCC", "short": "IOCC", "color": "#AD1457", "feed": "https://iocc.org/feed/" }
+  { "id": "iocc", "name": "IOCC", "short": "IOCC", "color": "#AD1457", "topic": "humanitarian", "feed": "https://iocc.org/feed/" }
 ]
