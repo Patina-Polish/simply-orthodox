@@ -26,4 +26,18 @@
          text shadow defined in the widget layout). -->
     <color name="widget_title_transparent">#FFFFFFFF</color>
     <color name="widget_body_transparent">#FFF2F2F2</color>
+
+    <!-- News card accents: vestment colors, cycled down the list. -->
+    <color name="news_accent_gold">#FFA87400</color>
+    <color name="news_accent_blue">#FF2F6DB5</color>
+    <color name="news_accent_red">#FFB3373B</color>
+    <color name="news_accent_green">#FF3B7F4A</color>
+    <color name="news_accent_purple">#FF7A4DA8</color>
+    <integer-array name="news_accents">
+        <item>@color/news_accent_gold</item>
+        <item>@color/news_accent_blue</item>
+        <item>@color/news_accent_red</item>
+        <item>@color/news_accent_green</item>
+        <item>@color/news_accent_purple</item>
+    </integer-array>
 </resources>

@@ -30,7 +30,7 @@ class NewsView @JvmOverloads constructor(
     /** Whether headlines are showing, so a refresh can happen quietly behind them. */
     val hasContent: Boolean get() = content.visibility == View.VISIBLE
 
-    private val adapter = NewsAdapter { onItemClick?.invoke(it) }
+    private val adapter = NewsAdapter(resources.getIntArray(R.array.news_accents)) { onItemClick?.invoke(it) }
     private val progress: View
     private val messagePanel: View
     private val message: TextView
@@ -85,6 +85,7 @@ private fun relativeTime(time: Instant): CharSequence {
 }
 
 private class NewsAdapter(
+    private val accents: IntArray,
     private val onClick: (NewsItem) -> Unit,
 ) : RecyclerView.Adapter<NewsAdapter.Holder>() {
 
@@ -103,6 +104,8 @@ private class NewsAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val item = items[position]
+        // By position, not outlet: one outlet often has several posts in a row.
+        holder.accent.setBackgroundColor(accents[position % accents.size])
         holder.title.text = item.title
         holder.meta.text = holder.itemView.context.getString(
             R.string.news_meta, item.source, relativeTime(item.published),
@@ -113,6 +116,7 @@ private class NewsAdapter(
     }
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
+        val accent: View = view.findViewById(R.id.news_accent)
         val title: TextView = view.findViewById(R.id.news_title)
         val meta: TextView = view.findViewById(R.id.news_meta)
         val excerpt: TextView = view.findViewById(R.id.news_excerpt)
