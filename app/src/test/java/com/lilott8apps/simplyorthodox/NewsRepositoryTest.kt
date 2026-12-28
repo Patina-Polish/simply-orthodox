@@ -47,11 +47,43 @@ class NewsRepositoryTest {
         val feed = NewsParser.parse(feed("Headline"))
         assertEquals(Instant.parse("2026-12-27T18:17:00Z"), feed.updated)
         val item = feed.items.single()
-        assertEquals("Orthodox Church in America", item.source)
+        assertEquals("Orthodox Church in America", item.source.name)
         assertEquals("Headline", item.title)
         assertEquals("https://www.oca.org/1", item.url)
         assertEquals(Instant.parse("2026-12-23T01:33:01Z"), item.published)
         assertEquals("Text", item.excerpt)
+    }
+
+    private fun parseSource(fields: String) = NewsParser.parse(
+        """{"updated":"2026-12-27T18:17:00Z","items":[],
+            "sources":[{"id":"oca","name":"Orthodox Church in America"$fields}]}"""
+    ).sources.single()
+
+    @Test
+    fun parsesShortNameAndColor() {
+        val source = parseSource(""","short":"OCA","color":"#2E7D32"""")
+        assertEquals("OCA", source.short)
+        assertEquals(0xFF2E7D32.toInt(), source.color)
+    }
+
+    @Test
+    fun oldFeedWithoutColors() {
+        val source = parseSource("")
+        assertEquals("Orthodox Church in America", source.short)
+        assertNull(source.color)
+    }
+
+    @Test
+    fun badColorIsIgnored() = assertNull(parseSource(""","color":"red"""").color)
+
+    @Test
+    fun remembersSelectedSources() {
+        assertEquals(emptySet<String>(), repository.selectedSources)
+        repository.selectedSources = setOf("oca", "iocc")
+        val reopened = NewsRepository(store, fetch = { "" })
+        assertEquals(setOf("oca", "iocc"), reopened.selectedSources)
+        reopened.selectedSources = emptySet()
+        assertEquals(emptySet<String>(), repository.selectedSources)
     }
 
     @Test
@@ -68,7 +100,7 @@ class NewsRepositoryTest {
         )
         val good = feed.items.single()
         assertEquals("good", good.title)
-        assertEquals("new", good.source) // no name listed: falls back to the id
+        assertEquals("new", good.source.name) // no name listed: falls back to the id
         assertEquals("", good.excerpt)
     }
 

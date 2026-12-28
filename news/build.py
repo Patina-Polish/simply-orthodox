@@ -18,7 +18,9 @@ PUBLISHED_URL = "https://lilott8.github.io/simply-orthodox/news.json"
 USER_AGENT = "SimplyOrthodox-News/1.0 (+https://github.com/lilott8/simply-orthodox)"
 TIMEOUT_SECONDS = 20
 MAX_BYTES = 5_000_000
-ITEMS_PER_SOURCE = 10
+KEEP_DAYS = 14
+MIN_PER_SOURCE = 10  # however old, so a quiet outlet still shows
+MAX_PER_SOURCE = 150
 EXCERPT_LENGTH = 200
 
 
@@ -57,7 +59,7 @@ def _local(element):
 
 
 def parse_feed(body, source_id, now):
-    """The newest usable items in an RSS or Atom document, newest first."""
+    """The usable items in an RSS or Atom document, newest first."""
     # Feeds need no DTD, and a DTD is how XML entity bombs get in.
     if b"<!doctype" in body.lower():
         raise ValueError("contains a DOCTYPE")
@@ -81,7 +83,19 @@ def parse_feed(body, source_id, now):
         excerpt = fields.get("description") or fields.get("summary") or fields.get("content") or ""
         items.append({"source": source_id, "title": title, "url": link,
                       "published": _timestamp(published), "excerpt": clean(excerpt, EXCERPT_LENGTH)})
-    return sorted(items, key=lambda i: i["published"], reverse=True)[:ITEMS_PER_SOURCE]
+    return sorted(items, key=lambda i: i["published"], reverse=True)
+
+
+def keep(fresh, old, now):
+    """One outlet's posts to publish, newest first: [fresh] plus the recent past.
+
+    Feeds list only their latest few posts, under two days' worth for busy outlets.
+    """
+    by_url = {i["url"]: i for i in old + fresh}  # fresh last, so an edited post wins
+    items = sorted(by_url.values(), key=lambda i: i["published"], reverse=True)
+    cutoff = _timestamp(now - timedelta(days=KEEP_DAYS))
+    return [i for n, i in enumerate(items[:MAX_PER_SOURCE])
+            if n < MIN_PER_SOURCE or i["published"] >= cutoff]
 
 
 def _get(url, headers):
@@ -123,7 +137,9 @@ def load_previous(url):
 
 
 def build(sources, previous, fetch, now):
-    old = previous or {}
+    if previous is None:  # it holds posts the feeds have dropped
+        raise BuildError("the published file can't be read, and publishing would lose its history")
+    old = previous
     old_sources = {s["id"]: s for s in old.get("sources", [])}
     out_sources, out_items, failures = [], [], 0
     for source in sources:
@@ -144,11 +160,9 @@ def build(sources, previous, fetch, now):
             items = old_items
             print(f"WARN {source['id']}: {type(e).__name__}: {e}")
         out_sources.append({**source, "etag": etag, "lastModified": last_modified})
-        out_items += items
+        out_items += keep(items, old_items, now)
     if failures == len(sources):
         raise BuildError("every feed failed")
-    if failures and previous is None:
-        raise BuildError("a feed failed and its last good items can't be read")
     out_items.sort(key=lambda i: i["published"], reverse=True)
     return {"updated": _timestamp(now), "sources": out_sources, "items": out_items}
 

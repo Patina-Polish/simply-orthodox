@@ -27,19 +27,12 @@
     <color name="widget_title_transparent">#FFFFFFFF</color>
     <color name="widget_body_transparent">#FFF2F2F2</color>
 
-    <!-- Accents: vestment colors, for the menu icons and cycled down the news list. -->
+    <!-- Accents: vestment colors, for the menu icons. -->
     <color name="accent_gold">#FFA87400</color>
     <color name="accent_blue">#FF2F6DB5</color>
     <color name="accent_red">#FFB3373B</color>
     <color name="accent_green">#FF3B7F4A</color>
     <color name="accent_purple">#FF7A4DA8</color>
-    <integer-array name="news_accents">
-        <item>@color/accent_gold</item>
-        <item>@color/accent_blue</item>
-        <item>@color/accent_red</item>
-        <item>@color/accent_green</item>
-        <item>@color/accent_purple</item>
-    </integer-array>
 
     <!-- Widget icon discs: same in light and dark, each with a glyph that reads on it. -->
     <color name="vestment_white">#FFFFFFFF</color>

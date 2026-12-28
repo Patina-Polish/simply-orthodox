@@ -28,7 +28,8 @@ clock changes, and retries on reconnect if the device was offline.
 **In-app day browser.** Open the app for the same content in full. Fling left/right
 to step a day, tap the calendar icon to jump to any date, tap "Today" to come back.
 
-**News.** Headlines from Orthodox outlets across jurisdictions, newest first. Tap one to
+**News.** Headlines from Orthodox outlets across jurisdictions, each with its own color.
+Pick the outlets you follow, sort them, or show only today or this week. Tap a headline to
 read it on the outlet's own site. The app reads a single file that a scheduled job
 rebuilds every two hours, so it never puts load on the outlets. The list of outlets is
 [news/sources.json](news/sources.json).

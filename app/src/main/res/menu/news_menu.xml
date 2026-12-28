@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group
+        android:id="@+id/news_sort_group"
+        android:checkableBehavior="single">
+        <item
+            android:id="@+id/news_sort_newest"
+            android:title="@string/news_sort_newest" />
+        <item
+            android:id="@+id/news_sort_oldest"
+            android:title="@string/news_sort_oldest" />
+        <item
+            android:id="@+id/news_sort_source"
+            android:title="@string/news_sort_source" />
+    </group>
+
+    <group
+        android:id="@+id/news_period_group"
+        android:checkableBehavior="single">
+        <item
+            android:id="@+id/news_period_any"
+            android:title="@string/news_period_any" />
+        <item
+            android:id="@+id/news_period_today"
+            android:title="@string/news_period_today" />
+        <item
+            android:id="@+id/news_period_week"
+            android:title="@string/news_period_week" />
+    </group>
+</menu>

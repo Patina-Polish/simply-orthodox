@@ -204,6 +204,9 @@ makes it eligible for a daily alert when it's commemorated.
     notifications use the app's Gregorian default; the Julian choice is per-widget
     only, with no app-global calendar setting.
   - **News** — `NewsView` (`ui/news/`), a self-contained list with its own states.
+    `NewsFilter.kt` (`data/`) decides what shows and in what order; pure, host-testable.
+    Picked outlets are remembered (`NewsRepository.selectedSources`); sort and time reset
+    when the app reopens. Here a color means the outlet, not its liturgical meaning.
     Loads when the pane opens and on resume; the repository decides whether to fetch.
     Tapping an item opens the outlet's page in the browser.
   - **Widgets** — pin-a-widget + the "edit existing widgets" list.
@@ -223,10 +226,13 @@ A GitHub Action runs `news/build.py` every 2 hours. It fetches the RSS/Atom feed
 - **The app must never contact a news outlet itself**: no feeds, images, or
   prefetching. Many are small sites; one request per run has to stay the total
   whatever the install count.
-- Add or remove an outlet by editing `sources.json`. Treat an `id` as permanent.
-- A failed feed keeps its last good items, read back from the published file. The run
-  fails without publishing if every feed fails, or if one fails and the published
-  file can't be read.
+- Add or remove an outlet by editing `sources.json`. Treat an `id` as permanent. Each
+  needs a `short` badge (1-4 characters) and a `color` that white text reads on; the
+  tests check both. The app gets them from `news.json`, so no app release is needed.
+- The published file is also the archive: each run adds to it and keeps two weeks per
+  outlet (at least 10 posts), because feeds list only their latest few. So a failed feed
+  keeps its items, and the run fails without publishing if every feed fails or the
+  published file can't be read. A 404 counts as a first run.
 - If an outlet refuses the job, drop it. Don't disguise the User-Agent.
 - GitHub disables the schedule after 60 days without repo activity. Re-enable it in
   the Actions tab.
