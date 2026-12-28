@@ -1,6 +1,8 @@
 package com.lilott8apps.simplyorthodox.widget
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
@@ -13,6 +15,7 @@ import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import androidx.glance.action.ActionParameters
+import com.lilott8apps.simplyorthodox.data.OrthoDay
 import com.lilott8apps.simplyorthodox.data.OrthoRepository
 import com.lilott8apps.simplyorthodox.data.WidgetPreferences
 
@@ -33,22 +36,30 @@ class OrthoGlanceWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
 
-        // Fetch the day's data (cache-first). The calendar choice is the only
-        // config that affects the fetch.
-        val useJulian = WidgetPreferences.load(context, appWidgetId).useJulian
-        val day = OrthoRepository.create(context).load(useJulian = useJulian)
-        if (day == null) RefreshScheduler.scheduleRetryOnConnectivity(context)
+        // Fetch the day's data (cache-first) before the first render. The calendar
+        // choice is the only config that affects the fetch.
+        val firstDay = loadDay(context, WidgetPreferences.load(context, appWidgetId).useJulian)
 
         provideContent {
-            // Read the config here so every (re)composition reflects the latest
-            // saved settings — this is what makes setting changes take effect.
+            // Glance keeps this composition alive for a while after a render, and an
+            // update in that time doesn't run provideGlance again. So settings have to be
+            // read here, and the day has to follow the calendar choice.
             val config = WidgetPreferences.load(context, appWidgetId)
+            val day by produceState(firstDay, config.useJulian) {
+                value = loadDay(context, config.useJulian)
+            }
             OrthoWidgetContent(
                 config = config,
                 day = day,
                 onClick = GlanceModifier.clickable(actionRunCallback<RefreshAction>()),
             )
         }
+    }
+
+    private suspend fun loadDay(context: Context, useJulian: Boolean): OrthoDay? {
+        val day = OrthoRepository.create(context).load(useJulian = useJulian)
+        if (day == null) RefreshScheduler.scheduleRetryOnConnectivity(context)
+        return day
     }
 }
 
