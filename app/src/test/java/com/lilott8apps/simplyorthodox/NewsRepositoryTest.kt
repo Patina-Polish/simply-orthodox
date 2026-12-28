@@ -24,11 +24,13 @@ class NewsRepositoryTest {
     }
 
     private val store = FakeStore()
+    private val choices = FakeStore()
     private var clock = 1_000_000_000_000L
     private var fetches = 0
     private var response: () -> String = { feed("First") }
     private val repository = NewsRepository(
         store = store,
+        choices = choices,
         fetch = { fetches++; response() },
         now = { clock },
     )
@@ -98,15 +100,25 @@ class NewsRepositoryTest {
     @Test
     fun remembersSelectedTopicsApartFromSources() {
         repository.selectedTopics = setOf("theology")
-        assertEquals(setOf("theology"), NewsRepository(store, fetch = { "" }).selectedTopics)
+        assertEquals(setOf("theology"), NewsRepository(store, choices, fetch = { "" }).selectedTopics)
         assertEquals(emptySet<String>(), repository.selectedSources)
+    }
+
+    /** They're read as the app opens, so they can't share the big file the news is in. */
+    @Test
+    fun keepsChoicesApartFromTheNews() {
+        repository.load()
+        repository.selectedSources = setOf("oca")
+        repository.selectedTopics = setOf("theology")
+        assertEquals(setOf("news_json", "news_checked_at"), store.map.keys)
+        assertEquals(setOf("news_sources", "news_topics"), choices.map.keys)
     }
 
     @Test
     fun remembersSelectedSources() {
         assertEquals(emptySet<String>(), repository.selectedSources)
         repository.selectedSources = setOf("oca", "iocc")
-        val reopened = NewsRepository(store, fetch = { "" })
+        val reopened = NewsRepository(store, choices, fetch = { "" })
         assertEquals(setOf("oca", "iocc"), reopened.selectedSources)
         reopened.selectedSources = emptySet()
         assertEquals(emptySet<String>(), repository.selectedSources)
