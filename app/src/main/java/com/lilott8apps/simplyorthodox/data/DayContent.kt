@@ -31,6 +31,18 @@ data class DaySection(val kind: SectionKind, val lines: List<String>) {
 fun OrthoDay.sections(): List<DaySection> =
     SectionKind.entries.map { DaySection(it, lines(it)) }.filter { it.lines.isNotEmpty() }
 
+/**
+ * [sections] for Home, led by what the day celebrates. Feasts go last when there is no
+ * feast, only a level of service.
+ */
+fun OrthoDay.homeSections(): List<DaySection> = sections().sortedBy {
+    when (it.kind) {
+        SectionKind.FEASTS -> if (feasts.isEmpty()) 2 else 0
+        SectionKind.SAINTS -> 0
+        SectionKind.FASTING, SectionKind.READINGS -> 1
+    }
+}
+
 private fun OrthoDay.lines(kind: SectionKind): List<String> = when (kind) {
     SectionKind.FASTING -> listOfNotNull(fastLevelDesc, fastExceptionDesc)
         .filter { it.isNotBlank() }
@@ -56,9 +68,17 @@ fun OrthoDay.title(style: DateStyle, locale: Locale = Locale.getDefault()): Stri
     return listOfNotNull(formattedDate(style, locale), label).joinToString(" — ")
 }
 
-/** What the day celebrates, one per line; null when that is just the day's own name. */
+/**
+ * What the day celebrates that neither its name nor its feasts and saints already say,
+ * one per line. Usually nothing, so null.
+ */
 val OrthoDay.celebration: String?
-    get() = summaryTitle?.takeIf { it !in titles }?.replace("; ", "\n")
+    get() {
+        val shown = titles + feasts + saints
+        return summaryTitle?.takeIf { it !in shown }
+            ?.split("; ")?.filter { it !in shown }
+            ?.joinToString("\n")?.ifBlank { null }
+    }
 
 private fun OrthoDay.formattedDate(style: DateStyle, locale: Locale): String? {
     if (style == DateStyle.NONE) return null

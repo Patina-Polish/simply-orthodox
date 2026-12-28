@@ -18,7 +18,7 @@ import com.lilott8apps.simplyorthodox.R
 import com.lilott8apps.simplyorthodox.data.OrthoDay
 import com.lilott8apps.simplyorthodox.data.Vestment
 import com.lilott8apps.simplyorthodox.data.celebration
-import com.lilott8apps.simplyorthodox.data.sections
+import com.lilott8apps.simplyorthodox.data.homeSections
 import com.lilott8apps.simplyorthodox.data.vestment
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -78,7 +78,7 @@ class HomeView @JvmOverloads constructor(
 
     private fun render(day: OrthoDay) {
         sections.removeAllViews()
-        val content = day.sections()
+        val content = day.homeSections()
         if (content.isEmpty()) {
             sections.addView(TextView(context).apply {
                 setText(R.string.home_empty)

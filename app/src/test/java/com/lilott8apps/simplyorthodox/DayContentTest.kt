@@ -6,6 +6,7 @@ import com.lilott8apps.simplyorthodox.data.OrthoDay
 import com.lilott8apps.simplyorthodox.data.Reading
 import com.lilott8apps.simplyorthodox.data.SectionKind
 import com.lilott8apps.simplyorthodox.data.celebration
+import com.lilott8apps.simplyorthodox.data.homeSections
 import com.lilott8apps.simplyorthodox.data.sections
 import com.lilott8apps.simplyorthodox.data.title
 import org.junit.Assert.assertEquals
@@ -51,12 +52,27 @@ class DayContentTest {
     }
 
     @Test
-    fun celebrationIsOnePerLineAndNeverRepeatsTheDaysName() {
-        val day = sampleDay()
-        assertEquals("Martyr Leontius and Companions", day.celebration)
-        assertEquals("Martyr A\nSt B", day.copy(summaryTitle = "Martyr A; St B").celebration)
+    fun celebrationIsOnlyWhatNothingElseOnHomeShows() {
+        val day = sampleDay().copy(feasts = listOf("Feast A"), saints = listOf("St B"))
+        assertEquals("Martyr C\nSt D", day.copy(summaryTitle = "Feast A; Martyr C; St B; St D").celebration)
+        assertEquals(null, day.copy(summaryTitle = "Feast A; St B").celebration)
         assertEquals(null, day.copy(summaryTitle = day.titles.first()).celebration)
         assertEquals(null, day.copy(summaryTitle = null).celebration)
+    }
+
+    @Test
+    fun homeLeadsWithWhatIsCelebrated() {
+        fun order(day: OrthoDay) = day.homeSections().map { it.kind }
+
+        assertEquals(
+            listOf(SectionKind.FEASTS, SectionKind.SAINTS, SectionKind.FASTING, SectionKind.READINGS),
+            order(sampleDay().copy(feasts = listOf("Nativity of Christ"))),
+        )
+        // Only a service level, no feast: last.
+        assertEquals(
+            listOf(SectionKind.SAINTS, SectionKind.FASTING, SectionKind.READINGS, SectionKind.FEASTS),
+            order(sampleDay()),
+        )
     }
 
     @Test
