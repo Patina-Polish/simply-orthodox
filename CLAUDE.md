@@ -85,7 +85,8 @@ notification) share the same data, caching, and formatting layers.
   value per widget (kotlinx.serialization) and deleted when the widget is removed. A
   new setting is a property with a default; no storage code. Property and enum names
   are the saved format, so renaming one resets it on people's widgets. Enums: `WidgetTheme` (System/Light/Dark/Transparent),
-  `DateStyle` (Full/Long/Medium/Short/None, mapping to `java.text.DateFormat`),
+  `DateStyle` (Full/Long/Medium/Short/None, mapping to `java.text.DateFormat`,
+  except Short, which is always dd/MM/yy),
   `FontScale`.
 - `News.kt` — `NewsRepository` / `NewsParser` / `NewsItem`. Reads only our published
   `news.json` (see "News feed" below), at most every 2 hours, and falls back to the
@@ -197,7 +198,8 @@ makes it eligible for a daily alert when it's commemorated.
   Home, News, Widgets, Icons, Saints, Settings (the catalog panes are described above):
   - **Home** — `HomeView` + `HomeViewModel` (`ui/home/`). The model owns the shown date
     and its load: a new date cancels the previous load, and the date survives rotation.
-    The view renders `DayContent` sections as cards (`item_day_section`).
+    The view shows the date, the day's name (`titles`) and `OrthoDay.celebration` as
+    separate lines, then `DayContent` sections as cards (`item_day_section`).
     **Any date is browsable:** a horizontal fling steps ±1 day, the toolbar calendar
     icon opens a `MaterialDatePicker`, and "Today" (hidden while on today) returns.
     Both toolbar items live in `home_menu` and stay in `MainActivity`. Home and the

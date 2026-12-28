@@ -5,6 +5,7 @@ import com.lilott8apps.simplyorthodox.data.DaySection
 import com.lilott8apps.simplyorthodox.data.OrthoDay
 import com.lilott8apps.simplyorthodox.data.Reading
 import com.lilott8apps.simplyorthodox.data.SectionKind
+import com.lilott8apps.simplyorthodox.data.celebration
 import com.lilott8apps.simplyorthodox.data.sections
 import com.lilott8apps.simplyorthodox.data.title
 import org.junit.Assert.assertEquals
@@ -39,7 +40,7 @@ class DayContentTest {
         assertEquals("Thursday, June 18, 2026 — Martyr Leontius and Companions", titleFor(DateStyle.FULL))
         assertEquals("June 18, 2026 — Martyr Leontius and Companions", titleFor(DateStyle.LONG))
         assertEquals("Jun 18, 2026 — Martyr Leontius and Companions", titleFor(DateStyle.MEDIUM))
-        assertEquals("6/18/26 — Martyr Leontius and Companions", titleFor(DateStyle.SHORT))
+        assertEquals("18/06/26 — Martyr Leontius and Companions", titleFor(DateStyle.SHORT))
         assertEquals("Martyr Leontius and Companions", titleFor(DateStyle.NONE))
     }
 
@@ -47,6 +48,15 @@ class DayContentTest {
     fun titleIsBlankWithoutDateOrLabel() {
         val bare = sampleDay().copy(summaryTitle = null, titles = emptyList())
         assertEquals("", bare.title(DateStyle.NONE, Locale.US))
+    }
+
+    @Test
+    fun celebrationIsOnePerLineAndNeverRepeatsTheDaysName() {
+        val day = sampleDay()
+        assertEquals("Martyr Leontius and Companions", day.celebration)
+        assertEquals("Martyr A\nSt B", day.copy(summaryTitle = "Martyr A; St B").celebration)
+        assertEquals(null, day.copy(summaryTitle = day.titles.first()).celebration)
+        assertEquals(null, day.copy(summaryTitle = null).celebration)
     }
 
     @Test

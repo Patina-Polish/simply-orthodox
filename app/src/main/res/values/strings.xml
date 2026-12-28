@@ -116,7 +116,7 @@
     <string name="config_date_full">Full — Thursday, June 18, 2026</string>
     <string name="config_date_long">Long — June 18, 2026</string>
     <string name="config_date_medium">Medium — Jun 18, 2026</string>
-    <string name="config_date_short">Short — 6/18/26</string>
+    <string name="config_date_short">Short — 18/06/26</string>
     <string name="config_date_none">No date</string>
     <string name="config_sections_heading">Show on widget</string>
     <string name="config_show_fasting">Fasting restrictions</string>

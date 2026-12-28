@@ -15,11 +15,10 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.card.MaterialCardView
 import com.lilott8apps.simplyorthodox.R
-import com.lilott8apps.simplyorthodox.data.DateStyle
 import com.lilott8apps.simplyorthodox.data.OrthoDay
 import com.lilott8apps.simplyorthodox.data.Vestment
+import com.lilott8apps.simplyorthodox.data.celebration
 import com.lilott8apps.simplyorthodox.data.sections
-import com.lilott8apps.simplyorthodox.data.title
 import com.lilott8apps.simplyorthodox.data.vestment
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -40,6 +39,8 @@ class HomeView @JvmOverloads constructor(
     private val error: View
     private val scroll: ScrollView
     private val title: TextView
+    private val theme: TextView
+    private val celebration: TextView
     private val sections: LinearLayout
 
     init {
@@ -48,17 +49,21 @@ class HomeView @JvmOverloads constructor(
         error = findViewById(R.id.home_error)
         scroll = findViewById(R.id.home_scroll)
         title = findViewById(R.id.home_title)
+        theme = findViewById(R.id.home_theme)
+        celebration = findViewById(R.id.home_celebration)
         sections = findViewById(R.id.home_sections)
         findViewById<View>(R.id.home_retry_button).setOnClickListener { onRetry?.invoke() }
         attachDaySwipe()
     }
 
     fun show(state: HomeState) {
+        // The date shows right away: it confirms the swipe before anything loads.
+        title.text = state.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
+        theme.showOrHide(state.day?.titles?.joinToString("\n"))
+        celebration.showOrHide(state.day?.celebration)
         if (state.day != null) {
             render(state.day)
         } else {
-            // Just the date, right away: it confirms the swipe before anything loads.
-            title.text = state.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
             sections.removeAllViews()
             scroll.scrollTo(0, 0)
         }
@@ -66,8 +71,12 @@ class HomeView @JvmOverloads constructor(
         loading.visibility = if (state.day == null && !state.failed) VISIBLE else GONE
     }
 
+    private fun TextView.showOrHide(value: String?) {
+        text = value
+        visibility = if (value.isNullOrBlank()) GONE else VISIBLE
+    }
+
     private fun render(day: OrthoDay) {
-        title.text = day.title(DateStyle.FULL)
         sections.removeAllViews()
         val content = day.sections()
         if (content.isEmpty()) {

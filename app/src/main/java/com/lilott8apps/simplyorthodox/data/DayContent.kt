@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.lilott8apps.simplyorthodox.R
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
@@ -55,6 +56,10 @@ fun OrthoDay.title(style: DateStyle, locale: Locale = Locale.getDefault()): Stri
     return listOfNotNull(formattedDate(style, locale), label).joinToString(" — ")
 }
 
+/** What the day celebrates, one per line; null when that is just the day's own name. */
+val OrthoDay.celebration: String?
+    get() = summaryTitle?.takeIf { it !in titles }?.replace("; ", "\n")
+
 private fun OrthoDay.formattedDate(style: DateStyle, locale: Locale): String? {
     if (style == DateStyle.NONE) return null
     val calendar = Calendar.getInstance(locale).apply {
@@ -62,5 +67,8 @@ private fun OrthoDay.formattedDate(style: DateStyle, locale: Locale): String? {
         // Noon avoids any daylight-saving edge effects on the date.
         set(year, month - 1, day, 12, 0, 0)
     }
-    return DateFormat.getDateInstance(style.javaStyle, locale).format(calendar.time)
+    // Day first everywhere: US English would otherwise put the month first.
+    val format = if (style == DateStyle.SHORT) SimpleDateFormat("dd/MM/yy", locale)
+    else DateFormat.getDateInstance(style.javaStyle, locale)
+    return format.format(calendar.time)
 }
