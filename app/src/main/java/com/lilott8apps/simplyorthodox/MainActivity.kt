@@ -256,14 +256,18 @@ class MainActivity : AppCompatActivity() {
 
     // --- News -----------------------------------------------------------------
 
-    /** Picked outlets are remembered for good; sort and time only last through a rotation. */
+    /** Picked outlets and topics are remembered for good; sort and time only last through a rotation. */
     private fun setupNewsFilter(state: Bundle?) {
         contentNews.filter = NewsFilter(
             sources = newsRepository.selectedSources,
+            topics = newsRepository.selectedTopics,
             sort = NewsSort.entries.find { it.name == state?.getString(KEY_NEWS_SORT) } ?: NewsSort.NEWEST,
             period = NewsPeriod.entries.find { it.name == state?.getString(KEY_NEWS_PERIOD) } ?: NewsPeriod.ANY,
         )
-        contentNews.onFilterChange = { newsRepository.selectedSources = it.sources }
+        contentNews.onFilterChange = {
+            newsRepository.selectedSources = it.sources
+            newsRepository.selectedTopics = it.topics
+        }
     }
 
     /**

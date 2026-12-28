@@ -1,0 +1,40 @@
+{
+  "topics": [
+    { "id": "church-life", "name": "Church life" },
+    { "id": "world-orthodoxy", "name": "World Orthodoxy" },
+    { "id": "statements", "name": "Statements" },
+    { "id": "saints-feasts", "name": "Saints & feasts" },
+    { "id": "theology", "name": "Theology" },
+    { "id": "ecumenism", "name": "Ecumenism" },
+    { "id": "humanitarian", "name": "Humanitarian" }
+  ],
+  "tags": {
+    "church life": "church-life",
+    "community": "church-life",
+    "dioceses": "church-life",
+    "ministry": "church-life",
+    "parish life": "church-life",
+    "pastoral changes": "church-life",
+    "patriarch": "church-life",
+    "the archdiocese": "church-life",
+    "diaspora": "world-orthodoxy",
+    "international": "world-orthodoxy",
+    "orthodox world news": "world-orthodoxy",
+    "orthodoxy abroad": "world-orthodoxy",
+    "christmas message": "statements",
+    "christmas pastoral letter": "statements",
+    "official statements": "statements",
+    "press releases": "statements",
+    "statements": "statements",
+    "feasts and saints": "saints-feasts",
+    "clergy perspectives": "theology",
+    "homilies": "theology",
+    "spirituality": "theology",
+    "ecumenical & interfaith dialogue": "ecumenism",
+    "philoptochos": "humanitarian"
+  },
+  "prefixes": {
+    "church of ": "world-orthodoxy",
+    "patriarchate of ": "world-orthodoxy"
+  }
+}

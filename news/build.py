@@ -1,4 +1,4 @@
-"""Builds news.json from the feeds in sources.json. Usage: python3 news/build.py OUT_PATH
+"""Builds news.json from the feeds in sources.json, labeled by topics.json. Usage: python3 news/build.py OUT_PATH
 
 The app reads only the published file, so each outlet sees one request per run
 no matter how many phones there are.
@@ -21,6 +21,8 @@ MAX_BYTES = 5_000_000
 KEEP_DAYS = 14
 MIN_PER_SOURCE = 10  # however old, so a quiet outlet still shows
 MAX_PER_SOURCE = 150
+MAX_TAGS = 20
+TAG_LENGTH = 80
 EXCERPT_LENGTH = 200
 
 
@@ -81,8 +83,12 @@ def parse_feed(body, source_id, now):
         if published > now + timedelta(days=1):  # a wrong date would pin it to the top
             continue
         excerpt = fields.get("description") or fields.get("summary") or fields.get("content") or ""
+        # RSS puts a tag in the element's text, Atom in its "term".
+        tags = [clean((c.text or "").strip() or c.get("term") or "", TAG_LENGTH)
+                for c in entry if _local(c) == "category"]
         items.append({"source": source_id, "title": title, "url": link,
-                      "published": _timestamp(published), "excerpt": clean(excerpt, EXCERPT_LENGTH)})
+                      "published": _timestamp(published), "excerpt": clean(excerpt, EXCERPT_LENGTH),
+                      "tags": [t for t in tags if t][:MAX_TAGS]})
     return sorted(items, key=lambda i: i["published"], reverse=True)
 
 
@@ -96,6 +102,16 @@ def keep(fresh, old, now):
     cutoff = _timestamp(now - timedelta(days=KEEP_DAYS))
     return [i for n, i in enumerate(items[:MAX_PER_SOURCE])
             if n < MIN_PER_SOURCE or i["published"] >= cutoff]
+
+
+def topics_of(tags, source, rules):
+    """Topic ids for a post's [tags], else the outlet's own default, else none."""
+    found = set()
+    for tag in map(str.lower, tags):
+        found.add(rules["tags"].get(tag))
+        found.update(topic for start, topic in rules["prefixes"].items() if tag.startswith(start))
+    return [t["id"] for t in rules["topics"] if t["id"] in found] or (
+        [source["topic"]] if "topic" in source else [])
 
 
 def _get(url, headers):
@@ -136,7 +152,7 @@ def load_previous(url):
     return None
 
 
-def build(sources, previous, fetch, now):
+def build(sources, previous, fetch, now, rules):
     if previous is None:  # it holds posts the feeds have dropped
         raise BuildError("the published file can't be read, and publishing would lose its history")
     old = previous
@@ -145,8 +161,10 @@ def build(sources, previous, fetch, now):
     for source in sources:
         old_items = [i for i in old.get("items", []) if i["source"] == source["id"]]
         known = old_sources.get(source["id"], {})
-        # Only claim to have a copy if we do, and if it came from this address.
-        usable = known if old_items and known.get("feed") == source["feed"] else {}
+        # Only claim to have a copy if we do, if it came from this address, and if it
+        # has tags: posts published before we kept them need one full fetch.
+        usable = known if old_items and known.get("feed") == source["feed"] and all(
+            "tags" in i for i in old_items) else {}
         etag, last_modified = usable.get("etag"), usable.get("lastModified")
         try:
             body, new_etag, new_last_modified = fetch(source["feed"], etag, last_modified)
@@ -154,22 +172,28 @@ def build(sources, previous, fetch, now):
             if not items:
                 raise ValueError("no usable items")
             etag, last_modified = new_etag, new_last_modified
+            for item in old_items:  # any still without have left the feed for good
+                item.setdefault("tags", [])
             print(f"{source['id']}: {len(items)} items" + (" (unchanged)" if body is None else ""))
         except Exception as e:  # one bad outlet must not take down the rest
             failures += 1
             items = old_items
             print(f"WARN {source['id']}: {type(e).__name__}: {e}")
         out_sources.append({**source, "etag": etag, "lastModified": last_modified})
-        out_items += keep(items, old_items, now)
+        # Worked out on every run, so a changed rule relabels old posts too.
+        out_items += [{**i, "topics": topics_of(i.get("tags", []), source, rules)}
+                      for i in keep(items, old_items, now)]
     if failures == len(sources):
         raise BuildError("every feed failed")
     out_items.sort(key=lambda i: i["published"], reverse=True)
-    return {"updated": _timestamp(now), "sources": out_sources, "items": out_items}
+    return {"updated": _timestamp(now), "sources": out_sources, "topics": rules["topics"],
+            "items": out_items}
 
 
 def main():
-    sources = json.loads(Path(__file__).with_name("sources.json").read_text("utf-8"))
-    feed = build(sources, load_previous(PUBLISHED_URL), fetch, datetime.now(timezone.utc))
+    sources, rules = (json.loads(Path(__file__).with_name(name).read_text("utf-8"))
+                      for name in ("sources.json", "topics.json"))
+    feed = build(sources, load_previous(PUBLISHED_URL), fetch, datetime.now(timezone.utc), rules)
     Path(sys.argv[1]).write_text(json.dumps(feed, ensure_ascii=False), "utf-8")
 
 

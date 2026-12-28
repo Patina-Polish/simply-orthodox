@@ -6,6 +6,8 @@ import com.lilott8apps.simplyorthodox.data.NewsItem
 import com.lilott8apps.simplyorthodox.data.NewsPeriod
 import com.lilott8apps.simplyorthodox.data.NewsSort
 import com.lilott8apps.simplyorthodox.data.NewsSource
+import com.lilott8apps.simplyorthodox.data.NewsTopic
+import com.lilott8apps.simplyorthodox.data.UNLABELED
 import com.lilott8apps.simplyorthodox.data.matching
 import java.time.Instant
 import java.time.ZoneId
@@ -22,14 +24,19 @@ class NewsFilterTest {
     private val beta = NewsSource("y", "Beta", "B", null)
     private val gamma = NewsSource("x", "Gamma", "G", null)
 
-    private fun item(source: NewsSource, published: String) =
-        NewsItem(source, "${source.short} $published", "https://a.example/", Instant.parse(published), "")
+    private val life = NewsTopic("life", "Church life")
+    private val theology = NewsTopic("theology", "Theology")
 
-    private fun feed(vararg items: NewsItem) = NewsFeed(now, listOf(gamma, beta, alpha), items.toList())
+    private fun item(source: NewsSource, published: String, vararg topics: NewsTopic) = NewsItem(
+        source, "${source.short} $published", "https://a.example/", Instant.parse(published), "", topics.toList(),
+    )
 
-    private val b27 = item(beta, "2026-12-27T12:00:00Z")
-    private val a26 = item(alpha, "2026-12-26T12:00:00Z")
-    private val g25 = item(gamma, "2026-12-25T12:00:00Z")
+    private fun feed(vararg items: NewsItem) =
+        NewsFeed(now, listOf(gamma, beta, alpha), listOf(life, theology), items.toList())
+
+    private val b27 = item(beta, "2026-12-27T12:00:00Z", life)
+    private val a26 = item(alpha, "2026-12-26T12:00:00Z", life, theology)
+    private val g25 = item(gamma, "2026-12-25T12:00:00Z", theology)
     private val a24 = item(alpha, "2026-12-24T12:00:00Z")
     private val mixed = feed(a24, b27, g25, a26)
 
@@ -63,6 +70,32 @@ class NewsFilterTest {
         val inside = item(alpha, "2026-12-21T17:00:00Z")
         val outside = item(alpha, "2026-12-21T16:59:59Z")
         assertEquals(listOf(inside), feed(inside, outside).show(NewsFilter(period = NewsPeriod.WEEK)))
+    }
+
+    @Test
+    fun showsPostsWithAnyChosenTopic() {
+        assertEquals(listOf(a26, g25), mixed.show(NewsFilter(topics = setOf("theology"))))
+        assertEquals(listOf(b27, a26, g25), mixed.show(NewsFilter(topics = setOf("theology", "life"))))
+    }
+
+    @Test
+    fun unlabeledShowsPostsWithNoTopic() {
+        assertEquals(listOf(a24), mixed.show(NewsFilter(topics = setOf(UNLABELED))))
+        assertEquals(listOf(a26, g25, a24), mixed.show(NewsFilter(topics = setOf(UNLABELED, "theology"))))
+    }
+
+    @Test
+    fun sourceAndTopicCombine() =
+        assertEquals(listOf(a26), mixed.show(NewsFilter(sources = setOf("z"), topics = setOf("life"))))
+
+    @Test
+    fun ignoresTopicsNoLongerListed() =
+        assertEquals(4, mixed.show(NewsFilter(topics = setOf("gone"))).size)
+
+    @Test
+    fun ignoresTopicsInAFeedThatHasNone() {
+        val old = NewsFeed(now, listOf(alpha), emptyList(), listOf(a24))
+        assertEquals(listOf(a24), old.show(NewsFilter(topics = setOf("theology"))))
     }
 
     @Test
