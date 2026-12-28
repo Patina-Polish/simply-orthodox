@@ -3,7 +3,7 @@ package com.lilott8apps.simplyorthodox.data
 /**
  * The four canonical "little hours" of Orthodox daily prayer. Each carries a
  * sensible default time of day; the user can override these (see
- * [HoursPreferences]).
+ * `Reminders`).
  */
 enum class Hour(val defaultHour: Int, val defaultMinute: Int) {
     FIRST(6, 0),   // Prime — around dawn

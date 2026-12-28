@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.lilott8apps.simplyorthodox.data.Hour
-import com.lilott8apps.simplyorthodox.data.HoursPreferences
 
 /**
  * Posts the reminder for a single prayer [Hour], then schedules that hour's next
@@ -17,15 +16,18 @@ class HourNotificationWorker(
 
     override suspend fun doWork(): Result {
         val context = applicationContext
-        if (!HoursPreferences.isNotifyEnabled(context)) return Result.success()
-
-        val hour = inputData.getString(HoursNotificationScheduler.KEY_HOUR)
-            ?.let { runCatching { Hour.valueOf(it) }.getOrNull() }
-            ?: return Result.success()
-
-        OrthoNotifications.showHour(context, hour)
-        // Re-chain just this hour for tomorrow.
-        HoursNotificationScheduler.scheduleOne(context, hour)
+        val reminders = Reminders.create(context)
+        val name = inputData.getString(KEY_HOUR)
+        val job = ReminderJob.entries.firstOrNull { it.hour != null && it.hour.name == name }
+        if (job?.hour != null && reminders.isOn(ReminderKind.HOURS)) {
+            OrthoNotifications.showHour(context, job.hour)
+            // Re-arm just this hour for tomorrow.
+            reminders.rearm(job)
+        }
         return Result.success()
+    }
+
+    companion object {
+        const val KEY_HOUR = "hour"
     }
 }

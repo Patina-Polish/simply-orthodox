@@ -3,10 +3,7 @@ package com.lilott8apps.simplyorthodox.notify
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.lilott8apps.simplyorthodox.data.NotificationPreferences
 import com.lilott8apps.simplyorthodox.data.OrthoRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * Fetches the day's data and posts the daily notification, then schedules
@@ -20,16 +17,14 @@ class DailyNotificationWorker(
 
     override suspend fun doWork(): Result {
         val context = applicationContext
-        if (NotificationPreferences.isEnabled(context)) {
+        val reminders = Reminders.create(context)
+        if (reminders.isOn(ReminderKind.DAILY)) {
             try {
-                val day = withContext(Dispatchers.IO) {
-                    OrthoRepository.create(context).loadToday(useJulian = false)
-                }
-                OrthoNotifications.showDaily(context, day)
+                OrthoRepository.create(context).load()?.let { OrthoNotifications.showDaily(context, it) }
             } catch (e: Exception) {
                 // Skip today's notification; tomorrow's is still scheduled below.
             }
-            NotificationScheduler.reschedule(context)
+            reminders.rearm(ReminderJob.DAILY)
         }
         return Result.success()
     }

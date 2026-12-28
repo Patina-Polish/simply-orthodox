@@ -53,8 +53,9 @@ scope** until the pipeline is proven to fire at all.
 
 ## Calendar coherence
 
-`FollowAlertWorker.kt` hardcodes `useJulian = false`, and so do the Home pane and the
-daily-notification worker. The Julian option exists only per-widget.
+Home, the daily notification and follow alerts all use `OrthoRepository.load`'s
+Gregorian default. The Julian option exists only per-widget. Adding an app-wide
+setting now means changing that one default (and Settings).
 
 An Old Calendar user therefore gets a Julian widget and a Gregorian everything-else —
 their followed saints alert on the wrong day, 13 days off. This is currently a
@@ -82,7 +83,7 @@ intermediate certificate. It will start working by itself if they fix it.
 
 ## Done and not worth revisiting
 
-The calendar core is finished: fetch, three-layer cache, parse, format, widget
+The calendar core is finished: fetch, cache, parse, format, widget
 render, responsive sizing, midnight/timezone refresh, the day browser, per-widget
 config, and the daily notification. Nine host-side test classes cover parsing,
 caching, formatting, scheduling, and matching. The hard problems — the Glance

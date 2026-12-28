@@ -1,52 +1,53 @@
 package com.lilott8apps.simplyorthodox.data
 
 import android.content.Context
-import java.util.Calendar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Loads the day's [OrthoDay], serving it from [DayCache] when possible so the
- * network is hit at most once per calendar per day. A response is only cached
- * after it both downloads and parses successfully, so failures simply retry on
- * the next update.
- *
- * Also keeps an in-memory cache of the *parsed* day, so repeated renders (e.g.
- * cosmetic config changes) skip both the disk read and the JSON parse.
+ * Loads an [OrthoDay] from memory, then [DayCache], then the network. A response
+ * is only cached once it has downloaded and parsed, so failures simply retry on
+ * the next call.
  */
 class OrthoRepository(
     private val source: DaySource,
     private val cache: DayCache,
+    private val today: () -> LocalDate = LocalDate::now,
 ) {
 
+    /** Parsed days, so repeated renders skip both the disk read and the JSON parse. */
     private val memory = ConcurrentHashMap<String, OrthoDay>()
 
-    /** Loads today's data for the given calendar (date taken from [now]). */
-    fun loadToday(useJulian: Boolean, now: Calendar = Calendar.getInstance()): OrthoDay =
-        load(
-            useJulian = useJulian,
-            year = now.get(Calendar.YEAR),
-            // Calendar.MONTH is zero-based; the API expects 1-12.
-            month = now.get(Calendar.MONTH) + 1,
-            day = now.get(Calendar.DAY_OF_MONTH),
-        )
-
-    fun load(useJulian: Boolean, year: Int, month: Int, day: Int): OrthoDay {
-        val calendar = if (useJulian) "julian" else "gregorian"
-        val dateKey = "$year-$month-$day"
-        val memKey = "$calendar|$dateKey"
-
-        // Fast path: parsed day already in memory (no disk read, no JSON parse).
-        memory[memKey]?.let { return it }
-
-        cache.get(calendar, dateKey)?.let {
-            return OrthocalParser.parse(it).also { day -> memory[memKey] = day }
+    /**
+     * The day for [date], or null if it isn't cached and can't be fetched. Safe to
+     * call from any thread.
+     *
+     * The [useJulian] default is the app's calendar: only widgets, which have their
+     * own setting, should pass it.
+     */
+    suspend fun load(date: LocalDate = today(), useJulian: Boolean = false): OrthoDay? =
+        withContext(Dispatchers.IO) {
+            // Nothing in here suspends, so this can't swallow a cancellation.
+            try {
+                loadBlocking(date, useJulian)
+            } catch (_: Exception) {
+                null
+            }
         }
 
-        val json = source.fetchJson(useJulian, year, month, day)
-        val parsed = OrthocalParser.parse(json) // throws before caching if malformed
-        cache.put(calendar, dateKey, json)
-        memory[memKey] = parsed
-        return parsed
+    private fun loadBlocking(date: LocalDate, useJulian: Boolean): OrthoDay {
+        val calendar = if (useJulian) "julian" else "gregorian"
+        val memKey = "$calendar|$date"
+        memory[memKey]?.let { return it }
+
+        val cached = cache.get(calendar, date)
+        val json = cached ?: source.fetchJson(useJulian, date.year, date.monthValue, date.dayOfMonth)
+        val day = OrthocalParser.parse(json) // throws before caching if malformed
+        if (cached == null) cache.put(calendar, date, json, today())
+        memory[memKey] = day
+        return day
     }
 
     companion object {

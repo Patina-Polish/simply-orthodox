@@ -15,8 +15,6 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.action.ActionParameters
 import com.lilott8apps.simplyorthodox.data.OrthoRepository
 import com.lilott8apps.simplyorthodox.data.WidgetPreferences
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * The Orthodox calendar widget, rendered with Jetpack Glance. Responsive across
@@ -38,22 +36,17 @@ class OrthoGlanceWidget : GlanceAppWidget() {
         // Fetch the day's data (cache-first). The calendar choice is the only
         // config that affects the fetch.
         val useJulian = WidgetPreferences.load(context, appWidgetId).useJulian
-        val day = withContext(Dispatchers.IO) {
-            runCatching { OrthoRepository.create(context).loadToday(useJulian) }
-        }
-        if (day.isFailure) RefreshScheduler.scheduleRetryOnConnectivity(context)
+        val day = OrthoRepository.create(context).load(useJulian = useJulian)
+        if (day == null) RefreshScheduler.scheduleRetryOnConnectivity(context)
 
         provideContent {
             // Read the config here so every (re)composition reflects the latest
             // saved settings — this is what makes setting changes take effect.
             val config = WidgetPreferences.load(context, appWidgetId)
-            val state = day.fold(
-                onSuccess = {
-                    WidgetRenderState(config, WidgetTextFormatter.format(it, config), isError = false)
-                },
-                onFailure = {
-                    WidgetRenderState(config, content = null, isError = true)
-                },
+            val state = WidgetRenderState(
+                config = config,
+                content = day?.let { WidgetTextFormatter.format(it, config) },
+                isError = day == null,
             )
             OrthoWidgetContent(
                 state = state,

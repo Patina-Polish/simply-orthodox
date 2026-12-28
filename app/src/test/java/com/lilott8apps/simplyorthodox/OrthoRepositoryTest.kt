@@ -4,104 +4,109 @@ import com.lilott8apps.simplyorthodox.data.DayCache
 import com.lilott8apps.simplyorthodox.data.DaySource
 import com.lilott8apps.simplyorthodox.data.KeyValueStore
 import com.lilott8apps.simplyorthodox.data.OrthoRepository
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
+import org.junit.Assert.assertNull
 import org.junit.Test
-
-/** In-memory [KeyValueStore] for tests. */
-private class FakeStore : KeyValueStore {
-    private val map = HashMap<String, String>()
-    override fun getString(key: String): String? = map[key]
-    override fun putString(key: String, value: String) {
-        map[key] = value
-    }
-}
-
-/** Records how many times each calendar day was fetched. */
-private class CountingSource(private val json: String) : DaySource {
-    var calls = 0
-        private set
-    val requested = mutableListOf<Triple<Int, Int, Int>>()
-
-    override fun fetchJson(useJulian: Boolean, year: Int, month: Int, day: Int): String {
-        calls++
-        requested.add(Triple(year, month, day))
-        return json
-    }
-}
+import java.time.LocalDate
 
 class OrthoRepositoryTest {
 
-    private val sampleJson = """
-        {"year":2026,"month":6,"day":18,"weekday":4,"tone":1,
-         "titles":[],"saints":[],"feasts":[],"fast_level_desc":"Apostles Fast",
-         "readings":[]}
-    """.trimIndent()
-
-    private fun repo(source: DaySource) =
-        OrthoRepository(source, DayCache(FakeStore()))
-
-    @Test
-    fun fetchesOnceThenServesFromCacheSameDay() {
-        val source = CountingSource(sampleJson)
-        val repository = repo(source)
-
-        val first = repository.load(useJulian = false, year = 2026, month = 6, day = 18)
-        val second = repository.load(useJulian = false, year = 2026, month = 6, day = 18)
-        val third = repository.load(useJulian = false, year = 2026, month = 6, day = 18)
-
-        assertEquals(1, source.calls)
-        assertEquals("Apostles Fast", first.fastLevelDesc)
-        assertEquals(first, second)
-        assertEquals(first, third)
-    }
-
-    @Test
-    fun differentDayTriggersANewFetch() {
-        val source = CountingSource(sampleJson)
-        val repository = repo(source)
-
-        repository.load(useJulian = false, year = 2026, month = 6, day = 18)
-        repository.load(useJulian = false, year = 2026, month = 6, day = 19)
-
-        assertEquals(2, source.calls)
-    }
-
-    @Test
-    fun julianAndGregorianAreCachedSeparately() {
-        val source = CountingSource(sampleJson)
-        val repository = repo(source)
-
-        repository.load(useJulian = false, year = 2026, month = 6, day = 18)
-        repository.load(useJulian = true, year = 2026, month = 6, day = 18)
-        // Each calendar is fetched once, then cached.
-        repository.load(useJulian = false, year = 2026, month = 6, day = 18)
-        repository.load(useJulian = true, year = 2026, month = 6, day = 18)
-
-        assertEquals(2, source.calls)
-    }
-
-    @Test
-    fun failedFetchIsNotCachedAndRetries() {
-        // Throws on the first call, succeeds on the second.
-        val source = object : DaySource {
-            var calls = 0
-            override fun fetchJson(useJulian: Boolean, year: Int, month: Int, day: Int): String {
-                calls++
-                if (calls == 1) throw RuntimeException("network down")
-                return sampleJson
-            }
+    private class FakeStore : KeyValueStore {
+        val map = HashMap<String, String>()
+        override fun getString(key: String): String? = map[key]
+        override fun putString(key: String, value: String) {
+            map[key] = value
         }
-        val repository = repo(source)
-
-        assertThrows(RuntimeException::class.java) {
-            repository.load(useJulian = false, year = 2026, month = 6, day = 18)
+        override fun remove(key: String) {
+            map.remove(key)
         }
-        // Retry succeeds and is now served from cache.
-        val day = repository.load(useJulian = false, year = 2026, month = 6, day = 18)
-        repository.load(useJulian = false, year = 2026, month = 6, day = 18)
+    }
 
-        assertEquals(2, source.calls)
-        assertEquals(2026, day.year)
+    private val today = LocalDate.of(2026, 6, 18)
+    private val store = FakeStore()
+
+    /** Every network request, as "calendar date". */
+    private val requests = mutableListOf<String>()
+    private var respond: (LocalDate) -> String = ::dayJson
+
+    private val source = object : DaySource {
+        override fun fetchJson(useJulian: Boolean, year: Int, month: Int, day: Int): String {
+            val date = LocalDate.of(year, month, day)
+            requests += (if (useJulian) "julian " else "gregorian ") + date
+            return respond(date)
+        }
+    }
+
+    private fun dayJson(date: LocalDate) =
+        """{"year":${date.year},"month":${date.monthValue},"day":${date.dayOfMonth},"fast_level_desc":"Fast"}"""
+
+    /** A repository with nothing in memory, as when the app's process starts. */
+    private fun freshProcess() = OrthoRepository(source, DayCache(store), today = { today })
+
+    @Test
+    fun loadsTodayOnTheNewCalendarByDefault() = runBlocking {
+        val day = freshProcess().load()
+
+        assertEquals(18, day?.day)
+        assertEquals(listOf("gregorian 2026-06-18"), requests)
+    }
+
+    @Test
+    fun fetchesEachCalendarOnceThenServesFromMemory() = runBlocking {
+        val repository = freshProcess()
+        repeat(2) {
+            repository.load(today, useJulian = false)
+            repository.load(today, useJulian = true)
+        }
+
+        assertEquals(listOf("gregorian 2026-06-18", "julian 2026-06-18"), requests)
+    }
+
+    @Test
+    fun browsingOtherDatesKeepsTodayOnDisk() = runBlocking {
+        val browsing = freshProcess()
+        for (offset in 0L..30L) browsing.load(today.plusDays(offset))
+        requests.clear()
+
+        freshProcess().load(today)
+
+        assertEquals(emptyList<String>(), requests)
+    }
+
+    @Test
+    fun browsedDatesNearTodayAreAlsoKeptOnDisk() = runBlocking {
+        freshProcess().apply { load(today); load(today.plusDays(1)) }
+        requests.clear()
+
+        assertEquals(19, freshProcess().load(today.plusDays(1))?.day)
+        assertEquals(emptyList<String>(), requests)
+    }
+
+    @Test
+    fun diskCacheStaysBounded() = runBlocking {
+        val repository = freshProcess()
+        for (offset in -30L..30L) repository.load(today.plusDays(offset))
+
+        assertEquals(7, store.map.values.count { it.startsWith("{") })
+    }
+
+    @Test
+    fun failedFetchReturnsNullAndIsRetried() = runBlocking {
+        val repository = freshProcess()
+        respond = { throw RuntimeException("network down") }
+        assertNull(repository.load(today))
+
+        respond = ::dayJson
+        assertEquals(18, repository.load(today)?.day)
+    }
+
+    @Test
+    fun malformedResponseReturnsNullAndIsNotCached() = runBlocking {
+        respond = { "not json" }
+        assertNull(freshProcess().load(today))
+
+        respond = ::dayJson
+        assertEquals(18, freshProcess().load(today)?.day)
     }
 }

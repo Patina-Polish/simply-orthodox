@@ -67,7 +67,7 @@
 
     <string name="main_follow_heading">Followed saints &amp; icons</string>
     <string name="main_follow_notify">Alert me when one is commemorated</string>
-    <string name="main_follow_summary">Star a saint or icon to follow it. You\'ll get one daily alert when any you follow is commemorated.</string>
+    <string name="main_follow_summary">Star a saint or icon to follow it. You\'ll get one daily alert, at the daily notification\'s time, when any you follow is commemorated.</string>
 
     <string name="widget_description">Orthodox calendar: fasting, feasts, saints, and readings.</string>
     <string name="widget_loading_title">Loading…</string>

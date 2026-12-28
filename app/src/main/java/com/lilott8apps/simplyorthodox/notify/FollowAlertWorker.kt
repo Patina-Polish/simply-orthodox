@@ -6,8 +6,6 @@ import androidx.work.WorkerParameters
 import com.lilott8apps.simplyorthodox.data.FollowPreferences
 import com.lilott8apps.simplyorthodox.data.OrthoRepository
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogDatabase
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * Daily: loads today's commemorations and the user's follows, matches them by
@@ -22,22 +20,20 @@ class FollowAlertWorker(
 
     override suspend fun doWork(): Result {
         val context = applicationContext
-        if (FollowPreferences.alertsEnabled(context)) {
+        val reminders = Reminders.create(context)
+        if (reminders.isOn(ReminderKind.FOLLOW)) {
             try {
                 val followedIds = FollowPreferences.all(context)
                 if (followedIds.isNotEmpty()) {
-                    val matched = withContext(Dispatchers.IO) {
-                        val followed = CatalogDatabase.create(context).catalogDao()
-                            .namesByIds(followedIds)
-                        val day = OrthoRepository.create(context).loadToday(useJulian = false)
-                        FollowMatcher.commemoratedToday(followed, day)
-                    }
+                    val followed = CatalogDatabase.create(context).catalogDao().namesByIds(followedIds)
+                    val day = OrthoRepository.create(context).load()
+                    val matched = day?.let { FollowMatcher.commemoratedToday(followed, it) }.orEmpty()
                     OrthoNotifications.showFollowAlert(context, matched.map { it.name })
                 }
             } catch (e: Exception) {
                 // Skip today's alert; tomorrow's is still scheduled below.
             }
-            FollowAlertScheduler.reschedule(context)
+            reminders.rearm(ReminderJob.FOLLOW)
         }
         return Result.success()
     }

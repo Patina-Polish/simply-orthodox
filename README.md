@@ -95,9 +95,9 @@ Data flows **API → parse → cache → format → render**. The widget, the in
 pane, and notifications all share the same fetching, caching, and formatting layers,
 so they can never disagree about what today is.
 
-Caching is three-layered: an in-memory parsed day, an on-disk raw-JSON cache, and
-the net effect of at most one successful network call per calendar per date. Only
-successful responses are cached, so failures retry rather than sticking.
+Each day is cached twice: parsed in memory, and as raw JSON on disk for the seven
+dates nearest today. Only successful responses are cached, so failures retry rather
+than sticking.
 
 `docs/EXAMPLES.md` shows a real API response and the widget and notification output
 it produces. `CLAUDE.md` documents the module layout and the non-obvious behaviors

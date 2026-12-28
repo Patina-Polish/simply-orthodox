@@ -10,11 +10,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.view.GestureDetector
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -29,7 +26,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -45,32 +45,32 @@ import com.lilott8apps.simplyorthodox.data.catalog.CatalogListItem
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogRepository
 import com.lilott8apps.simplyorthodox.ui.catalog.AlphabetScrollView
 import com.lilott8apps.simplyorthodox.ui.catalog.CatalogDetailActivity
+import com.lilott8apps.simplyorthodox.ui.home.HomeView
+import com.lilott8apps.simplyorthodox.ui.home.HomeViewModel
 import com.lilott8apps.simplyorthodox.ui.news.NewsView
-import com.lilott8apps.simplyorthodox.data.HoursPreferences
-import com.lilott8apps.simplyorthodox.data.NotificationPreferences
 import com.lilott8apps.simplyorthodox.data.OrthoRepository
 import com.lilott8apps.simplyorthodox.data.WidgetConfig
 import com.lilott8apps.simplyorthodox.data.WidgetPreferences
 import com.lilott8apps.simplyorthodox.data.WidgetTheme
-import com.lilott8apps.simplyorthodox.notify.FollowAlertScheduler
-import com.lilott8apps.simplyorthodox.notify.HoursNotificationScheduler
-import com.lilott8apps.simplyorthodox.notify.NotificationScheduler
+import com.lilott8apps.simplyorthodox.notify.ReminderJob
+import com.lilott8apps.simplyorthodox.notify.ReminderKind
+import com.lilott8apps.simplyorthodox.notify.Reminders
 import com.lilott8apps.simplyorthodox.widget.OrthoGlanceWidgetReceiver
-import com.lilott8apps.simplyorthodox.widget.SectionType
-import com.lilott8apps.simplyorthodox.widget.WidgetContent
-import com.lilott8apps.simplyorthodox.widget.WidgetTextFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalTime
 import java.util.Calendar
 
 /**
  * Entry point for the app. A navigation drawer (hamburger) switches between
  * six panes:
- *  - **Home** — today's Orthodox calendar content, fetched from the shared
- *    data pipeline ([OrthoRepository] → [WidgetTextFormatter]).
+ *  - **Home** — today's Orthodox calendar content, shown by [HomeView]
+ *    from [HomeViewModel].
  *  - **News** — headlines from Orthodox outlets ([NewsRepository]).
  *  - **Widgets** — pin a widget and edit existing ones.
  *  - **Icons** and **Saints** — browsable catalogs ([CatalogRepository]).
@@ -82,7 +82,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var toolbar: MaterialToolbar
 
-    private lateinit var contentHome: View
+    private lateinit var contentHome: HomeView
     private lateinit var contentWidgets: View
     private lateinit var contentSettings: View
     private lateinit var contentIcons: AlphabetScrollView
@@ -95,54 +95,29 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var existingHeader: TextView
     private lateinit var existingContainer: LinearLayout
-    private lateinit var notifSwitch: MaterialSwitch
-    private lateinit var notifTimeButton: MaterialButton
-    private lateinit var hoursContainer: LinearLayout
-    private lateinit var hoursNotifySwitch: MaterialSwitch
-    private lateinit var followNotifySwitch: MaterialSwitch
 
-    // Home states.
-    private lateinit var homeProgress: View
-    private lateinit var homeError: View
-    private lateinit var homeScroll: View
-    private lateinit var homeTitle: TextView
-    private lateinit var homeSections: LinearLayout
-
-    /** The date the Home pane is currently showing (local time). */
-    private val selectedDate: Calendar = Calendar.getInstance()
+    private val home by lazy {
+        val repository = OrthoRepository.create(this)
+        val factory = viewModelFactory { initializer { HomeViewModel(load = { repository.load(it) }) } }
+        ViewModelProvider(this, factory)[HomeViewModel::class.java]
+    }
 
     /** Which pane is visible; drives whether the Home date actions show. */
     private var currentPaneId: Int = R.id.nav_home
 
-    private val notificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
-                finalizeEnableNotifications()
-            } else {
-                notifSwitch.isChecked = false
-                Toast.makeText(this, R.string.main_notif_denied, Toast.LENGTH_LONG).show()
-            }
-        }
+    private val reminders by lazy { Reminders.create(this) }
 
-    private val hoursNotificationPermission =
+    /** One per kind, so the answer reaches the right switch even after a rotation. */
+    private val notificationPermission = ReminderKind.entries.associateWith { kind ->
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            reminderSwitch(kind).isChecked = granted
             if (granted) {
-                finalizeEnableHoursNotifications()
+                reminders.setOn(kind, true)
             } else {
-                hoursNotifySwitch.isChecked = false
                 Toast.makeText(this, R.string.main_notif_denied, Toast.LENGTH_LONG).show()
             }
         }
-
-    private val followNotificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
-                finalizeEnableFollowAlerts()
-            } else {
-                followNotifySwitch.isChecked = false
-                Toast.makeText(this, R.string.main_notif_denied, Toast.LENGTH_LONG).show()
-            }
-        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -153,13 +128,10 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
         setupHome()
         setupWidgets()
-        setupNotifications()
-        setupHours()
-        setupFollow()
+        setupReminders()
 
         // Rotating, or coming back after the system closed us, returns to the same pane.
         showPane(savedInstanceState?.getInt(KEY_PANE) ?: R.id.nav_home)
-        loadHomeContent()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -327,8 +299,7 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Long-press affordance: a one-item popup to add/remove the item from
-     * favorites. Toggling re-sorts the pane (favorites float to the top) and
-     * re-arms the daily alert check.
+     * favorites. Toggling re-sorts the pane (favorites float to the top).
      */
     private fun showFavoriteMenu(
         item: CatalogListItem,
@@ -343,7 +314,6 @@ class MainActivity : AppCompatActivity() {
         )
         popup.setOnMenuItemClickListener {
             FollowPreferences.setFollowed(this, item.id, !wasFollowed)
-            FollowAlertScheduler.reschedule(this)
             pane.refresh()
             Toast.makeText(
                 this,
@@ -366,147 +336,42 @@ class MainActivity : AppCompatActivity() {
         val onHome = currentPaneId == R.id.nav_home
         menu.findItem(R.id.action_pick_date)?.isVisible = onHome
         // "Today" only makes sense on Home and when not already showing today.
-        menu.findItem(R.id.action_today)?.isVisible = onHome && !isToday(selectedDate)
+        menu.findItem(R.id.action_today)?.isVisible = onHome && home.state.value.date != LocalDate.now()
         return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean =
         when (item.itemId) {
             R.id.action_pick_date -> { pickDate(); true }
-            R.id.action_today -> { goToToday(); true }
+            R.id.action_today -> { home.show(LocalDate.now()); true }
             else -> super.onOptionsItemSelected(item)
         }
 
-    // --- Home: today's calendar content ---------------------------------------
+    // --- Home -----------------------------------------------------------------
 
     private fun setupHome() {
-        homeProgress = findViewById(R.id.home_progress)
-        homeError = findViewById(R.id.home_error)
-        homeScroll = findViewById(R.id.home_scroll)
-        homeTitle = findViewById(R.id.home_title)
-        homeSections = findViewById(R.id.home_sections)
-
-        findViewById<MaterialButton>(R.id.home_retry_button).setOnClickListener { loadHomeContent() }
-        attachDaySwipe(findViewById(R.id.home_scroll))
-    }
-
-    /** Steps the shown day on a horizontal fling: swipe left → next, right → prev. */
-    private fun attachDaySwipe(target: View) {
-        val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onFling(
-                e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float,
-            ): Boolean {
-                if (e1 == null) return false
-                val dx = e2.x - e1.x
-                val dy = e2.y - e1.y
-                if (kotlin.math.abs(dx) < SWIPE_MIN_DISTANCE ||
-                    kotlin.math.abs(dx) <= kotlin.math.abs(dy) ||
-                    kotlin.math.abs(velocityX) < SWIPE_MIN_VELOCITY
-                ) {
-                    return false
-                }
-                shiftDay(if (dx < 0) 1 else -1)
-                return true
+        contentHome.onRetry = home::retry
+        contentHome.onStep = home::step
+        lifecycleScope.launch {
+            home.state.collect {
+                contentHome.show(it)
+                invalidateOptionsMenu() // "Today" depends on the date
             }
-        })
-        target.setOnTouchListener { _, event -> detector.onTouchEvent(event) }
+        }
     }
 
-    /** Moves the shown date by [days] (e.g. -1 / +1) and reloads. */
-    private fun shiftDay(days: Int) {
-        selectedDate.add(Calendar.DAY_OF_MONTH, days)
-        invalidateOptionsMenu()
-        loadHomeContent()
-    }
-
-    private fun goToToday() {
-        if (isToday(selectedDate)) return
-        selectedDate.timeInMillis = System.currentTimeMillis()
-        invalidateOptionsMenu()
-        loadHomeContent()
-    }
-
-    /** Opens a calendar picker initialized to the currently shown date. */
+    /** Opens a calendar picker at the date Home is showing. */
     private fun pickDate() {
-        // MaterialDatePicker works in UTC millis, so translate to/from the local
-        // date rather than passing the local timestamp directly.
+        // The picker works in UTC midnights, which are whole epoch days.
+        val dayMillis = Duration.ofDays(1).toMillis()
         val picker = MaterialDatePicker.Builder.datePicker()
             .setTitleText(R.string.home_pick_date)
-            .setSelection(localDateToUtcMillis(selectedDate))
+            .setSelection(home.state.value.date.toEpochDay() * dayMillis)
             .build()
-        picker.addOnPositiveButtonClickListener { utcMillis ->
-            utcMillisToLocalDate(utcMillis, selectedDate)
-            invalidateOptionsMenu()
-            loadHomeContent()
+        picker.addOnPositiveButtonClickListener {
+            home.show(LocalDate.ofEpochDay(Math.floorDiv(it, dayMillis)))
         }
         picker.show(supportFragmentManager, "home_date_picker")
-    }
-
-    private fun loadHomeContent() {
-        showHomeState(HomeState.LOADING)
-        // Snapshot the date fields so a tap mid-load doesn't change what we render.
-        val year = selectedDate.get(Calendar.YEAR)
-        // Calendar.MONTH is zero-based; the repository/API expect 1-12.
-        val month = selectedDate.get(Calendar.MONTH) + 1
-        val day = selectedDate.get(Calendar.DAY_OF_MONTH)
-        lifecycleScope.launch {
-            // ponytail: Home is Gregorian; add a calendar switch here if asked for.
-            val config = WidgetConfig()
-            val result = runCatching {
-                withContext(Dispatchers.IO) {
-                    val data = OrthoRepository.create(this@MainActivity)
-                        .load(config.useJulian, year, month, day)
-                    WidgetTextFormatter.format(data, config)
-                }
-            }
-            result.onSuccess { content ->
-                renderHome(content)
-                showHomeState(HomeState.CONTENT)
-            }.onFailure {
-                showHomeState(HomeState.ERROR)
-            }
-        }
-    }
-
-    private fun renderHome(content: WidgetContent) {
-        homeTitle.text = content.title
-        homeSections.removeAllViews()
-        if (content.isEmpty) {
-            homeSections.addView(TextView(this).apply {
-                text = getString(R.string.home_empty)
-                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
-            })
-            return
-        }
-        content.sections.forEach { section ->
-            val card = layoutInflater.inflate(R.layout.item_day_section, homeSections, false)
-            val icon = card.findViewById<ImageView>(R.id.section_icon)
-            val iconRes = sectionIcon(section.type)
-            if (iconRes != null) {
-                icon.setImageResource(iconRes)
-                icon.visibility = View.VISIBLE
-            } else {
-                icon.visibility = View.GONE
-            }
-            card.findViewById<TextView>(R.id.section_header).text = section.header
-            card.findViewById<TextView>(R.id.section_body).text = section.body
-            homeSections.addView(card)
-        }
-    }
-
-    private fun sectionIcon(type: SectionType): Int? = when (type) {
-        SectionType.FASTING -> R.drawable.ic_section_fasting
-        SectionType.FEASTS -> R.drawable.ic_section_feasts
-        SectionType.SAINTS -> R.drawable.ic_section_saints
-        SectionType.READINGS -> R.drawable.ic_section_readings
-    }
-
-    private enum class HomeState { LOADING, ERROR, CONTENT }
-
-    private fun showHomeState(state: HomeState) {
-        homeProgress.visibility = if (state == HomeState.LOADING) View.VISIBLE else View.GONE
-        homeError.visibility = if (state == HomeState.ERROR) View.VISIBLE else View.GONE
-        homeScroll.visibility = if (state == HomeState.CONTENT) View.VISIBLE else View.GONE
     }
 
     // --- Widgets pane ---------------------------------------------------------
@@ -580,144 +445,70 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    // --- Settings: daily notification -----------------------------------------
+    // --- Settings: reminders ----------------------------------------------------
 
-    private fun setupNotifications() {
-        notifSwitch = findViewById(R.id.switch_notifications)
-        notifTimeButton = findViewById(R.id.notif_time_button)
-
-        notifSwitch.isChecked = NotificationPreferences.isEnabled(this)
-        updateNotificationUi()
-
-        notifSwitch.setOnCheckedChangeListener { _, checked ->
-            if (checked) enableNotifications() else disableNotifications()
+    private fun reminderSwitch(kind: ReminderKind): MaterialSwitch = findViewById(
+        when (kind) {
+            ReminderKind.DAILY -> R.id.switch_notifications
+            ReminderKind.FOLLOW -> R.id.switch_follow_notify
+            ReminderKind.HOURS -> R.id.switch_hours_notify
         }
-        notifTimeButton.setOnClickListener { pickNotificationTime() }
+    )
+
+    private fun setupReminders() {
+        for (kind in ReminderKind.entries) {
+            val switch = reminderSwitch(kind)
+            switch.isChecked = reminders.isOn(kind)
+            switch.setOnCheckedChangeListener { _, checked ->
+                if (checked && !canNotify()) {
+                    notificationPermission.getValue(kind).launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    reminders.setOn(kind, checked)
+                }
+            }
+        }
+
+        bindTimeButton(findViewById(R.id.notif_time_button), ReminderJob.DAILY) {
+            getString(R.string.main_notif_time, it)
+        }
+        val hoursContainer = findViewById<LinearLayout>(R.id.hours_container)
+        for (job in ReminderJob.entries) {
+            if (job.hour != null) hoursContainer.addView(hourRow(job, job.hour))
+        }
     }
 
-    private fun enableNotifications() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+    private fun canNotify(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            return
+
+    /** Shows [job]'s time on [button], and changes it on a tap. */
+    private fun bindTimeButton(
+        button: MaterialButton,
+        job: ReminderJob,
+        label: (String) -> String = { it },
+    ) {
+        fun show() {
+            button.text = label(formatTime(reminders.time(job)))
         }
-        finalizeEnableNotifications()
-    }
-
-    private fun finalizeEnableNotifications() {
-        NotificationPreferences.setEnabled(this, true)
-        NotificationScheduler.reschedule(this)
-        if (!notifSwitch.isChecked) notifSwitch.isChecked = true
-        updateNotificationUi()
-    }
-
-    private fun disableNotifications() {
-        NotificationPreferences.setEnabled(this, false)
-        NotificationScheduler.cancel(this)
-        updateNotificationUi()
-    }
-
-    private fun pickNotificationTime() {
-        TimePickerDialog(
-            this,
-            { _, hour, minute ->
-                NotificationPreferences.setTime(this, hour, minute)
-                NotificationScheduler.reschedule(this)
-                updateNotificationUi()
-            },
-            NotificationPreferences.hour(this),
-            NotificationPreferences.minute(this),
-            false,
-        ).show()
-    }
-
-    private fun updateNotificationUi() {
-        val enabled = NotificationPreferences.isEnabled(this)
-        notifTimeButton.isEnabled = enabled
-
-        notifTimeButton.text = getString(
-            R.string.main_notif_time,
-            formatTime(NotificationPreferences.hour(this), NotificationPreferences.minute(this)),
-        )
-    }
-
-    // --- Settings: prayer hours -----------------------------------------------
-
-    private fun setupHours() {
-        hoursContainer = findViewById(R.id.hours_container)
-        hoursNotifySwitch = findViewById(R.id.switch_hours_notify)
-
-        buildHourRows()
-
-        hoursNotifySwitch.isChecked = HoursPreferences.isNotifyEnabled(this)
-        hoursNotifySwitch.setOnCheckedChangeListener { _, checked ->
-            if (checked) enableHoursNotifications() else disableHoursNotifications()
+        show()
+        button.setOnClickListener {
+            val current = reminders.time(job)
+            TimePickerDialog(
+                this,
+                { _, hour, minute ->
+                    reminders.setTime(job, LocalTime.of(hour, minute))
+                    show()
+                },
+                current.hour,
+                current.minute,
+                false,
+            ).show()
         }
-    }
-
-    private fun enableHoursNotifications() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            hoursNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            return
-        }
-        finalizeEnableHoursNotifications()
-    }
-
-    private fun finalizeEnableHoursNotifications() {
-        HoursPreferences.setNotifyEnabled(this, true)
-        HoursNotificationScheduler.reschedule(this)
-        if (!hoursNotifySwitch.isChecked) hoursNotifySwitch.isChecked = true
-    }
-
-    private fun disableHoursNotifications() {
-        HoursPreferences.setNotifyEnabled(this, false)
-        HoursNotificationScheduler.cancel(this)
-    }
-
-    // --- Followed saints & icons: global alert toggle -------------------------
-
-    private fun setupFollow() {
-        followNotifySwitch = findViewById(R.id.switch_follow_notify)
-        followNotifySwitch.isChecked = FollowPreferences.alertsEnabled(this)
-        followNotifySwitch.setOnCheckedChangeListener { _, checked ->
-            if (checked) enableFollowAlerts() else disableFollowAlerts()
-        }
-    }
-
-    private fun enableFollowAlerts() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            followNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            return
-        }
-        finalizeEnableFollowAlerts()
-    }
-
-    private fun finalizeEnableFollowAlerts() {
-        FollowPreferences.setAlertsEnabled(this, true)
-        FollowAlertScheduler.reschedule(this)
-        if (!followNotifySwitch.isChecked) followNotifySwitch.isChecked = true
-    }
-
-    private fun disableFollowAlerts() {
-        FollowPreferences.setAlertsEnabled(this, false)
-        FollowAlertScheduler.cancel(this)
-    }
-
-    private fun buildHourRows() {
-        hoursContainer.removeAllViews()
-        Hour.entries.forEach { hour -> hoursContainer.addView(hourRow(hour)) }
     }
 
     /** A row: "<Hour name> — <provider text>" on the left, a time button on the right. */
-    private fun hourRow(hour: Hour): View {
+    private fun hourRow(job: ReminderJob, hour: Hour): View {
         val row = LinearLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -738,32 +529,12 @@ class MainActivity : AppCompatActivity() {
         val timeButton = MaterialButton(
             this, null,
             com.google.android.material.R.attr.materialButtonOutlinedStyle,
-        ).apply {
-            text = formatTime(HoursPreferences.hour(this@MainActivity, hour),
-                HoursPreferences.minute(this@MainActivity, hour))
-            setOnClickListener { pickHourTime(hour, this) }
-        }
+        )
+        bindTimeButton(timeButton, job)
 
         row.addView(label)
         row.addView(timeButton)
         return row
-    }
-
-    private fun pickHourTime(hour: Hour, button: MaterialButton) {
-        TimePickerDialog(
-            this,
-            { _, hourOfDay, minute ->
-                HoursPreferences.setTime(this, hour, hourOfDay, minute)
-                button.text = formatTime(hourOfDay, minute)
-                // Apply the new time immediately if reminders are on.
-                if (HoursPreferences.isNotifyEnabled(this)) {
-                    HoursNotificationScheduler.scheduleOne(this, hour)
-                }
-            },
-            HoursPreferences.hour(this, hour),
-            HoursPreferences.minute(this, hour),
-            false,
-        ).show()
     }
 
     private fun hourLabelRes(hour: Hour): Int = when (hour) {
@@ -773,35 +544,12 @@ class MainActivity : AppCompatActivity() {
         Hour.NINTH -> R.string.hour_ninth
     }
 
-    private fun isToday(date: Calendar): Boolean {
-        val now = Calendar.getInstance()
-        return date.get(Calendar.YEAR) == now.get(Calendar.YEAR) &&
-            date.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR)
-    }
-
-    /** Local Y/M/D → the UTC midnight millis the date picker expects. */
-    private fun localDateToUtcMillis(date: Calendar): Long =
-        Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
-            clear()
-            set(date.get(Calendar.YEAR), date.get(Calendar.MONTH), date.get(Calendar.DAY_OF_MONTH))
-        }.timeInMillis
-
-    /** Applies the picker's UTC-millis selection back onto a local [target] date. */
-    private fun utcMillisToLocalDate(utcMillis: Long, target: Calendar) {
-        val utc = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
-            timeInMillis = utcMillis
+    private fun formatTime(time: LocalTime): String {
+        val calendar = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, time.hour)
+            set(Calendar.MINUTE, time.minute)
         }
-        target.set(
-            utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH),
-        )
-    }
-
-    private fun formatTime(hourOfDay: Int, minute: Int): String {
-        val time = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hourOfDay)
-            set(Calendar.MINUTE, minute)
-        }.time
-        return DateFormat.getTimeInstance(DateFormat.SHORT).format(time)
+        return DateFormat.getTimeInstance(DateFormat.SHORT).format(calendar.time)
     }
 
     override fun onResume() {
@@ -816,9 +564,5 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_PANE = "pane"
-        /** Minimum horizontal travel (px) before a fling counts as a day swipe. */
-        const val SWIPE_MIN_DISTANCE = 120f
-        /** Minimum horizontal fling speed (px/s) to step the day. */
-        const val SWIPE_MIN_VELOCITY = 200f
     }
 }

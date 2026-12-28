@@ -1,24 +1,35 @@
 package com.lilott8apps.simplyorthodox.data
 
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlin.math.abs
+
 /**
- * Caches the most recent successful API response per calendar, tagged with the
- * date it represents. A lookup only hits if the stored entry is for the
- * requested day, so at most one network call is made per calendar per day.
+ * Keeps raw API responses on disk per calendar and date. Holds the [MAX_DATES]
+ * dates nearest to today, so browsing far away never evicts the day the widget needs.
  */
 class DayCache(private val store: KeyValueStore) {
 
-    /** Returns the cached JSON for [calendar] on [dateKey], or null on a miss. */
-    fun get(calendar: String, dateKey: String): String? {
-        if (store.getString(dateField(calendar)) != dateKey) return null
-        return store.getString(jsonField(calendar))
+    fun get(calendar: String, date: LocalDate): String? = store.getString(jsonField(calendar, date))
+
+    @Synchronized // reads then rewrites the list of dates
+    fun put(calendar: String, date: LocalDate, json: String, today: LocalDate) {
+        val nearestFirst = (dates(calendar) + date).distinct()
+            .sortedBy { abs(ChronoUnit.DAYS.between(today, it)) }
+        val kept = nearestFirst.take(MAX_DATES)
+
+        if (date in kept) store.putString(jsonField(calendar, date), json)
+        nearestFirst.drop(MAX_DATES).forEach { store.remove(jsonField(calendar, it)) }
+        store.putString(datesField(calendar), kept.joinToString(","))
     }
 
-    /** Stores [json] as the response for [calendar] on [dateKey]. */
-    fun put(calendar: String, dateKey: String, json: String) {
-        store.putString(dateField(calendar), dateKey)
-        store.putString(jsonField(calendar), json)
-    }
+    private fun dates(calendar: String): List<LocalDate> =
+        store.getString(datesField(calendar))?.split(",")?.map(LocalDate::parse).orEmpty()
 
-    private fun dateField(calendar: String) = "${calendar}_date"
-    private fun jsonField(calendar: String) = "${calendar}_json"
+    private fun datesField(calendar: String) = "${calendar}_dates"
+    private fun jsonField(calendar: String, date: LocalDate) = "${calendar}_$date"
+
+    private companion object {
+        const val MAX_DATES = 7
+    }
 }

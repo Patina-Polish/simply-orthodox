@@ -62,19 +62,18 @@ notification) share the same data, caching, and formatting layers.
 - `OrthocalApiClient` (`DaySource`) — fetches raw JSON via `HttpURLConnection`.
   Two calendars: `gregorian` (New) and `julian` (Old).
 - `OrthocalParser` — JSON → `OrthoDay`. Pure, host-testable (uses `org.json`).
-- `OrthoRepository` — the cache orchestrator. **Three caching layers:**
+- `OrthoRepository` — the only way to get a day: `load(date, useJulian)`. It owns
+  threading and the app's default calendar (Gregorian; only widgets pass their own),
+  and returns null when a day can't be loaded. **Two caching layers:**
   1. **In-memory** parsed `OrthoDay` (process-wide singleton via `create()`), so
      repeated renders (cosmetic config changes) skip disk + JSON parse.
-  2. **On-disk** `DayCache` — raw JSON keyed by `calendar` + date, via
-     `KeyValueStore`/`PrefsKeyValueStore` (SharedPreferences).
-  3. Net effect: **at most one successful network call per calendar per date.**
-     Only successful, parseable responses are cached, so failures retry. (Home
-     can browse arbitrary dates, so "date" means the requested one, not today.)
+  2. **On-disk** `DayCache` — raw JSON per calendar for the **7 dates nearest today**
+     (`KeyValueStore`/`PrefsKeyValueStore`), so browsing never evicts today.
+  Only successful, parseable responses are cached, so failures retry.
 - `WidgetConfig` + `WidgetPreferences` — per-`appWidgetId` settings
   (SharedPreferences). Enums: `WidgetTheme` (System/Light/Dark/Transparent),
   `DateStyle` (Full/Long/Medium/Short/None, mapping to `java.text.DateFormat`),
   `FontScale`.
-- `NotificationPreferences` — global notification on/off + time.
 - `News.kt` — `NewsRepository` / `NewsParser` / `NewsItem`. Reads only our published
   `news.json` (see "News feed" below), at most every 2 hours, and falls back to the
   saved copy when a fetch fails.
@@ -85,8 +84,6 @@ notification) share the same data, caching, and formatting layers.
   SQLite or a remote API) is undecided, so `FixedHourTextProvider` returns
   placeholder words (`"first"`/`"third"`/`"sixth"`/`"ninth"`) for now. Swap the
   implementation in the `HourText` holder to change the source in one place.
-- `HoursPreferences` — per-`Hour` user-chosen time plus a global "notify at each
-  hour" toggle (SharedPreferences; mirrors `NotificationPreferences`).
 
 ### `widget/` — Glance widget
 - `OrthoGlanceWidget` (`GlanceAppWidget`) + `OrthoGlanceWidgetReceiver`. Responsive
@@ -132,8 +129,8 @@ by a `category` column.
 ### Favorites / follow + commemoration alerts
 A single **star** = favorite *and* follow (one combined action). Following an item
 makes it eligible for a daily alert when it's commemorated.
-- `data/FollowPreferences` — followed item ids + a global "alert me" boolean
-  (SharedPreferences). ⚠️ Deliberately **outside** `catalog.db` so swapping the
+- `data/FollowPreferences` — followed item ids (SharedPreferences). The global
+  "alert me" switch shares the file but belongs to `Reminders`. ⚠️ Deliberately **outside** `catalog.db` so swapping the
   seeded catalog never wipes the user's favorites. Keyed by catalog item id.
 - `notify/FollowMatcher` — **pure, host-testable.** The catalog rows carry no
   dates, so "is it their day?" is answered by **token-matching** a followed item's
@@ -141,18 +138,13 @@ makes it eligible for a daily alert when it's commemorated.
   computes movable feasts). A match needs **all** significant name tokens present
   (stopwords incl. "st"/"saint"/"holy" dropped) → precision over recall; very
   differently-worded entries (some icons) may miss. This is the chosen tradeoff.
-- `notify/FollowAlertScheduler` + `FollowAlertWorker` — daily chained job
-  (mirrors `NotificationScheduler`/`DailyNotificationWorker`) that loads today's
-  `OrthoDay`, matches follows, and posts **one** alert listing them. Fires at the
-  daily-notification time (reuses `NotificationPreferences` time; no separate
-  picker) but is **independent of the daily-notification toggle** — gated only by
-  `FollowPreferences.alertsEnabled`. New channel `followed_days`. Re-armed by
-  `BootReceiver`; rescheduled when the alert toggle flips (toggling an individual
-  follow just calls `reschedule`, a no-op when alerts are off).
+- `FollowAlertWorker` — loads today's `OrthoDay`, matches follows, and posts **one**
+  alert listing them (channel `followed_days`). Scheduled by `Reminders` at the
+  daily-notification time, but **independent of the daily-notification toggle**.
   ⚠️ **Unverified end-to-end** — nothing here is unit-testable (WorkManager +
   notifications), and with the throwaway seed catalog the matcher may never fire.
   Confirm on-device once the real catalog lands; see `docs/ROADMAP.md`.
-  ⚠️ Hardcodes `useJulian = false`, so Old Calendar followers alert 13 days off.
+  ⚠️ Uses the app's Gregorian default, so Old Calendar followers alert 13 days off.
 
 ### `ui/catalog/` — catalog UI (Views)
 - `AlphabetScrollView` — self-contained compound view: a `RecyclerView`
@@ -176,17 +168,15 @@ makes it eligible for a daily alert when it's commemorated.
   `WidgetTextFormatter`; `showHour` posts a single prayer-hour reminder using the
   `HourText` provider; `showFollowAlert` lists followed items commemorated today).
   Owns three channels: `daily_calendar`, `prayer_hours`, and `followed_days`.
-- `NotificationScheduler` + `DailyNotificationWorker` — WorkManager job that chains
-  itself to the user's chosen time each day.
-- `HoursNotificationScheduler` + `HourNotificationWorker` — one unique chained
-  WorkManager job **per `Hour`** (the hour name is passed as input data). Each fire
-  posts the reminder and re-chains that hour for the next day. `reschedule` rebuilds
-  all four (or cancels when the toggle is off); `scheduleOne` is used when a single
-  hour's time changes. Reuses `NotificationScheduler.nextOccurrenceDelayMillis`.
-  Timing is WorkManager-approximate (subject to Doze), matching the daily notif.
-- `BootReceiver` — on `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`, calls
-  `NotificationScheduler.reschedule` + `HoursNotificationScheduler.reschedule` to
-  re-arm both schedules (both are pref-guarded/idempotent). **By design it does NOT
+- `Reminders` — every reminder's on/off setting, time and schedule. Three kinds
+  (`DAILY`, `FOLLOW`, `HOURS`) and six chained WorkManager jobs (`ReminderJob`, one
+  per prayer hour). **Never schedule or cancel reminder work anywhere else**: changing
+  a setting re-arms what depends on it (daily and follow share one time), each worker
+  calls `rearm(job)` for the next day, and receivers call `rearmAll()`.
+  Preference file/key and work names are saved on phones, so don't rename them.
+  Timing is WorkManager-approximate (subject to Doze).
+- `BootReceiver` — on `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`, re-arms everything
+  (as `TimeChangeReceiver` does on a clock or time zone change). **By design it does NOT
   re-arm after a user force-stop** — that deliberately kills scheduled work and we
   honor it; only reboots/updates restore.
 
@@ -194,27 +184,21 @@ makes it eligible for a daily alert when it's commemorated.
 - `MainActivity` — a `DrawerLayout` shell (hamburger via `ActionBarDrawerToggle`)
   with six swappable panes toggled by visibility (`showPane`), not fragments —
   Home, News, Widgets, Icons, Saints, Settings (the catalog panes are described above):
-  - **Home** — the selected day's calendar content, fetched off the main thread via
-    the shared pipeline (`OrthoRepository.load(y, m, d)` → `WidgetTextFormatter.format`)
-    and rendered as Material cards (`item_day_section`); loading/error/content states.
-    **Any date is browsable:** a horizontal fling steps ±1 day (`attachDaySwipe`), the
-    toolbar calendar icon opens a `MaterialDatePicker`, and a "Today" action (hidden
-    while already on today) returns. Both toolbar items live in `home_menu` and are
-    shown only on this pane. `selectedDate` is a `Calendar` snapshotted per load so a
-    tap mid-fetch can't swap what renders; `Calendar.MONTH` is zero-based and the
-    repository/API want 1-12. Home and both notification workers are **Gregorian**
-    (`WidgetConfig()` default) — the Julian choice is per-widget only; there is no
-    app-global calendar setting.
+  - **Home** — `HomeView` + `HomeViewModel` (`ui/home/`). The model owns the shown date
+    and its load: a new date cancels the previous load, and the date survives rotation.
+    The view renders `WidgetTextFormatter` output as cards (`item_day_section`).
+    **Any date is browsable:** a horizontal fling steps ±1 day, the toolbar calendar
+    icon opens a `MaterialDatePicker`, and "Today" (hidden while on today) returns.
+    Both toolbar items live in `home_menu` and stay in `MainActivity`. Home and the
+    notifications use the app's Gregorian default; the Julian choice is per-widget
+    only, with no app-global calendar setting.
   - **News** — `NewsView` (`ui/news/`), a self-contained list with its own states.
     Loads when the pane opens and on resume; the repository decides whether to fetch.
     Tapping an item opens the outlet's page in the browser.
   - **Widgets** — pin-a-widget + the "edit existing widgets" list.
-  - **Settings** — the daily-notification toggle/time and the "Prayer hours" card
-    (per-hour time pickers + provider text + a notify toggle, rows built at runtime
-    from `Hour.entries`). The notify toggle requests POST_NOTIFICATIONS and drives
-    `HoursNotificationScheduler`; changing a single hour's time reschedules just that
-    hour. Also the **"Followed saints & icons"** card — a single global toggle
-    (requests POST_NOTIFICATIONS, drives `FollowAlertScheduler`).
+  - **Settings** — a switch per `ReminderKind` and a time button per reminder time, all
+    bound to `Reminders` by one shared flow (which requests POST_NOTIFICATIONS). Hour
+    rows are built at runtime from `ReminderJob`.
 - `OrthoWidgetConfigureActivity` — the widget configuration screen.
 - `OrthoApp` — `Application`; applies Material You dynamic color, holds a
   process-wide `appScope`.

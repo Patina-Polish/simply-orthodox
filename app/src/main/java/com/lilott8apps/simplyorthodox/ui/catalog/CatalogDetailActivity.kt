@@ -23,7 +23,6 @@ import com.lilott8apps.simplyorthodox.R
 import com.lilott8apps.simplyorthodox.data.FollowPreferences
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogItemDetail
 import com.lilott8apps.simplyorthodox.data.catalog.CatalogRepository
-import com.lilott8apps.simplyorthodox.notify.FollowAlertScheduler
 import kotlinx.coroutines.launch
 
 /**
@@ -88,8 +87,6 @@ class CatalogDetailActivity : AppCompatActivity() {
         val nowFollowed = !FollowPreferences.isFollowed(this, itemId)
         FollowPreferences.setFollowed(this, itemId, nowFollowed)
         renderFollowState()
-        // A new follow may need the daily check armed (no-op if alerts are off).
-        FollowAlertScheduler.reschedule(this)
         Toast.makeText(
             this,
             if (nowFollowed) R.string.catalog_followed_toast else R.string.catalog_unfollowed_toast,

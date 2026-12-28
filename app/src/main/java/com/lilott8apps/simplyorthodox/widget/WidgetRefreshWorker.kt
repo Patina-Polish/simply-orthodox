@@ -8,8 +8,6 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.lilott8apps.simplyorthodox.data.OrthoRepository
 import com.lilott8apps.simplyorthodox.data.WidgetPreferences
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * Background job that refreshes all widgets. Runs only when connected (enforced
@@ -42,20 +40,12 @@ class WidgetRefreshWorker(
         val calendars = ids.map { WidgetPreferences.load(context, it).useJulian }.toSet()
         val repository = OrthoRepository.create(context)
 
-        var allSucceeded = true
-        withContext(Dispatchers.IO) {
-            for (useJulian in calendars) {
-                try {
-                    repository.loadToday(useJulian)
-                } catch (e: Exception) {
-                    allSucceeded = false
-                }
-            }
-        }
+        // Load them all, even if one fails.
+        val days = calendars.map { useJulian -> repository.load(useJulian = useJulian) }
 
         // Re-render every widget from the (now warm) cache.
         OrthoGlanceWidget().updateAll(context)
-        return allSucceeded
+        return days.none { it == null }
     }
 
     companion object {
