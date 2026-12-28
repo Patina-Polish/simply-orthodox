@@ -108,7 +108,7 @@ private class NewsAdapter(
         holder.accent.setBackgroundColor(accents[position % accents.size])
         holder.title.text = item.title
         holder.meta.text = holder.itemView.context.getString(
-            R.string.news_meta, item.source, relativeTime(item.published),
+            R.string.news_meta, item.source.name, relativeTime(item.published),
         )
         holder.excerpt.text = item.excerpt
         holder.excerpt.visibility = if (item.excerpt.isBlank()) View.GONE else View.VISIBLE

@@ -5,9 +5,15 @@ import java.time.Instant
 import java.time.format.DateTimeParseException
 import org.json.JSONObject
 
-/** One headline. [source] is the outlet's display name; [excerpt] may be blank. */
+/**
+ * An outlet. [short] is its badge text. [color] is opaque ARGB that white text reads
+ * on, or null if the feed gave none.
+ */
+data class NewsSource(val id: String, val name: String, val short: String, val color: Int?)
+
+/** One headline. [excerpt] may be blank. */
 data class NewsItem(
-    val source: String,
+    val source: NewsSource,
     val title: String,
     val url: String,
     val published: Instant,
@@ -15,24 +21,38 @@ data class NewsItem(
 )
 
 /** [updated] is when the publishing job last ran, not when the app fetched it. */
-data class NewsFeed(val updated: Instant, val items: List<NewsItem>)
+data class NewsFeed(val updated: Instant, val sources: List<NewsSource>, val items: List<NewsItem>)
 
 /** Parses the `news.json` built by `news/build.py`, skipping unusable items. */
 object NewsParser {
 
+    private val HEX_COLOR = Regex("#[0-9A-Fa-f]{6}")
+
     fun parse(json: String): NewsFeed {
         val root = JSONObject(json)
-        val sources = root.getJSONArray("sources")
-        val names = (0 until sources.length()).map(sources::getJSONObject)
-            .associate { it.getString("id") to it.getString("name") }
+        val sourceList = root.getJSONArray("sources")
+        val sources = (0 until sourceList.length()).map { parseSource(sourceList.getJSONObject(it)) }
+        val byId = sources.associateBy { it.id }
         val items = root.getJSONArray("items")
         return NewsFeed(
             updated = Instant.parse(root.getString("updated")),
-            items = (0 until items.length()).mapNotNull { parseItem(items.getJSONObject(it), names) },
+            sources = sources,
+            items = (0 until items.length()).mapNotNull { parseItem(items.getJSONObject(it), byId) },
         )
     }
 
-    private fun parseItem(json: JSONObject, names: Map<String, String>): NewsItem? {
+    private fun parseSource(json: JSONObject): NewsSource {
+        val name = json.getString("name")
+        val color = json.optString("color").takeIf(HEX_COLOR::matches)
+        return NewsSource(
+            id = json.getString("id"),
+            name = name,
+            short = json.optString("short").ifBlank { name },
+            color = color?.let { 0xFF000000.toInt() or it.drop(1).toInt(16) },
+        )
+    }
+
+    private fun parseItem(json: JSONObject, sources: Map<String, NewsSource>): NewsItem? {
         val title = json.optString("title")
         val url = json.optString("url")
         // Links get handed to other apps, so only let web addresses through.
@@ -43,7 +63,7 @@ object NewsParser {
             return null
         }
         val source = json.optString("source")
-        return NewsItem(names[source] ?: source, title, url, published, json.optString("excerpt"))
+        return NewsItem(sources[source] ?: NewsSource(source, source, source, null), title, url, published, json.optString("excerpt"))
     }
 }
 
@@ -51,12 +71,17 @@ object NewsParser {
  * Loads the news file, checking for a new one at most every two hours. The app
  * reads only this file and never the outlets themselves; see CLAUDE.md.
  */
-// ponytail: no in-memory layer, the file is ~40 KB and only parsed when the pane opens.
+// ponytail: no in-memory layer, the file is under 200 KB and only parsed when the pane opens.
 class NewsRepository(
     private val store: KeyValueStore,
     private val fetch: () -> String,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
+
+    /** Ids of the outlets the user picked in the News pane; none means all of them. */
+    var selectedSources: Set<String>
+        get() = store.getString(KEY_SOURCES).orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
+        set(value) = store.putString(KEY_SOURCES, value.joinToString(","))
 
     /** The saved copy, however old, or null. Lets the UI show something before [load]. */
     fun saved(): NewsFeed? =
@@ -85,6 +110,7 @@ class NewsRepository(
         private const val MAX_AGE_MILLIS = 2 * 60 * 60 * 1000L
         private const val KEY_JSON = "news_json"
         private const val KEY_CHECKED_AT = "news_checked_at"
+        private const val KEY_SOURCES = "news_sources"
 
         fun create(context: Context) =
             NewsRepository(PrefsKeyValueStore(context), fetch = { httpGet(NEWS_URL) })
