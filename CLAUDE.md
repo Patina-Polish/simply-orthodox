@@ -213,6 +213,24 @@ makes it eligible for a daily alert when it's commemorated.
 - `OrthoApp` — `Application`; applies Material You dynamic color, holds a
   process-wide `appScope`.
 
+## News feed (`news/`, `.github/workflows/news.yml`)
+
+A GitHub Action runs `news/build.py` every 2 hours. It fetches the RSS/Atom feeds in
+`news/sources.json` and publishes one `news.json` to GitHub Pages
+(`https://lilott8.github.io/simply-orthodox/news.json`).
+
+- **The app must never contact a news outlet itself**: no feeds, images, or
+  prefetching. Many are small sites; one request per run has to stay the total
+  whatever the install count.
+- Add or remove an outlet by editing `sources.json`. Treat an `id` as permanent.
+- A failed feed keeps its last good items, read back from the published file. The run
+  fails without publishing if every feed fails, or if one fails and the published
+  file can't be read.
+- If an outlet refuses the job, drop it. Don't disguise the User-Agent.
+- GitHub disables the schedule after 60 days without repo activity. Re-enable it in
+  the Actions tab.
+- Tests: `python3 -m unittest discover -s news` (standard library only).
+
 ## Non-obvious behaviors (read before changing these)
 
 - **Glance config must be read inside the composition.** `OrthoGlanceWidget`
