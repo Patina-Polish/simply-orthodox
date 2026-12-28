@@ -1,0 +1,11 @@
+[
+  { "id": "orthochristian", "name": "OrthoChristian", "feed": "https://orthochristian.com/xml/rss.xml" },
+  { "id": "orthodox-times", "name": "Orthodox Times", "feed": "https://orthodoxtimes.com/feed/" },
+  { "id": "oca", "name": "Orthodox Church in America", "feed": "https://www.oca.org/news/feed" },
+  { "id": "orthodox-observer", "name": "Orthodox Observer", "feed": "https://orthodoxobserver.org/feed/" },
+  { "id": "serbian", "name": "Serbian Orthodox Church", "feed": "https://spc.rs/en/feed/" },
+  { "id": "rocor-eastern", "name": "Eastern American Diocese", "feed": "https://eadiocese.org/news/index.rss?cid=2" },
+  { "id": "basilica", "name": "Basilica.ro", "feed": "https://basilica.ro/en/feed/" },
+  { "id": "assembly", "name": "Assembly of Bishops", "feed": "https://www.assemblyofbishops.org/news/rss" },
+  { "id": "iocc", "name": "IOCC", "feed": "https://iocc.org/feed/" }
+]
