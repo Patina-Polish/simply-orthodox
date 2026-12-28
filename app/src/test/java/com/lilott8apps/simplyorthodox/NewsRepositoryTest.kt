@@ -1,0 +1,132 @@
+package com.lilott8apps.simplyorthodox
+
+import com.lilott8apps.simplyorthodox.data.KeyValueStore
+import com.lilott8apps.simplyorthodox.data.NewsParser
+import com.lilott8apps.simplyorthodox.data.NewsRepository
+import java.io.IOException
+import java.time.Instant
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class NewsRepositoryTest {
+
+    private class FakeStore : KeyValueStore {
+        val map = HashMap<String, String>()
+        override fun getString(key: String): String? = map[key]
+        override fun putString(key: String, value: String) {
+            map[key] = value
+        }
+    }
+
+    private val store = FakeStore()
+    private var clock = 1_000_000_000_000L
+    private var fetches = 0
+    private var response: () -> String = { feed("First") }
+    private val repository = NewsRepository(
+        store = store,
+        fetch = { fetches++; response() },
+        now = { clock },
+    )
+
+    private fun feed(title: String) = """
+        {"updated":"2026-12-27T18:17:00Z",
+         "sources":[{"id":"oca","name":"Orthodox Church in America"}],
+         "items":[{"source":"oca","title":"$title","url":"https://www.oca.org/1",
+                   "published":"2026-12-23T01:33:01Z","excerpt":"Text"}]}
+    """.trimIndent()
+
+    private fun loadedTitle() = repository.load().items.single().title
+
+    @Test
+    fun parsesFeedAndSourceNames() {
+        val feed = NewsParser.parse(feed("Headline"))
+        assertEquals(Instant.parse("2026-12-27T18:17:00Z"), feed.updated)
+        val item = feed.items.single()
+        assertEquals("Orthodox Church in America", item.source)
+        assertEquals("Headline", item.title)
+        assertEquals("https://www.oca.org/1", item.url)
+        assertEquals(Instant.parse("2026-12-23T01:33:01Z"), item.published)
+        assertEquals("Text", item.excerpt)
+    }
+
+    @Test
+    fun skipsUnsafeOrBrokenItems() {
+        fun item(title: String, url: String, published: String) =
+            """{"source":"new","title":"$title","url":"$url","published":"$published"}"""
+        val date = "2026-12-23T01:33:01Z"
+        val feed = NewsParser.parse(
+            """{"updated":"$date","sources":[],"items":[
+                ${item("script", "javascript:alert(1)", date)},
+                ${item(" ", "https://a.example/", date)},
+                ${item("bad date", "https://a.example/", "soon")},
+                ${item("good", "https://a.example/", date)}]}"""
+        )
+        val good = feed.items.single()
+        assertEquals("good", good.title)
+        assertEquals("new", good.source) // no name listed: falls back to the id
+        assertEquals("", good.excerpt)
+    }
+
+    @Test
+    fun servesCacheWithinTwoHours() {
+        repository.load()
+        clock += TWO_HOURS - 60_000
+        assertEquals("First", loadedTitle())
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun refetchesAfterTwoHours() {
+        repository.load()
+        clock += TWO_HOURS
+        response = { feed("Second") }
+        assertEquals("Second", loadedTitle())
+        assertEquals(2, fetches)
+    }
+
+    @Test
+    fun refetchesWhenClockMovedBack() {
+        repository.load()
+        clock -= 60_000
+        repository.load()
+        assertEquals(2, fetches)
+    }
+
+    @Test
+    fun fallsBackToCacheOffline() {
+        repository.load()
+        clock += TWO_HOURS
+        response = { throw IOException("offline") }
+        assertEquals("First", loadedTitle())
+        assertEquals("First", loadedTitle())
+        assertEquals(3, fetches) // a failure isn't remembered, so each load tries again
+    }
+
+    @Test
+    fun badResponseDoesNotReplaceCache() {
+        repository.load()
+        clock += TWO_HOURS
+        response = { "<html>" }
+        assertEquals("First", loadedTitle())
+        assertEquals(feed("First"), store.map["news_json"])
+    }
+
+    @Test
+    fun throwsWhenOfflineWithNoCache() {
+        response = { throw IOException("offline") }
+        assertThrows(IOException::class.java) { repository.load() }
+    }
+
+    @Test
+    fun recoversFromCorruptCache() {
+        store.map["news_json"] = "{"
+        store.map["news_checked_at"] = clock.toString()
+        assertEquals("First", loadedTitle())
+        assertEquals(1, fetches)
+    }
+
+    private companion object {
+        const val TWO_HOURS = 2 * 60 * 60 * 1000L
+    }
+}
