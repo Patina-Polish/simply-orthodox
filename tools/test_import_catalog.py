@@ -9,7 +9,7 @@ import import_catalog as ic
 
 SAINT = ("saint:Q1", "saint", "Nicholas", "Bio", "12-06", None, "Wikipedia")
 ICON = ("icon:a", "icon", "Icon", "", "", "a.webp", "Museum")
-DAO = os.path.join(ic.ROOT, "app/src/main/java/com/lilott8apps/simplyorthodox/data/catalog/CatalogDao.kt")
+DAO = os.path.join(ic.ROOT, "app/src/main/java/app/patinaandpolish/simplyorthodox/data/catalog/CatalogDao.kt")
 
 
 class ImportTest(unittest.TestCase):

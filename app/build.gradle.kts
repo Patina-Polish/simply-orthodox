@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.lilott8apps.simplyorthodox"
+    namespace = "app.patinaandpolish.simplyorthodox"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -14,7 +14,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.lilott8apps.simplyorthodox"
+        applicationId = "app.patinaandpolish.simplyorthodox"
         minSdk = 31
         targetSdk = 36
         versionCode = 1

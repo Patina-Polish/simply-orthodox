@@ -28,12 +28,12 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <com.lilott8apps.simplyorthodox.ui.home.HomeView
+            <app.patinaandpolish.simplyorthodox.ui.home.HomeView
                 android:id="@+id/content_home"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
-            <com.lilott8apps.simplyorthodox.ui.news.NewsView
+            <app.patinaandpolish.simplyorthodox.ui.news.NewsView
                 android:id="@+id/content_news"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -43,13 +43,13 @@
 
             <include layout="@layout/content_settings" />
 
-            <com.lilott8apps.simplyorthodox.ui.catalog.AlphabetScrollView
+            <app.patinaandpolish.simplyorthodox.ui.catalog.AlphabetScrollView
                 android:id="@+id/content_icons"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="gone" />
 
-            <com.lilott8apps.simplyorthodox.ui.catalog.AlphabetScrollView
+            <app.patinaandpolish.simplyorthodox.ui.catalog.AlphabetScrollView
                 android:id="@+id/content_saints"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"

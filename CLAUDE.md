@@ -5,7 +5,7 @@ information — fasting rules, feasts, commemorated saints, and scripture readin
 from the **orthocal.info** API (`https://orthocal.info/api`). Each widget is
 independently configurable, and an optional daily notification summarizes the day.
 
-- **Package / namespace:** `com.lilott8apps.simplyorthodox`
+- **Package / namespace:** `app.patinaandpolish.simplyorthodox`
 - **minSdk 31, targetSdk/compileSdk 36**
 - **Widget UI:** Jetpack **Glance** (Compose-based)
 - **App UI (launcher + config):** Views + Material 3

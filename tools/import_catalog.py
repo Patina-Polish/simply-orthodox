@@ -17,7 +17,7 @@ import tempfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SCHEMAS = os.path.join(ROOT, "app", "schemas",
-                       "com.lilott8apps.simplyorthodox.data.catalog.CatalogDatabase")
+                       "app.patinaandpolish.simplyorthodox.data.catalog.CatalogDatabase")
 ASSET = "app/src/main/assets/catalog.db"
 
 

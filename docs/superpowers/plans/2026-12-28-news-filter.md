@@ -63,10 +63,10 @@
 ### Task 2: Filter and sort logic
 
 **Files:**
-- Create: `app/src/main/java/com/lilott8apps/simplyorthodox/data/NewsFilter.kt`
-- Modify: `app/src/main/java/com/lilott8apps/simplyorthodox/data/News.kt`
-- Modify: `app/src/main/java/com/lilott8apps/simplyorthodox/ui/news/NewsView.kt` (only `item.source` → `item.source.name`)
-- Test: `NewsFilterTest.kt` (new) and `NewsRepositoryTest.kt`, both in `app/src/test/java/com/lilott8apps/simplyorthodox/`
+- Create: `app/src/main/java/app/patinaandpolish/simplyorthodox/data/NewsFilter.kt`
+- Modify: `app/src/main/java/app/patinaandpolish/simplyorthodox/data/News.kt`
+- Modify: `app/src/main/java/app/patinaandpolish/simplyorthodox/ui/news/NewsView.kt` (only `item.source` → `item.source.name`)
+- Test: `NewsFilterTest.kt` (new) and `NewsRepositoryTest.kt`, both in `app/src/test/java/app/patinaandpolish/simplyorthodox/`
 
 **Interfaces:**
 - Produces:

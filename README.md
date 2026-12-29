@@ -75,7 +75,7 @@ verified on a device or emulator.
 
 | | |
 |---|---|
-| Package | `com.lilott8apps.simplyorthodox` |
+| Package | `app.patinaandpolish.simplyorthodox` |
 | minSdk / targetSdk | 31 / 36 |
 | Widget UI | Jetpack Glance (Compose) |
 | App UI | Views + Material 3 with dynamic color |
