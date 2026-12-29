@@ -2,32 +2,25 @@
 
 Where the project actually stands and what's worth doing next. Written 2026-08-01.
 
-## The one thing blocking everything
+## Fill the Icons and Saints catalog
 
-**Four features are code-complete and starved of real data.** They are all waiting
-on the same input, so they unblock together:
+Everything is built (2026-12-28, see
+`docs/superpowers/specs/2026-12-28-saints-icons-delivery-design.md`) and checked on a
+phone with test data. The shipped catalog is **empty** because nothing is approved yet.
 
-| Feature | What's fake | Where |
-|---|---|---|
-| Icons & Saints catalogs | 35-entry throwaway seed DB | `app/src/main/assets/catalog.db`, `tools/seed_catalog.py` |
-| Catalog detail pages | endpoint + response shape guessed | `CatalogApiClient`, `CatalogDetailParser` |
-| Prayer-hours text | returns the literal words `"first"`, `"third"`, … | `FixedHourTextProvider` |
-| Followed-saint alerts | matcher has nothing real to match against | `FollowMatcher` |
+1. In `ortho_scraper`: `main.py curate`, saints first, then icons.
+2. `main.py export --output app.db`, commit `curation.json` and `published/`, and turn on
+   GitHub Pages for that repo (source: GitHub Actions).
+3. Here: `python3 tools/import_catalog.py <app.db>`. If an empty catalog was already
+   committed, raise `CATALOG_VERSION` and build first.
 
-The UI, caching, scheduling, and notification plumbing for all four is written and
-(where host-testable) tested. `ortho_scraper` in the adjacent repo looks like the
-intended source.
+The collected icons are thin: many are Western paintings or church buildings. Better icon
+sources may matter more than anything in the app.
 
-**Three sub-tasks, in order:**
+## Prayer-hours text
 
-1. **Pin `CatalogEntryEntity`'s schema** to the real `.db`. It is deliberately the
-   only class coupled to the shipped DB's columns — `createFromAsset` validates them
-   at runtime and a mismatch throws. Adjust there and nowhere else.
-2. **Re-run `tools/seed_catalog.py`** after any entity change, so Room's exported
-   identity hash in `app/schemas/` matches the prepackaged DB. Then swap in the real
-   catalog.
-3. **Pin the detail endpoint** once a sample response is in hand, and tighten
-   `CatalogDetailParser` (it currently reads the first present of several likely keys).
+`FixedHourTextProvider` returns the literal words `"first"`, `"third"`, and so on. The
+real source is undecided.
 
 ## Verify the follow-alert pipeline end to end
 
@@ -66,7 +59,7 @@ to the user experiencing it. Worth resolving while in the notification code.
 
 `news.json` is served from GitHub Pages, and its address is compiled into the app.
 Point `NEWS_URL` in `News.kt` (and `PUBLISHED_URL` in `news/build.py`) at a domain we
-own before other people install it. After that, changing hosts is a DNS change instead
+own, and `IMAGE_BASE_URL` in `CatalogEntry.kt` likewise, before other people install it. After that, changing hosts is a DNS change instead
 of an app update.
 
 The Serbian Orthodox Church feed fails from GitHub because `spc.rs` sends the wrong

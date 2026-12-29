@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.lilott8apps.simplyorthodox"
+    namespace = "app.patinaandpolish.simplyorthodox"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -14,7 +14,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.lilott8apps.simplyorthodox"
+        applicationId = "app.patinaandpolish.simplyorthodox"
         minSdk = 31
         targetSdk = 36
         versionCode = 1
@@ -40,7 +40,7 @@ android {
 }
 
 // Export Room's schema JSON (carries the identity hash) so the pre-seeded
-// asset DB can be built to match exactly. See data/catalog and tools/seed.
+// asset DB can be built to match exactly. See tools/import_catalog.py.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
