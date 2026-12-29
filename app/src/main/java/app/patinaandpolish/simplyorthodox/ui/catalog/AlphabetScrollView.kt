@@ -1,6 +1,7 @@
 package app.patinaandpolish.simplyorthodox.ui.catalog
 
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
@@ -12,11 +13,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import app.patinaandpolish.simplyorthodox.R
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.R as MaterialR
 
 /**
  * Self-contained alphabetical browser: a [RecyclerView] with an
- * [AlphabetIndexBar] rail for fast-scroll, plus internal loading and empty
- * states. Owning its own children means two instances (Icons + Saints panes)
+ * [AlphabetIndexBar] rail for fast-scroll, a bubble enlarging the letter under the
+ * finger, name search, and internal loading and empty states. Owning its own children means two instances (Icons + Saints panes)
  * can coexist without view-id collisions.
  */
 class AlphabetScrollView @JvmOverloads constructor(
@@ -27,6 +30,7 @@ class AlphabetScrollView @JvmOverloads constructor(
 
     private val recycler = RecyclerView(context)
     private val indexBar = AlphabetIndexBar(context)
+    private val bubble = TextView(context)
     private val progress = ProgressBar(context)
     private val emptyView = TextView(context)
     private val adapter = CatalogAdapter(
@@ -35,6 +39,8 @@ class AlphabetScrollView @JvmOverloads constructor(
         onClick = { onItemClick?.invoke(it) },
     )
     private val layoutManager = LinearLayoutManager(context)
+    private var loaded = false
+    private var searching = false
 
     var onItemClick: ((CatalogListItem) -> Unit)? = null
 
@@ -52,16 +58,35 @@ class AlphabetScrollView @JvmOverloads constructor(
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
         )
 
-        indexBar.onLetterSelected = { letter ->
+        indexBar.onLetterSelected = { letter, y ->
+            bubble.text = letter.toString()
+            bubble.y = (indexBar.top + y - dp(BUBBLE) / 2f)
+                .coerceIn(0f, (height - dp(BUBBLE)).coerceAtLeast(0).toFloat())
+            bubble.visibility = View.VISIBLE
             val pos = adapter.firstPositionForLetter(letter)
             if (pos >= 0) layoutManager.scrollToPositionWithOffset(pos, 0)
         }
+        indexBar.onReleased = { bubble.visibility = View.GONE }
         addView(
             indexBar,
             LayoutParams(dp(28), LayoutParams.MATCH_PARENT, Gravity.END).apply {
                 topMargin = dp(8)
                 bottomMargin = dp(8)
             },
+        )
+
+        bubble.gravity = Gravity.CENTER
+        bubble.setTextAppearance(MaterialR.style.TextAppearance_Material3_HeadlineLarge)
+        bubble.setTextColor(MaterialColors.getColor(this, MaterialR.attr.colorOnPrimaryContainer))
+        bubble.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(MaterialColors.getColor(this@AlphabetScrollView, MaterialR.attr.colorPrimaryContainer))
+        }
+        bubble.visibility = View.GONE
+        addView(
+            bubble,
+            // Clear of the rail, so the finger doesn't cover it.
+            LayoutParams(dp(BUBBLE), dp(BUBBLE), Gravity.TOP or Gravity.END).apply { marginEnd = dp(56) },
         )
 
         progress.isIndeterminate = true
@@ -86,6 +111,15 @@ class AlphabetScrollView @JvmOverloads constructor(
         showLoading()
     }
 
+    /** Filters by name; null ends the search. The rail would be squashed by the keyboard, so it hides. */
+    fun search(query: String?) {
+        searching = query != null
+        adapter.query = query.orEmpty()
+        if (!loaded) return // submit() applies it
+        layoutManager.scrollToPositionWithOffset(0, 0)
+        showRows()
+    }
+
     fun showLoading() {
         progress.visibility = View.VISIBLE
         recycler.visibility = View.GONE
@@ -98,10 +132,19 @@ class AlphabetScrollView @JvmOverloads constructor(
             showMessage(resources.getString(R.string.catalog_empty))
             return
         }
-        progress.visibility = View.GONE
+        loaded = true
         adapter.submit(items)
+        showRows()
+    }
+
+    private fun showRows() {
+        if (adapter.itemCount == 0) {
+            showMessage(resources.getString(R.string.catalog_no_matches))
+            return
+        }
+        progress.visibility = View.GONE
         recycler.visibility = View.VISIBLE
-        indexBar.visibility = View.VISIBLE
+        indexBar.visibility = if (searching) View.GONE else View.VISIBLE
         emptyView.visibility = View.GONE
     }
 
@@ -125,4 +168,8 @@ class AlphabetScrollView @JvmOverloads constructor(
             value.toFloat(),
             resources.displayMetrics,
         ).toInt()
+
+    private companion object {
+        const val BUBBLE = 72 // dp
+    }
 }

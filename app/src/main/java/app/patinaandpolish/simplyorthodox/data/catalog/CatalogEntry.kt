@@ -3,6 +3,7 @@ package app.patinaandpolish.simplyorthodox.data.catalog
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import java.text.Normalizer
 
 /**
  * The two browsable catalogs reachable from the hamburger menu. Stored as the
@@ -51,6 +52,17 @@ data class CatalogListItem(
     val name: String,
     val image: String? = null,
 )
+
+/** Items whose name has every word of [query], in any order, ignoring case and accents. */
+fun List<CatalogListItem>.matching(query: String): List<CatalogListItem> {
+    val words = query.folded().split(' ').filter { it.isNotEmpty() }
+    return if (words.isEmpty()) this
+    else filter { item -> item.name.folded().let { name -> words.all { it in name } } }
+}
+
+private val ACCENTS = Regex("\\p{Mn}+")
+
+private fun String.folded() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(ACCENTS, "").lowercase()
 
 /**
  * Where the scraper repo publishes the images.

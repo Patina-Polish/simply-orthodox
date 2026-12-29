@@ -19,6 +19,7 @@ import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -218,13 +219,15 @@ class MainActivity : AppCompatActivity() {
             insets
         }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.content_frame)) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
+            val covered = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            v.updatePadding(bottom = insets.getInsets(covered).bottom)
             insets
         }
     }
 
     /** Reveals the pane for [itemId] and updates the toolbar title + checked item. */
     private fun showPane(itemId: Int) {
+        toolbar.collapseActionView() // ends a search in the pane being left
         currentPaneId = itemId
         contentHome.visibility = if (itemId == R.id.nav_home) View.VISIBLE else View.GONE
         contentNews.visibility = if (itemId == R.id.nav_news) View.VISIBLE else View.GONE
@@ -250,7 +253,7 @@ class MainActivity : AppCompatActivity() {
             }
         )
         findViewById<NavigationView>(R.id.nav_view).setCheckedItem(itemId)
-        // The date actions belong to Home only.
+        // Each action belongs to certain panes.
         invalidateOptionsMenu()
     }
 
@@ -347,16 +350,54 @@ class MainActivity : AppCompatActivity() {
         popup.show()
     }
 
-    // --- Home date actions in the toolbar -------------------------------------
+    // --- Toolbar actions: Home dates, catalog search ---------------------------
 
     override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
         menuInflater.inflate(R.menu.home_menu, menu)
+        setupSearch(menu.findItem(R.id.action_search))
         return true
+    }
+
+    private fun catalogPane(): AlphabetScrollView? = when (currentPaneId) {
+        R.id.nav_icons -> contentIcons
+        R.id.nav_saints -> contentSaints
+        else -> null
+    }
+
+    private fun setupSearch(item: android.view.MenuItem) {
+        val field = item.actionView as SearchView
+        field.queryHint = getString(R.string.catalog_search)
+        field.maxWidth = Int.MAX_VALUE
+        val onType = object : SearchView.OnQueryTextListener {
+            override fun onQueryTextChange(text: String): Boolean {
+                catalogPane()?.search(text)
+                return true
+            }
+
+            override fun onQueryTextSubmit(text: String): Boolean {
+                field.clearFocus() // results are already showing; just close the keyboard
+                return true
+            }
+        }
+        item.setOnActionExpandListener(object : android.view.MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: android.view.MenuItem): Boolean {
+                field.setOnQueryTextListener(onType)
+                catalogPane()?.search("")
+                return true
+            }
+
+            override fun onMenuItemActionCollapse(item: android.view.MenuItem): Boolean {
+                field.setOnQueryTextListener(null) // collapsing clears the text, which isn't a search
+                catalogPane()?.search(null)
+                return true
+            }
+        })
     }
 
     override fun onPrepareOptionsMenu(menu: android.view.Menu): Boolean {
         val onHome = currentPaneId == R.id.nav_home
         menu.findItem(R.id.action_pick_date)?.isVisible = onHome
+        menu.findItem(R.id.action_search)?.isVisible = catalogPane() != null
         // "Today" only makes sense on Home and when not already showing today.
         menu.findItem(R.id.action_today)?.isVisible = onHome && home.state.value.date != LocalDate.now()
         return super.onPrepareOptionsMenu(menu)
@@ -377,7 +418,8 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             home.state.collect {
                 contentHome.show(it)
-                invalidateOptionsMenu() // "Today" depends on the date
+                // "Today" depends on the date. Elsewhere this would close an open search.
+                if (currentPaneId == R.id.nav_home) invalidateOptionsMenu()
             }
         }
     }

@@ -7,6 +7,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import app.patinaandpolish.simplyorthodox.R
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
+import app.patinaandpolish.simplyorthodox.data.catalog.matching
 
 /**
  * Catalog list with a "Favorites" section floated to the top. A row tap opens the
@@ -29,6 +30,13 @@ class CatalogAdapter(
     private val base = mutableListOf<CatalogListItem>()
     private val rows = mutableListOf<Row>()
 
+    /** Only rows matching this show; blank shows all. */
+    var query = ""
+        set(value) {
+            field = value
+            resort()
+        }
+
     fun submit(newItems: List<CatalogListItem>) {
         base.clear()
         base.addAll(newItems)
@@ -37,8 +45,7 @@ class CatalogAdapter(
 
     /** Rebuilds rows: favorites (with header) on top, then the rest. */
     fun resort() {
-        val favorites = base.filter { isFollowed(it.id) }
-        val rest = base.filterNot { isFollowed(it.id) }
+        val (favorites, rest) = base.matching(query).partition { isFollowed(it.id) }
         rows.clear()
         if (favorites.isNotEmpty()) {
             rows.add(Row.Header(R.string.catalog_favorites_header))

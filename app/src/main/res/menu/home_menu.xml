@@ -14,4 +14,12 @@
         android:icon="@drawable/ic_calendar"
         android:title="@string/home_pick_date"
         app:showAsAction="always" />
+
+    <!-- Icons and Saints only; expands into a field across the toolbar. -->
+    <item
+        android:id="@+id/action_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/catalog_search"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="always|collapseActionView" />
 </menu>

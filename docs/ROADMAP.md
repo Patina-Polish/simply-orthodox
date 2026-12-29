@@ -2,26 +2,27 @@
 
 Where the project actually stands and what's worth doing next. Written 2026-08-01.
 
-## Fill the Icons and Saints catalog
+## Finish the Icons and Saints catalog
 
-**On hold and hidden in the app since 2026-12-28.** The first review showed that scraping
-every link on Wikipedia's saint lists brings in towns, events and doctrines, and the bios,
-feast days and icons were uneven. The plan is to start from a list of about 100 chosen
-saints, fetch only those, clean them up, and find an icon for each by name.
+Both screens have been showing since 2026-12-29, with 1,198 saints and 20 icons (catalog
+version 3), and were checked on a phone. Still to do:
 
-**To show it again:** remove `android:visible="false"` from `nav_icons` and `nav_saints`
-in `drawer_menu.xml`, and `android:visibility="gone"` from the followed-saints card in
-`content_settings.xml`.
+- **Publish the icon images.** All 20 addresses return 404, so the app shows its
+  placeholder. In `ortho_scraper`, commit `published/` and turn on GitHub Pages (source:
+  GitHub Actions).
+- **Fix the icon names.** Some are file names ("DSC_7965") or repeats ("Byzantine icon,
+  14th Ct.").
+- **Link icons to saints.** There are no links yet, so saint pages have no picture.
+- **Check the saints.** A rule in the scraper approved 923 of them without a person
+  looking, and 230 have no feast day.
+- **Commit the approvals.** This catalog was exported from `curation.json` edits that were
+  not yet committed in `ortho_scraper`.
 
-Everything is built (2026-12-28, see
-`docs/superpowers/specs/2026-12-28-saints-icons-delivery-design.md`) and checked on a
-phone with test data. The shipped catalog is **empty** because nothing is approved yet.
+**To update the catalog:**
 
-1. In `ortho_scraper`: `main.py curate`, saints first, then icons.
-2. `main.py export --output app.db`, commit `curation.json` and `published/`, and turn on
-   GitHub Pages for that repo (source: GitHub Actions).
-3. Here: `python3 tools/import_catalog.py <app.db>`. If an empty catalog was already
-   committed, raise `CATALOG_VERSION` and build first.
+1. In `ortho_scraper`: `main.py curate`, then `main.py export --output app.db`.
+2. Here: raise `CATALOG_VERSION`, build once, then run
+   `python3 tools/import_catalog.py <app.db>`.
 
 The collected icons are thin: many are Western paintings or church buildings. Better icon
 sources may matter more than anything in the app.
@@ -37,7 +38,8 @@ Follow alerts are wired but have never been confirmed to fire. There is no unit 
 that can confirm it — WorkManager, notification posting, and the daily chain are all
 device-only.
 
-Once the real catalog lands: star a saint whose name you have confirmed appears in
+The switch is hidden for now: remove `android:visibility="gone"` from the followed-saints
+card in `content_settings.xml` to show it. Then star a saint whose name you have confirmed appears in
 today's orthocal response, enable *Settings → Followed saints & icons → "Alert me
 when one is commemorated"*, set the daily-notification time a couple of minutes out,
 and watch.

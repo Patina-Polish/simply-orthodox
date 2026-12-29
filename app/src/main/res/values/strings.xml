@@ -65,6 +65,8 @@
     <string name="hour_ninth">Ninth Hour</string>
 
     <string name="catalog_empty">Nothing here yet.</string>
+    <string name="catalog_search">Search</string>
+    <string name="catalog_no_matches">No matches.</string>
     <string name="catalog_error">Couldn\'t load this. Try again later.</string>
     <string name="catalog_image_desc">Image of %1$s</string>
     <string name="catalog_linked_saints">Saints shown</string>

@@ -19,16 +19,13 @@
             android:icon="@drawable/ic_nav_widgets"
             android:title="@string/nav_widgets"
             app:iconTint="@color/accent_purple" />
-        <!-- Hidden until the catalog has real content; see docs/ROADMAP.md. -->
         <item
             android:id="@+id/nav_icons"
-            android:visible="false"
             android:icon="@drawable/ic_nav_icons"
             android:title="@string/nav_icons"
             app:iconTint="@color/accent_gold" />
         <item
             android:id="@+id/nav_saints"
-            android:visible="false"
             android:icon="@drawable/ic_nav_saints"
             android:title="@string/nav_saints"
             app:iconTint="@color/accent_red" />

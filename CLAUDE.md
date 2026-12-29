@@ -147,14 +147,16 @@ makes it eligible for a daily alert when it's commemorated.
   alert listing them (channel `followed_days`). Scheduled by `Reminders` at the
   daily-notification time, but **independent of the daily-notification toggle**.
   ⚠️ **Unverified end-to-end** — nothing here is unit-testable (WorkManager +
-  notifications), and the shipped catalog is empty until entries are approved.
-  Confirm on-device once it has real ones; see `docs/ROADMAP.md`.
+  notifications), and its Settings card is hidden until it's confirmed on a device;
+  see `docs/ROADMAP.md`.
   ⚠️ Uses the app's Gregorian default, so Old Calendar followers alert 13 days off.
 
 ### `ui/catalog/` — catalog UI (Views)
 - `AlphabetScrollView` — self-contained compound view: a `RecyclerView`
   (`CatalogAdapter`) plus an `AlphabetIndexBar` A–Z fast-scroll rail, with its own
-  loading/empty/message states. Owning its children means the two pane instances
+  loading/empty/message states. Sliding on the rail shows the letter in a bubble beside
+  the finger. `search(query)` filters by name (`matching`, ignores accents); the toolbar
+  search field in `MainActivity.setupSearch` drives it. Owning its children means the two pane instances
   (Icons, Saints) coexist without view-id collisions. Lazy-loaded on first reveal
   by `MainActivity.loadCatalog`. Rows have **no star**: a row tap opens the item,
   a **long-press** raises a one-item favorites popup (`MainActivity.showFavoriteMenu`).
@@ -273,9 +275,9 @@ output it produces:
 
 `docs/ROADMAP.md` is the current state of play — read it before picking up work.
 The short version: the calendar core (fetch → cache → format → widget/notification)
-is finished and tested. **Icons and Saints are built but empty** until entries are
-approved in the scraper repo. Followed-saint alerts depend on that catalog and have never
-been seen to fire. **Prayer-hours text is still placeholder words.** Don't add
+is finished and tested. **Icons and Saints show a first catalog**, but the icon images
+aren't published, and no icon is linked to a saint. Followed-saint alerts are hidden and
+have never been seen to fire. **Prayer-hours text is still placeholder words.** Don't add
 configuration on top of these until they're proven to work with real content.
 
 `README.md` is the public-facing description of what the app does.

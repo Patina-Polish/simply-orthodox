@@ -13,7 +13,7 @@ import com.google.android.material.R as MaterialR
 /**
  * A vertical A–Z rail drawn down the side of the list. Touching or dragging
  * reports the letter under the finger via [onLetterSelected], so the host can
- * fast-scroll the list (contacts-style). Purely a pointer; it owns no data.
+ * fast-scroll the list (contacts-style) and show the letter enlarged. Purely a pointer; it owns no data.
  */
 class AlphabetIndexBar @JvmOverloads constructor(
     context: Context,
@@ -23,7 +23,9 @@ class AlphabetIndexBar @JvmOverloads constructor(
 
     private val letters = ('A'..'Z').toList()
 
-    var onLetterSelected: ((Char) -> Unit)? = null
+    /** The letter and the y of its center within this view. */
+    var onLetterSelected: ((Char, Float) -> Unit)? = null
+    var onReleased: (() -> Unit)? = null
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
@@ -59,13 +61,14 @@ class AlphabetIndexBar @JvmOverloads constructor(
                 if (index != activeIndex) {
                     activeIndex = index
                     invalidate()
-                    onLetterSelected?.invoke(letters[index])
+                    onLetterSelected?.invoke(letters[index], (index + 0.5f) * height / letters.size)
                 }
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 activeIndex = -1
                 invalidate()
+                onReleased?.invoke()
                 return true
             }
         }
