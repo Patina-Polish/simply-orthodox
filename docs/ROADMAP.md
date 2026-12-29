@@ -4,6 +4,15 @@ Where the project actually stands and what's worth doing next. Written 2026-08-0
 
 ## Fill the Icons and Saints catalog
 
+**On hold and hidden in the app since 2026-12-28.** The first review showed that scraping
+every link on Wikipedia's saint lists brings in towns, events and doctrines, and the bios,
+feast days and icons were uneven. The plan is to start from a list of about 100 chosen
+saints, fetch only those, clean them up, and find an icon for each by name.
+
+**To show it again:** remove `android:visible="false"` from `nav_icons` and `nav_saints`
+in `drawer_menu.xml`, and `android:visibility="gone"` from the followed-saints card in
+`content_settings.xml`.
+
 Everything is built (2026-12-28, see
 `docs/superpowers/specs/2026-12-28-saints-icons-delivery-design.md`) and checked on a
 phone with test data. The shipped catalog is **empty** because nothing is approved yet.
