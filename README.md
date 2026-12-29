@@ -50,8 +50,8 @@ commemorated.
 
 The app builds, runs, and the calendar side of it is complete and covered by tests.
 
-**The catalog is empty for now.** The Icons and Saints lists are built, but show nothing
-until entries are approved in the scraper repo and imported with
+**Icons and Saints are hidden for now**, along with followed-saint alerts. They are
+built, but their catalog is empty until entries are approved in the scraper repo and imported with
 `tools/import_catalog.py`. Followed-saint alerts depend on them, and the prayer-hours text
 is still a placeholder. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
