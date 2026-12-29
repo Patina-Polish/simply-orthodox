@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-PUBLISHED_URL = "https://lilott8.github.io/simply-orthodox/news.json"
+PUBLISHED_URL = "https://patina-polish.github.io/simply-orthodox/news.json"
 USER_AGENT = "SimplyOrthodox-News/1.0 (+https://github.com/lilott8/simply-orthodox)"
 TIMEOUT_SECONDS = 20
 MAX_BYTES = 5_000_000

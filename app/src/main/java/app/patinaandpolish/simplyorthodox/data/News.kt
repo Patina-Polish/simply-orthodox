@@ -143,7 +143,7 @@ class NewsRepository(
 
     companion object {
         // Move this to a domain we own before a public release; see docs/ROADMAP.md.
-        private const val NEWS_URL = "https://lilott8.github.io/simply-orthodox/news.json"
+        private const val NEWS_URL = "https://patina-polish.github.io/simply-orthodox/news.json"
         private const val MAX_AGE_MILLIS = 2 * 60 * 60 * 1000L
         private const val CHOICES_FILE = "app.patinaandpolish.simplyorthodox.NewsChoices"
         private const val KEY_JSON = "news_json"

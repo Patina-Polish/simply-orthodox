@@ -217,7 +217,7 @@ makes it eligible for a daily alert when it's commemorated.
 
 A GitHub Action runs `news/build.py` every 2 hours. It fetches the RSS/Atom feeds in
 `news/sources.json` and publishes one `news.json` to GitHub Pages
-(`https://lilott8.github.io/simply-orthodox/news.json`).
+(`https://patina-polish.github.io/simply-orthodox/news.json`).
 
 - **The app must never contact a news outlet itself**: no feeds, images, or
   prefetching. Many are small sites; one request per run has to stay the total
