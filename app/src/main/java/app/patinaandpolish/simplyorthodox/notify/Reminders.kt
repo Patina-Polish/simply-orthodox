@@ -80,6 +80,12 @@ class Reminders(
         ReminderJob.entries.filter { it.hour == job.hour }.forEach(::rearm)
     }
 
+    /** The prayer hour whose time was the last to pass today; the First before any has. */
+    fun latestHour(): Hour {
+        val now = now().toLocalTime()
+        return ReminderJob.entries.filter { it.hour != null && time(it) <= now }.maxByOrNull(::time)?.hour ?: Hour.FIRST
+    }
+
     /** Queues [job]'s next run, or cancels it if its kind is off. */
     fun rearm(job: ReminderJob) {
         if (!isOn(job.kind)) return queue.cancel(job)

@@ -1,6 +1,7 @@
 package app.patinaandpolish.simplyorthodox
 
 import android.content.SharedPreferences
+import app.patinaandpolish.simplyorthodox.data.Hour
 import app.patinaandpolish.simplyorthodox.notify.ReminderJob
 import app.patinaandpolish.simplyorthodox.notify.ReminderJob.DAILY
 import app.patinaandpolish.simplyorthodox.notify.ReminderJob.FIRST_HOUR
@@ -66,6 +67,22 @@ class RemindersTest {
         reminders.setOn(ReminderKind.HOURS, false)
         assertFalse(reminders.isOn(ReminderKind.HOURS))
         assertTrue(queued.isEmpty())
+    }
+
+    @Test
+    fun latestHour_isTheLastOneWhoseTimeHasPassed() {
+        fun at(hour: Int, minute: Int = 0): Hour {
+            now = now.withHour(hour).withMinute(minute)
+            return reminders.latestHour()
+        }
+        assertEquals(Hour.FIRST, at(5))
+        assertEquals(Hour.FIRST, at(6))
+        assertEquals(Hour.THIRD, at(11, 59))
+        assertEquals(Hour.NINTH, at(23))
+
+        reminders.setTime(FIRST_HOUR, LocalTime.of(10, 0))
+        assertEquals(Hour.THIRD, at(9, 30))
+        assertEquals(Hour.FIRST, at(10, 30))
     }
 
     @Test

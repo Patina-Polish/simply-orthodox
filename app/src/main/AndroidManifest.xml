@@ -69,6 +69,12 @@
             android:theme="@style/Theme.SimplyOrthodox" />
 
         <activity
+            android:name=".ui.hours.HoursActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.SimplyOrthodox" />
+
+        <activity
             android:name=".OrthoWidgetConfigureActivity"
             android:exported="false"
             android:theme="@style/Theme.SimplyOrthodox">

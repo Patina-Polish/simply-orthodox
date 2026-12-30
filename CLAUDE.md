@@ -96,12 +96,19 @@ notification) share the same data, caching, and formatting layers.
   `news.json` (see "News feed" below), at most every 2 hours, and falls back to the
   saved copy when a fetch fails.
 - `Hour` — enum of the four canonical prayer hours (`FIRST`/`THIRD`/`SIXTH`/`NINTH`),
-  each carrying a default time of day.
-- `HourTextProvider` + `FixedHourTextProvider` + `HourText` — pluggable source for
-  the per-hour text. The interface is a deliberate seam: the real source (bundled
-  SQLite or a remote API) is undecided, so `FixedHourTextProvider` returns
-  placeholder words (`"first"`/`"third"`/`"sixth"`/`"ninth"`) for now. Swap the
-  implementation in the `HourText` holder to change the source in one place.
+  each with a default time, its name and the verse its reminder shows.
+- `Hours.kt` — the rules for **what to pray when**: `hourPlan(hour, date, useJulian, day)`
+  names the texts an Hour uses. Pure, host-testable. Everything but the saint is worked
+  out from the date, so it works offline. The table is in
+  `docs/superpowers/specs/2026-12-30-prayer-hours-design.md`. `saintOf` reads the kind of
+  saint from orthocal's wording. When that is unclear it returns null and the day gets the
+  weekday's hymns: **never guess**, a wrong hymn is worse.
+- `HourText` — the words, all in `assets/hours.txt`: a `[key]` line, then the text. A text
+  used twice has both keys (`[trop.mon trop.angels]`), so a correction is made once.
+  `blocks(...)` puts an Hour together. Prayers are from Shann's *Euchology* (1891) and
+  psalms from Brenton (1851), both public domain. **Don't paste in a modern
+  translation**: most are copyrighted. A new hymn set needs a table entry and its texts,
+  and `HourTextTest` fails if either is missing.
 
 ### `widget/` — Glance widget
 - `OrthoGlanceWidget` (`GlanceAppWidget`) + `OrthoGlanceWidgetReceiver`. Responsive
@@ -177,8 +184,8 @@ makes it eligible for a daily alert when it's commemorated.
 
 ### `notify/` — notifications
 - `OrthoNotifications` — builds/posts the notifications (daily summary uses
-  `DayContent`; `showHour` posts a single prayer-hour reminder using the
-  `HourText` provider; `showFollowAlert` lists followed items commemorated today).
+  `DayContent`; `showHour` posts a prayer hour's verse, and tapping it opens that
+  Hour, so it has its own notification group as the follow alert does; `showFollowAlert` lists followed items commemorated today).
   Owns three channels: `daily_calendar`, `prayer_hours`, and `followed_days`.
 - `Reminders` — every reminder's on/off setting, time and schedule. Three kinds
   (`DAILY`, `FOLLOW`, `HOURS`) and six chained alarms (`ReminderJob`, one per prayer
@@ -227,6 +234,9 @@ makes it eligible for a daily alert when it's commemorated.
     and a time button per reminder time, all bound to `Reminders` by one shared flow
     (which requests POST_NOTIFICATIONS). Hour rows are built at runtime from
     `ReminderJob`.
+- `HoursActivity` (`ui/hours/`) — today's four Hours, one to a tab, opened from the menu or
+  a reminder. Shows at once without the day, then again if the day's saint changes the
+  hymns.
 - `OrthoWidgetConfigureActivity` — the widget configuration screen.
 - `OrthoApp` — `Application`; applies Material You dynamic color, holds a
   process-wide `appScope`.
@@ -293,7 +303,8 @@ output it produces:
 The short version: the calendar core (fetch → cache → format → widget/notification)
 is finished and tested. **Icons and Saints show a first catalog**, but the icon images
 aren't published, and no icon is linked to a saint. Followed-saint alerts work.
-**Prayer-hours text is still placeholder words.** Don't add configuration on top of
-these until they're proven to work with real content.
+**The Hours have real text, but no priest or reader has checked them yet**, and a release
+waits for that. Don't add configuration on top of these until they're proven to work with
+real content.
 
 `README.md` is the public-facing description of what the app does.

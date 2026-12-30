@@ -18,6 +18,7 @@
     <string name="main_edit_widget">Widget %1$d — %2$s</string>
 
     <string name="nav_home">Home</string>
+    <string name="nav_hours">Hours</string>
     <string name="nav_news">News</string>
     <string name="nav_widgets">Widgets</string>
     <string name="nav_settings">Settings</string>
@@ -63,6 +64,21 @@
     <string name="hour_third">Third Hour</string>
     <string name="hour_sixth">Sixth Hour</string>
     <string name="hour_ninth">Ninth Hour</string>
+    <string name="hours_tab_first">First</string>
+    <string name="hours_tab_third">Third</string>
+    <string name="hours_tab_sixth">Sixth</string>
+    <string name="hours_tab_ninth">Ninth</string>
+    <string name="hours_lent">Lent</string>
+    <string name="hours_bright_week">Bright Week</string>
+    <string name="hours_no_saint">Couldn\'t load today\'s saint.</string>
+    <string name="hours_royal">The Royal Hours are appointed today. This is the ordinary form.</string>
+    <string name="hours_credit">Prayers from G. V. Shann, Euchology (1891), transcribed by the Christian Classics Ethereal Library. Psalms from L. C. L. Brenton\'s Septuagint (1851).</string>
+    <!-- A line from each Hour, as in assets/hours.txt. -->
+    <string name="hour_verse_first">Order my steps according to thy word.</string>
+    <string name="hour_verse_third">Blessed be the Lord God, blessed be the Lord day by day.</string>
+    <string name="hour_verse_sixth">Let thy compassions soon overtake us, O Lord.</string>
+    <string name="hour_verse_ninth">O cast us not away at the last for thy name\'s sake.</string>
+    <string name="hour_verse_paschal">Christ is risen from the dead.</string>
 
     <string name="catalog_empty">Nothing here yet.</string>
     <string name="catalog_search">Search</string>
@@ -90,7 +106,7 @@
     <string name="home_julian_date">%1$s (Julian)</string>
     <!-- A feast day: its Julian date, then the Gregorian one it falls on -->
     <string name="catalog_feast_day_julian">%1$s Julian (%2$s Gregorian)</string>
-    <string name="main_calendar_summary">For Home, the daily notification and alerts. Each widget can have its own.</string>
+    <string name="main_calendar_summary">For Home, the Hours, the daily notification and alerts. Each widget can have its own.</string>
     <string name="main_follow_heading">Followed saints &amp; icons</string>
     <string name="main_follow_notify">Alert me when one is commemorated</string>
     <string name="main_follow_summary">Star a saint or icon to follow it. You\'ll get one daily alert, at the daily notification\'s time, when any you follow is commemorated.</string>
