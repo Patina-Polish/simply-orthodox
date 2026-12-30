@@ -12,12 +12,14 @@ import app.patinaandpolish.simplyorthodox.MainActivity
 import app.patinaandpolish.simplyorthodox.R
 import app.patinaandpolish.simplyorthodox.data.DateStyle
 import app.patinaandpolish.simplyorthodox.data.Hour
-import app.patinaandpolish.simplyorthodox.data.HourText
 import app.patinaandpolish.simplyorthodox.data.OrthoDay
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.data.sections
 import app.patinaandpolish.simplyorthodox.data.title
+import app.patinaandpolish.simplyorthodox.data.verseOn
 import app.patinaandpolish.simplyorthodox.ui.catalog.CatalogDetailActivity
+import app.patinaandpolish.simplyorthodox.ui.hours.HoursActivity
+import java.time.LocalDate
 
 /** Builds and posts the daily liturgical notification. */
 object OrthoNotifications {
@@ -31,6 +33,7 @@ object OrthoNotifications {
 
     /** Distinct id per hour so the four reminders don't overwrite each other. */
     private const val HOUR_NOTIFICATION_ID_BASE = 2000
+    private const val HOUR_SUMMARY_ID_BASE = 2100
     private const val FOLLOW_ITEM_REQUEST_BASE = 3000
 
     /** Android shows no more than three buttons. */
@@ -108,10 +111,6 @@ object OrthoNotifications {
             .setStyle(NotificationCompat.BigTextStyle().bigText(joined))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            // A group of its own, never seen as one. Otherwise Android bundles this with the
-            // daily notification, and tapping a bundle only opens the app.
-            .setGroup(FOLLOW_CHANNEL_ID)
-            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
         if (items.size == 1) {
             builder.setContentIntent(openItemPendingIntent(context, items.first(), 0))
         } else {
@@ -121,9 +120,20 @@ object OrthoNotifications {
             }
         }
 
+        notifyUnbundled(notifier, builder, FOLLOW_CHANNEL_ID, FOLLOW_NOTIFICATION_ID, FOLLOW_SUMMARY_ID)
+    }
+
+    /**
+     * Posts in a group of its own, never seen as one. Otherwise Android bundles this with the
+     * app's other notifications, and tapping a bundle only opens the app.
+     */
+    private fun notifyUnbundled(
+        notifier: NotificationManagerCompat, builder: NotificationCompat.Builder, group: String, id: Int, summaryId: Int,
+    ) {
+        builder.setGroup(group).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
         try {
-            notifier.notify(FOLLOW_NOTIFICATION_ID, builder.build())
-            notifier.notify(FOLLOW_SUMMARY_ID, builder.setGroupSummary(true).build())
+            notifier.notify(id, builder.build())
+            notifier.notify(summaryId, builder.setGroupSummary(true).build())
         } catch (e: SecurityException) {
             // POST_NOTIFICATIONS not granted; nothing to show.
         }
@@ -134,30 +144,26 @@ object OrthoNotifications {
         val notifier = NotificationManagerCompat.from(context)
         if (!notifier.areNotificationsEnabled()) return
 
-        val notification = NotificationCompat.Builder(context, HOURS_CHANNEL_ID)
+        val id = HOUR_NOTIFICATION_ID_BASE + hour.ordinal
+        val builder = NotificationCompat.Builder(context, HOURS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_section_feasts)
-            .setContentTitle(context.getString(hourLabelRes(hour)))
-            .setContentText(HourText.provider.textFor(hour))
-            .setContentIntent(openAppPendingIntent(context, HOUR_NOTIFICATION_ID_BASE + hour.ordinal))
+            .setContentTitle(context.getString(hour.label))
+            .setContentText(context.getString(hour.verseOn(LocalDate.now())))
+            .setContentIntent(openPage(context, HoursActivity.intent(context, hour), id))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .build()
-
-        try {
-            notifier.notify(HOUR_NOTIFICATION_ID_BASE + hour.ordinal, notification)
-        } catch (e: SecurityException) {
-            // POST_NOTIFICATIONS not granted; nothing to show.
-        }
+        notifyUnbundled(notifier, builder, "$HOURS_CHANNEL_ID.${hour.name}", id, HOUR_SUMMARY_ID_BASE + hour.ordinal)
     }
 
-    /** Opens the item's page, with the app behind it for Back. [index] keeps each one distinct. */
+    /** [index] keeps each item's intent distinct. */
     private fun openItemPendingIntent(context: Context, item: CatalogListItem, index: Int): PendingIntent? =
+        openPage(context, CatalogDetailActivity.intent(context, item.id, item.name), FOLLOW_ITEM_REQUEST_BASE + index)
+
+    /** Opens a page inside the app, with the app behind it for Back. */
+    private fun openPage(context: Context, page: Intent, requestCode: Int): PendingIntent? =
         TaskStackBuilder.create(context)
-            .addNextIntentWithParentStack(CatalogDetailActivity.intent(context, item.id, item.name))
-            .getPendingIntent(
-                FOLLOW_ITEM_REQUEST_BASE + index,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
+            .addNextIntentWithParentStack(page)
+            .getPendingIntent(requestCode, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     /**
      * A tap target that opens the app exactly like its launcher icon. Using the
@@ -177,12 +183,5 @@ object OrthoNotifications {
             launch,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-    }
-
-    private fun hourLabelRes(hour: Hour): Int = when (hour) {
-        Hour.FIRST -> R.string.hour_first
-        Hour.THIRD -> R.string.hour_third
-        Hour.SIXTH -> R.string.hour_sixth
-        Hour.NINTH -> R.string.hour_ninth
     }
 }

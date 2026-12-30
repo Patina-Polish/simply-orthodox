@@ -36,8 +36,9 @@ outlets is [news/sources.json](news/sources.json).
 
 **Daily notification.** Optional summary at a time you pick.
 
-**Prayer hours.** Optional reminders at the four canonical hours (First, Third,
-Sixth, Ninth), each with its own time.
+**Prayer hours.** The First, Third, Sixth and Ninth Hours in full, with the hymns for
+the day on either calendar: the tone, the feast, the fast or the saint. Works offline,
+apart from the saint. Optional reminders at each hour, each with its own time.
 
 **Icons & Saints catalogs.** Browsable A–Z lists with a fast-scroll rail. Tap an
 entry for its detail page and image. Long-press to favorite — favorites float to
@@ -52,7 +53,7 @@ The app builds, runs, and the calendar side of it is complete and covered by tes
 
 **The Icons and Saints catalog is a first pass**: 1,198 saints and 20 icons. The icon
 images aren't published yet, so a placeholder shows instead, and no icon is linked to its
-saint. The prayer-hours text is still a placeholder. See [docs/ROADMAP.md](docs/ROADMAP.md).
+saint. The Hours still need checking by a priest or experienced reader. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ---
 
@@ -106,5 +107,8 @@ worth reading before changing anything.
 
 ## Credits
 
-Calendar data from the [orthocal.info](https://orthocal.info) API. Headlines and excerpts
+Calendar data from the [orthocal.info](https://orthocal.info) API. The Hours are from
+G. V. Shann's *Euchology* (1891), transcribed by the
+[Christian Classics Ethereal Library](https://ccel.org), with psalms from L. C. L.
+Brenton's Septuagint (1851). Headlines and excerpts
 belong to the outlets listed in [news/sources.json](news/sources.json).

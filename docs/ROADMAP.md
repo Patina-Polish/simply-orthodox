@@ -27,10 +27,21 @@ version 4), and were checked on a phone. Still to do:
 The collected icons are thin: many are Western paintings or church buildings. Better icon
 sources may matter more than anything in the app.
 
-## Prayer-hours text
+## Prayer hours
 
-`FixedHourTextProvider` returns the literal words `"first"`, `"third"`, and so on. The
-real source is undecided.
+All four Hours have real text and hymns for every day, on both calendars. Before a release:
+
+- **Have a priest or experienced reader check them.** `docs/hours-review.md` has the rules,
+  the open questions and eight sample Hours. The answers become changes to one table in
+  `Hours.kt` or one text in `assets/hours.txt`.
+
+Known gaps:
+
+- **Royal Hours.** Before Nativity and Theophany and on Good Friday the page shows the
+  ordinary form and says so. Shann has Good Friday's, so that could come first.
+- **Most saints share hymns** by kind of saint. Their own need another source.
+- **Lent leaves out** the kathisma and the Sixth Hour's reading from Isaiah.
+- **Wednesday and Friday of the week before Lent** leave out St. Ephraim's prayer.
 
 ## Follow alerts: known limits
 

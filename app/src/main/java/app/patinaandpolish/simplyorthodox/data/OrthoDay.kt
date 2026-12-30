@@ -27,4 +27,6 @@ data class OrthoDay(
     val fastExceptionDesc: String?,
     val saints: List<String>,
     val readings: List<Reading>,
+    /** From 0, an ordinary day, to 8. From 2 a saint has their own hymns. */
+    val feastLevel: Int = 0,
 )

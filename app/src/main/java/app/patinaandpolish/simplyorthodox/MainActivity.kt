@@ -44,7 +44,6 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.navigation.NavigationView
 import app.patinaandpolish.simplyorthodox.data.FollowPreferences
 import app.patinaandpolish.simplyorthodox.data.Hour
-import app.patinaandpolish.simplyorthodox.data.HourText
 import app.patinaandpolish.simplyorthodox.data.NewsFilter
 import app.patinaandpolish.simplyorthodox.data.NewsItem
 import app.patinaandpolish.simplyorthodox.data.NewsPeriod
@@ -56,6 +55,7 @@ import app.patinaandpolish.simplyorthodox.data.catalog.CatalogRepository
 import app.patinaandpolish.simplyorthodox.ui.catalog.AlphabetScrollView
 import app.patinaandpolish.simplyorthodox.ui.catalog.CatalogDetailActivity
 import app.patinaandpolish.simplyorthodox.ui.home.HomeView
+import app.patinaandpolish.simplyorthodox.ui.hours.HoursActivity
 import app.patinaandpolish.simplyorthodox.ui.home.HomeViewModel
 import app.patinaandpolish.simplyorthodox.ui.news.NewsView
 import app.patinaandpolish.simplyorthodox.data.OrthoRepository
@@ -215,9 +215,11 @@ class MainActivity : AppCompatActivity() {
         val navView = findViewById<NavigationView>(R.id.nav_view)
         navView.itemIconTintList = null // each menu item has its own iconTint
         navView.setNavigationItemSelectedListener { item ->
-            showPane(item.itemId)
+            // The Hours are a page of their own, so the pane behind stays selected.
+            val isPane = item.itemId != R.id.nav_hours
+            if (isPane) showPane(item.itemId) else startActivity(HoursActivity.intent(this))
             drawerLayout.closeDrawer(GravityCompat.START)
-            true
+            isPane
         }
 
         applyEdgeToEdgeInsets()
@@ -635,7 +637,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** A row: "<Hour name> — <provider text>" on the left, a time button on the right. */
+    /** A row: the Hour's name on the left, a time button on the right. */
     private fun hourRow(job: ReminderJob, hour: Hour): View {
         val row = LinearLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -650,7 +652,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f,
             )
-            text = getString(hourLabelRes(hour)) + " — " + HourText.provider.textFor(hour)
+            setText(hour.label)
             setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
         }
 
@@ -663,13 +665,6 @@ class MainActivity : AppCompatActivity() {
         row.addView(label)
         row.addView(timeButton)
         return row
-    }
-
-    private fun hourLabelRes(hour: Hour): Int = when (hour) {
-        Hour.FIRST -> R.string.hour_first
-        Hour.THIRD -> R.string.hour_third
-        Hour.SIXTH -> R.string.hour_sixth
-        Hour.NINTH -> R.string.hour_ninth
     }
 
     private fun formatTime(time: LocalTime): String {

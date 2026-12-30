@@ -57,6 +57,7 @@ class OrthocalParserTest {
         assertEquals(1, day.tone)
         assertEquals("Martyr Leontius and Companions", day.summaryTitle)
         assertEquals("Liturgy", day.feastLevelDescription)
+        assertEquals(3, OrthocalParser.parse("""{"feast_level": 3}""").feastLevel)
         assertEquals("Apostles Fast", day.fastLevelDesc)
         assertEquals("Wine and Oil are Allowed", day.fastExceptionDesc)
     }

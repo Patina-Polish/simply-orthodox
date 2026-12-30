@@ -27,6 +27,7 @@ object OrthocalParser {
         fastExceptionDesc = obj.optStringOrNull("fast_exception_desc"),
         saints = stringList(obj.optJSONArray("saints")),
         readings = readingList(obj.optJSONArray("readings")),
+        feastLevel = obj.optInt("feast_level"),
     )
 
     private fun stringList(array: JSONArray?): List<String> {
