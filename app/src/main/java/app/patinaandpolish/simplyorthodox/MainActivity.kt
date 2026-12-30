@@ -1,6 +1,7 @@
 package app.patinaandpolish.simplyorthodox
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
@@ -10,6 +11,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -26,6 +28,7 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.glance.appwidget.updateAll
@@ -123,6 +126,7 @@ class MainActivity : AppCompatActivity() {
             reminderSwitch(kind).isChecked = granted
             if (granted) {
                 reminders.setOn(kind, true)
+                showExactAlarmsCard()
             } else {
                 Toast.makeText(this, R.string.main_notif_denied, Toast.LENGTH_LONG).show()
             }
@@ -549,8 +553,14 @@ class MainActivity : AppCompatActivity() {
                     notificationPermission.getValue(kind).launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
                     reminders.setOn(kind, checked)
+                    showExactAlarmsCard()
                 }
             }
+        }
+        findViewById<View>(R.id.exact_alarms_button).setOnClickListener {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", packageName, null))
+            )
         }
 
         bindTimeButton(findViewById(R.id.notif_time_button), ReminderJob.DAILY) {
@@ -560,6 +570,18 @@ class MainActivity : AppCompatActivity() {
         for (job in ReminderJob.entries) {
             if (job.hour != null) hoursContainer.addView(hourRow(job, job.hour))
         }
+    }
+
+    /** Runs on resume too, as this is allowed and taken back in Android's settings. */
+    private fun showExactAlarmsCard() {
+        val allowed = getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+        findViewById<View>(R.id.exact_alarms_card).isVisible =
+            !allowed && ReminderKind.entries.any(reminders::isOn)
+
+        // Allowing it re-arms by broadcast. Taking it back only drops the alarms.
+        val prefs = getPreferences(MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_EXACT_ALARMS, false) && !allowed) reminders.rearmAll()
+        prefs.edit().putBoolean(KEY_EXACT_ALARMS, allowed).apply()
     }
 
     private fun canNotify(): Boolean =
@@ -641,6 +663,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // Rebuild the edit list each time so it reflects newly added/removed widgets.
         populateExistingWidgets()
+        showExactAlarmsCard()
         if (currentPaneId == R.id.nav_news) loadNews()
         // A follow toggled on the detail screen should show on return.
         if (currentPaneId == R.id.nav_icons) contentIcons.refresh()
@@ -649,6 +672,7 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_PANE = "pane"
+        const val KEY_EXACT_ALARMS = "exact_alarms"
         const val KEY_NEWS_SORT = "news_sort"
         const val KEY_NEWS_PERIOD = "news_period"
     }

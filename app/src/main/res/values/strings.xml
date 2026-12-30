@@ -84,6 +84,8 @@
     <string name="notif_follow_channel_desc">Alerts when a saint or icon you follow is commemorated.</string>
     <string name="notif_follow_title">Commemorated today</string>
 
+    <string name="main_exact_alarms_summary">Reminders may come late. To get them on time, let Simply Orthodox set alarms.</string>
+    <string name="main_exact_alarms_allow">Allow on-time reminders</string>
     <string name="main_calendar_summary">For Home, the daily notification and alerts. Each widget can have its own.</string>
     <string name="main_follow_heading">Followed saints &amp; icons</string>
     <string name="main_follow_notify">Alert me when one is commemorated</string>
