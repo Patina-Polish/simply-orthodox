@@ -52,8 +52,7 @@ The app builds, runs, and the calendar side of it is complete and covered by tes
 
 **The Icons and Saints catalog is a first pass**: 1,198 saints and 20 icons. The icon
 images aren't published yet, so a placeholder shows instead, and no icon is linked to its
-saint. Followed-saint alerts are hidden until they have been seen to work, and the
-prayer-hours text is still a placeholder. See [docs/ROADMAP.md](docs/ROADMAP.md).
+saint. The prayer-hours text is still a placeholder. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ---
 

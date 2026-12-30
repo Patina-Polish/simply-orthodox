@@ -1,13 +1,19 @@
+# IntelliJ / Android Studio
+.idea/
 *.iml
+*.ipr
+*.iws
+/out/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+__MACOSX/
+
 .gradle
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
 # Unanchored: the stock `/build` misses app/build (~1k generated files, 92MB)
 build/
 .kotlin/

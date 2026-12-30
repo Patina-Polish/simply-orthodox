@@ -4,6 +4,7 @@ import app.patinaandpolish.simplyorthodox.data.OrthoDay
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.notify.FollowMatcher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,6 +23,12 @@ class FollowMatcherTest {
 
     private fun item(id: String, name: String) = CatalogListItem(id, name)
 
+    /** Whether following [name] alerts for [line] on June 21. */
+    private fun alerts(name: String, line: String, altNames: String = "", feastDays: String = ""): Boolean {
+        val item = CatalogListItem("saint:x", name, altNames = altNames, feastDays = feastDays)
+        return FollowMatcher.commemoratedToday(listOf(item), day(saints = listOf(line))).isNotEmpty()
+    }
+
     @Test
     fun matchesWhenAllSignificantTokensPresentDespiteExtraWords() {
         val followed = listOf(item("saint-nicholas-of-myra", "Nicholas of Myra"))
@@ -34,8 +41,8 @@ class FollowMatcherTest {
 
     @Test
     fun matchesAgainstFeastsAndTitlesToo() {
-        val followed = listOf(item("icon-the-theophany", "The Theophany"))
-        val today = day(titles = listOf("The Theophany of our Lord and Savior Jesus Christ"))
+        val followed = listOf(item("icon-nativity", "Nativity of the Theotokos"))
+        val today = day(titles = listOf("The Nativity of Our Most Holy Lady the Theotokos"))
         assertEquals(1, FollowMatcher.commemoratedToday(followed, today).size)
     }
 
@@ -65,5 +72,62 @@ class FollowMatcherTest {
         val followed = listOf(item("saint-mary-of-egypt", "Mary of Egypt"))
         val today = day(saints = listOf("OUR VENERABLE MOTHER MARY OF EGYPT."))
         assertEquals(1, FollowMatcher.commemoratedToday(followed, today).size)
+    }
+
+    @Test
+    fun oneWordNameAlertsOnlyOnItsFeastDay() {
+        val newMartyr = "Gideon the New Martyr of Mount Athos"
+        assertFalse(alerts("Gideon", newMartyr, feastDays = "09-26"))
+        assertFalse(alerts("Gideon", newMartyr))
+        assertFalse(alerts("Saint Peter", "Peter the Wonderworker", feastDays = "06-29"))
+        assertTrue(alerts("Gideon", "Holy Prophet Gideon", feastDays = "01-02,06-21"))
+    }
+
+    @Test
+    fun ranksDoNotMakeAOneWordNameLonger() {
+        assertFalse(alerts("John", "Our Venerable Father John the Dwarf", altNames = "Venerable John"))
+    }
+
+    @Test
+    fun allowsOtherSpellingsOnTheFeastDay() {
+        val line = "St Theophylact, Archbishop of Ochrid (ca. 1126)"
+        assertTrue(alerts("Theophylact of Ohrid", line, feastDays = "06-21"))
+        assertFalse(alerts("Theophylact of Ohrid", line, feastDays = "12-31"))
+        assertTrue(alerts("Elisabeth", "Prophet Zachariah and Elizabeth", feastDays = "06-21"))
+    }
+
+    @Test
+    fun shortWordsMustBeSpelledTheSame() {
+        assertFalse(alerts("John", "St Joan", feastDays = "06-21"))
+    }
+
+    @Test
+    fun matchesOtherNames() {
+        val line = "Ven. Job of Pochaev"
+        assertFalse(alerts("Job of Pochayev", line))
+        assertTrue(alerts("Job of Pochayev", line, altNames = "Iov\nJob of Pochaev"))
+    }
+
+    @Test
+    fun aNameThatIsTheWholeLineAlwaysMatches() {
+        val line = "Macrina, sister of St Basil the Great"
+        assertTrue(alerts("Macrina the Younger", line, altNames = line))
+    }
+
+    @Test
+    fun ignoresPeopleOnlyMentionedAsRelatives() {
+        assertFalse(alerts("Anthony the Great", "St Ammonas of Egypt, disciple of St Anthony the Great (350)"))
+        assertFalse(alerts("Basil the Great", "St Macrina, grandmother of St Basil the Great (4th c.)"))
+    }
+
+    @Test
+    fun wordsMustBeInOrderOutsideTheFeastDay() {
+        val line = "Holy Great New Martyr Constantine of Hydra"
+        assertFalse(alerts("Constantine the Great", line, feastDays = "05-21"))
+    }
+
+    @Test
+    fun ignoresAccents() {
+        assertTrue(alerts("Justin Popović", "St Justin (Popovic) of Chelije in Serbia (1979)"))
     }
 }

@@ -32,28 +32,25 @@ sources may matter more than anything in the app.
 `FixedHourTextProvider` returns the literal words `"first"`, `"third"`, and so on. The
 real source is undecided.
 
-## Verify the follow-alert pipeline end to end
+## Follow alerts: known limits
 
-Follow alerts are wired but have never been confirmed to fire. There is no unit test
-that can confirm it — WorkManager, notification posting, and the daily chain are all
-device-only.
+Alerts work, and were seen firing on an API 36 emulator on 2026-12-30. Running the whole
+catalog against orthocal's 2026 gave 469 alerts for 391 saints, 398 of them on a feast day
+in the catalog. Most of the other 71 are relics, synaxes and canonizations. What's left:
 
-The switch is hidden for now: remove `android:visibility="gone"` from the followed-saints
-card in `content_settings.xml` to show it. Then star a saint whose name you have confirmed appears in
-today's orthocal response, enable *Settings → Followed saints & icons → "Alert me
-when one is commemorated"*, set the daily-notification time a couple of minutes out,
-and watch.
+- **People who share a full name.** "John of Constantinople" matches several patriarchs.
+- **About 800 catalog saints never alert.** Many aren't in orthocal at all.
+- **Feast days matter.** One-word names alert only on a feast day in the catalog, so
+  correcting those dates corrects alerts too.
 
-If it does not fire, suspect `FollowMatcher` first. It requires **all** significant
-name tokens of a followed item to appear in one commemoration string — deliberately
-precision-over-recall, which means differently-worded entries silently miss. With the
-real catalog you can finally measure this: run every catalog name against a year of
-orthocal responses and count the misses. Right now the miss rate is a guess.
+Keep **the existing single global toggle**: no splitting favorite from alert, per-saint
+lead times, or per-saint notifications without a reason from real use.
 
-Only after that is it worth adding configuration on top. A prior design pass
-considered splitting favorite from alert, per-saint lead times, and per-saint
-notifications, and concluded that **the existing single global toggle is the right
-scope** until the pipeline is proven to fire at all.
+## Reminder timing
+
+Android 16 can hold a due reminder up to 31 minutes to batch it with other jobs. This
+affects every reminder, and matters most for prayer hours. Exact timing would need
+`AlarmManager` instead of WorkManager.
 
 ## Calendar coherence
 
