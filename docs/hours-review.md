@@ -94,31 +94,33 @@ before Lent. Most saints have only the shared hymns.
 
 Tuesday, July 6, 2027, Gregorian calendar. Hymns: troparia `tue`, kontakion `tue`.
 
+#### Opening prayers
+
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
 Glory to thee, our God, glory to thee.
 
 O heavenly King, O Paraclete, the Spirit of truth, that art every where present and that fillest all things, that art the Treasury of blessings and the Giver of life; come, and make thine abode in us, and cleanse us from every defilement, and save our souls, O Blessed One.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+**Say 3 times:**
 
-*(Three times)*
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done on earth, as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive them that trespass against us. And lead us not into temptation. But deliver us from evil.
 
-Lord, have mercy.
+**Say 12 times:**
 
-*(12 times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -195,17 +197,19 @@ Then shalt thou be pleased with a sacrifice of righteousness, offering, and whol
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
+**Say 3 times:**
+
 Alleluia, alleluia, alleluia, glory to thee, O God.
 
-*(Three times)*
+**Say 3 times:**
 
 Lord, have mercy.
-
-*(Three times)*
 
 #### Troparion
 
 The memory of the just is blessed, but for thee, O Baptist, the Lord's testimony sufficeth; for thou hast appeared to be verily the most honourable of the Prophets, in that thou wast blessed to baptize in the waters him whom thou didst preach. And, having joyfully suffered for the truth, thou didst announce, even to them in hades, God manifest in flesh, who taketh away the sins of the world and granteth great mercy unto us.
+
+#### Hymn to the Theotokos
 
 Glory to the Father, and to the Son, and to the Holy Ghost.
 
@@ -215,17 +219,19 @@ O Mother of God, thou art the true vine that budded to us the fruit of life. We 
 
 Blessed be the Lord God, blessed be the Lord day by day. May the God of our salvation further us, even our God, who is the God of salvation.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+#### Trisagion prayers
 
-*(Three times)*
+**Say 3 times:**
+
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -235,15 +241,17 @@ Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy wil
 
 She that afore was barren to-day beareth Christ's Forerunner, and in him doth end all prophecy; for, having in the Jordan laid his hands on him whom Prophets preached of old, he is revealed of God the Word the Prophet, Preacher, and Forerunner.
 
-Lord, have mercy.
+#### Prayer of the Hours
 
-*(40 times)*
+**Say 40 times:**
+
+Lord, have mercy.
 
 Thou that in all times and at every hour, in heaven and upon earth, art worshipped and glorified, Christ God, long-suffering, most merciful and of great tenderness, who lovest the righteous and art merciful to sinners, who hast called all men to salvation by the promise of future blessings; do thou, O Lord, accept our prayers at this hour, and guide our life in thy commandments. Sanctify our souls, make chaste our bodies, govern our thoughts, purify our intentions, and deliver us from every affliction and pain, and from all evil. Surround us by thy holy Angels, that, preserved and guided by their hosts, we may come to the unity of the faith, and to the knowledge of thine inaccessible glory; for blessed art thou to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -257,9 +265,9 @@ Master, God, Father almighty, Lord, only-begotten Son, Jesus Christ, and Holy Gh
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
@@ -267,31 +275,33 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 
 Sunday, November 14, 2027, Gregorian calendar. Hymns: troparia `tone4`, kontakion `tone4`.
 
+#### Opening prayers
+
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
 Glory to thee, our God, glory to thee.
 
 O heavenly King, O Paraclete, the Spirit of truth, that art every where present and that fillest all things, that art the Treasury of blessings and the Giver of life; come, and make thine abode in us, and cleanse us from every defilement, and save our souls, O Blessed One.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+**Say 3 times:**
 
-*(Three times)*
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done on earth, as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive them that trespass against us. And lead us not into temptation. But deliver us from evil.
 
-Lord, have mercy.
+**Say 12 times:**
 
-*(12 times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -349,17 +359,19 @@ Early did I slay all the sinners of the land, that I might destroy out of the ci
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
+**Say 3 times:**
+
 Alleluia, alleluia, alleluia, glory to thee, O God.
 
-*(Three times)*
+**Say 3 times:**
 
 Lord, have mercy.
-
-*(Three times)*
 
 #### Troparion
 
 The women-disciples of the Lord, having received from the Angel the joyful gospel of the resurrection, and cast away the curse of the forefathers, cried to the Apostles, Death is overthrown, and Christ God hath risen, who giveth great mercy to the world.
+
+#### Hymn to the Theotokos
 
 Glory to the Father, and to the Son, and to the Holy Ghost.
 
@@ -375,17 +387,19 @@ Cause thy face to shine upon thy servant, and teach me thy statutes.
 
 Let my mouth be filled with thy praise, O Lord, that I may sing of thy glory and majesty all the day long.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+#### Trisagion prayers
 
-*(Three times)*
+**Say 3 times:**
+
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -395,15 +409,17 @@ Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy wil
 
 My Saviour and Redeemer, as God, hath delivered the earth-born from their bonds, and overthrown the gates of hades, and risen again, as Lord, on the third day.
 
-Lord, have mercy.
+#### Prayer of the Hours
 
-*(40 times)*
+**Say 40 times:**
+
+Lord, have mercy.
 
 Thou that in all times and at every hour, in heaven and upon earth, art worshipped and glorified, Christ God, long-suffering, most merciful and of great tenderness, who lovest the righteous and art merciful to sinners, who hast called all men to salvation by the promise of future blessings; do thou, O Lord, accept our prayers at this hour, and guide our life in thy commandments. Sanctify our souls, make chaste our bodies, govern our thoughts, purify our intentions, and deliver us from every affliction and pain, and from all evil. Surround us by thy holy Angels, that, preserved and guided by their hosts, we may come to the unity of the faith, and to the knowledge of thine inaccessible glory; for blessed art thou to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -417,9 +433,9 @@ Christ, the true Light which enlighteneth and sanctifieth every man that cometh 
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
@@ -427,31 +443,33 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 
 Wednesday, October 20, 2027, Gregorian calendar. Hymns: troparia `common.martyr`, kontakion `common.martyr`.
 
+#### Opening prayers
+
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
 Glory to thee, our God, glory to thee.
 
 O heavenly King, O Paraclete, the Spirit of truth, that art every where present and that fillest all things, that art the Treasury of blessings and the Giver of life; come, and make thine abode in us, and cleanse us from every defilement, and save our souls, O Blessed One.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+**Say 3 times:**
 
-*(Three times)*
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done on earth, as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive them that trespass against us. And lead us not into temptation. But deliver us from evil.
 
-Lord, have mercy.
+**Say 12 times:**
 
-*(12 times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -514,17 +532,19 @@ Establish with me a token for good; and let them that hate me see it and be asha
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
+**Say 3 times:**
+
 Alleluia, alleluia, alleluia, glory to thee, O God.
 
-*(Three times)*
+**Say 3 times:**
 
 Lord, have mercy.
-
-*(Three times)*
 
 #### Troparion
 
 Thy Martyr Artemius, O Lord, by his sufferings, hath obtained an incorruptible crown from thee, our God; for, having thy strength to help him, he overcame his persecutors, and the vain efforts of the demons. O save our souls through his prayers.
+
+#### Hymn to the Theotokos
 
 Glory to the Father, and to the Son, and to the Holy Ghost.
 
@@ -534,17 +554,19 @@ Thou that for our sakes wast born of the Virgin, and didst, O Blessed One, endur
 
 O cast us not away at the last for thy name's sake, neither annul thy testament, nor remove thy mercy from us; for the sake of Abraham thy well beloved, and of Isaac thy servant, and Israel thy Saint.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+#### Trisagion prayers
 
-*(Three times)*
+**Say 3 times:**
+
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -554,15 +576,17 @@ Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy wil
 
 O holy Martyr Artemius, thou hast appeared as a bright star undimmed by the world, announcing by its dawn the Sun of righteousness, and hast extinguished all vanity, giving light unto us. O pray unceasingly for us.
 
-Lord, have mercy.
+#### Prayer of the Hours
 
-*(40 times)*
+**Say 40 times:**
+
+Lord, have mercy.
 
 Thou that in all times and at every hour, in heaven and upon earth, art worshipped and glorified, Christ God, long-suffering, most merciful and of great tenderness, who lovest the righteous and art merciful to sinners, who hast called all men to salvation by the promise of future blessings; do thou, O Lord, accept our prayers at this hour, and guide our life in thy commandments. Sanctify our souls, make chaste our bodies, govern our thoughts, purify our intentions, and deliver us from every affliction and pain, and from all evil. Surround us by thy holy Angels, that, preserved and guided by their hosts, we may come to the unity of the faith, and to the knowledge of thine inaccessible glory; for blessed art thou to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -576,9 +600,9 @@ Master, Lord Jesus Christ our God, who art long-patient with our sins, and hast 
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
@@ -586,31 +610,33 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 
 Sunday, August 15, 2027, Gregorian calendar. Hymns: troparia `tone7, dormition`, kontakion `tone7`.
 
+#### Opening prayers
+
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
 Glory to thee, our God, glory to thee.
 
 O heavenly King, O Paraclete, the Spirit of truth, that art every where present and that fillest all things, that art the Treasury of blessings and the Giver of life; come, and make thine abode in us, and cleanse us from every defilement, and save our souls, O Blessed One.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+**Say 3 times:**
 
-*(Three times)*
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done on earth, as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive them that trespass against us. And lead us not into temptation. But deliver us from evil.
 
-Lord, have mercy.
+**Say 12 times:**
 
-*(12 times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -677,23 +703,25 @@ I will satisfy him with length of days, and shew him my salvation.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
+**Say 3 times:**
+
 Alleluia, alleluia, alleluia, glory to thee, O God.
 
-*(Three times)*
+**Say 3 times:**
 
 Lord, have mercy.
-
-*(Three times)*
 
 #### Troparion
 
 Thou hast destroyed death by thy Cross, thou hast opened Paradise to the thief, thou hast stopped the lamentation of the myrrh-bearing women, and commanded thine Apostles to preach; for thou hast risen, Christ our God, granting great mercy to the world.
 
+#### Second troparion
+
 Glory to the Father, and to the Son, and to the Holy Ghost.
 
-#### Troparion
-
 O Mother of God, in thy child-birth thou didst retain thy virginity, in thy Repose thou didst not forsake the world. Thou hast passed away unto life, thyself being the Mother of Life, and, by thine intercessions, deliverest our souls from death.
+
+#### Hymn to the Theotokos
 
 Both now and ever, and to ages of ages. Amen.
 
@@ -701,17 +729,19 @@ As we have not daring on account of our many sins, do thou, O Virgin Mother of G
 
 Let thy compassions soon overtake us, O Lord, for we have become very poor. Help us, O God our Saviour, for the glory of thy name. O Lord, deliver us and cleanse our sins, for thy name's sake.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+#### Trisagion prayers
 
-*(Three times)*
+**Say 3 times:**
+
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -721,15 +751,17 @@ Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy wil
 
 No longer may the might of death hold man, for Christ hath come, destroying and scattering its powers. Hades is held bound, the Prophets joyfully with one accord exclaim, The Saviour of the faithful hath appeared: come ye then to the Resurrection.
 
-Lord, have mercy.
+#### Prayer of the Hours
 
-*(40 times)*
+**Say 40 times:**
+
+Lord, have mercy.
 
 Thou that in all times and at every hour, in heaven and upon earth, art worshipped and glorified, Christ God, long-suffering, most merciful and of great tenderness, who lovest the righteous and art merciful to sinners, who hast called all men to salvation by the promise of future blessings; do thou, O Lord, accept our prayers at this hour, and guide our life in thy commandments. Sanctify our souls, make chaste our bodies, govern our thoughts, purify our intentions, and deliver us from every affliction and pain, and from all evil. Surround us by thy holy Angels, that, preserved and guided by their hosts, we may come to the unity of the faith, and to the knowledge of thine inaccessible glory; for blessed art thou to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -743,9 +775,9 @@ O God and Lord of hosts, Maker of all creation, who, through the loving-kindness
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
@@ -753,31 +785,33 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 
 Tuesday, March 16, 2027, Gregorian calendar. Hymns: fixed.
 
+#### Opening prayers
+
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
 Glory to thee, our God, glory to thee.
 
 O heavenly King, O Paraclete, the Spirit of truth, that art every where present and that fillest all things, that art the Treasury of blessings and the Giver of life; come, and make thine abode in us, and cleanse us from every defilement, and save our souls, O Blessed One.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+**Say 3 times:**
 
-*(Three times)*
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done on earth, as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive them that trespass against us. And lead us not into temptation. But deliver us from evil.
 
-Lord, have mercy.
+**Say 12 times:**
 
-*(12 times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -835,19 +869,19 @@ Early did I slay all the sinners of the land, that I might destroy out of the ci
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
+**Say 3 times:**
+
 Alleluia, alleluia, alleluia, glory to thee, O God.
 
-*(Three times)*
+**Say 3 times:**
 
 Lord, have mercy.
 
-*(Three times)*
-
 #### Troparion
 
-In the morning hearken unto my voice, my King and my God.
+**Say twice:**
 
-*(Twice)*
+In the morning hearken unto my voice, my King and my God.
 
 Give ear unto my words, O Lord, understand my cry.
 
@@ -856,6 +890,8 @@ In the morning hearken unto my voice, my King and my God.
 For unto thee, O Lord, will I pray.
 
 In the morning hearken unto my voice, my King and my God.
+
+#### Hymn to the Theotokos
 
 Glory to the Father, and to the Son, and to the Holy Ghost.
 
@@ -871,17 +907,19 @@ Cause thy face to shine upon thy servant, and teach me thy statutes.
 
 Let my mouth be filled with thy praise, O Lord, that I may sing of thy glory and majesty all the day long.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+#### Trisagion prayers
 
-*(Three times)*
+**Say 3 times:**
+
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -891,15 +929,17 @@ Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy wil
 
 Let us with heart and lips for ever praise the glorious Mother of God, who is holier than the holy Angels, confessing her God-bearing, for she verily brought forth the incarnate God, and she prayeth without ceasing for our souls.
 
-Lord, have mercy.
+#### Prayer of the Hours
 
-*(40 times)*
+**Say 40 times:**
+
+Lord, have mercy.
 
 Thou that in all times and at every hour, in heaven and upon earth, art worshipped and glorified, Christ God, long-suffering, most merciful and of great tenderness, who lovest the righteous and art merciful to sinners, who hast called all men to salvation by the promise of future blessings; do thou, O Lord, accept our prayers at this hour, and guide our life in thy commandments. Sanctify our souls, make chaste our bodies, govern our thoughts, purify our intentions, and deliver us from every affliction and pain, and from all evil. Surround us by thy holy Angels, that, preserved and guided by their hosts, we may come to the unity of the faith, and to the knowledge of thine inaccessible glory; for blessed art thou to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -911,23 +951,23 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 
 Lord and Master of my life, give me not the spirit of indolence, despair, ambition and vain speaking.
 
-*(Bow to the ground)*
+*(Then bow to the ground)*
 
 But rather the spirit of chastity, humble-mindedness, patience and love do thou grant unto me, thy servant.
 
-*(Bow to the ground)*
+*(Then bow to the ground)*
 
 Yea, O Lord King, let me see my own faults, and let me not judge my brother; for thou art blessed to ages of ages. Amen.
 
-*(Bow to the ground)*
+*(Then bow to the ground)*
+
+**Say 12 times, each with a small bow:**
 
 O God, cleanse me, a sinner.
 
-*(12 times, each with a small bow)*
-
 Lord and Master of my life, give me not the spirit of indolence, despair, ambition and vain speaking. But rather the spirit of chastity, humble-mindedness, patience and love do thou grant unto me, thy servant. Yea, O Lord King, let me see my own faults, and let me not judge my brother; for thou art blessed to ages of ages. Amen.
 
-*(Bow to the ground)*
+*(Then bow to the ground)*
 
 #### Closing prayer
 
@@ -935,9 +975,9 @@ Christ, the true Light which enlighteneth and sanctifieth every man that cometh 
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
@@ -945,31 +985,33 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 
 Wednesday, April 28, 2027, Gregorian calendar. Hymns: troparia `holy-wednesday`, kontakion `holy-wednesday`.
 
+#### Opening prayers
+
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
 Glory to thee, our God, glory to thee.
 
 O heavenly King, O Paraclete, the Spirit of truth, that art every where present and that fillest all things, that art the Treasury of blessings and the Giver of life; come, and make thine abode in us, and cleanse us from every defilement, and save our souls, O Blessed One.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+**Say 3 times:**
 
-*(Three times)*
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done on earth, as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive them that trespass against us. And lead us not into temptation. But deliver us from evil.
 
-Lord, have mercy.
+**Say 12 times:**
 
-*(12 times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -1046,17 +1088,19 @@ Then shalt thou be pleased with a sacrifice of righteousness, offering, and whol
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
+**Say 3 times:**
+
 Alleluia, alleluia, alleluia, glory to thee, O God.
 
-*(Three times)*
+**Say 3 times:**
 
 Lord, have mercy.
-
-*(Three times)*
 
 #### Troparion
 
 Behold the Bridegroom cometh in the middle of the night, and blessed is that servant whom he shall find watching, but unworthy he whom he shall find careless. Beware then, my soul, lest thou be weighed down by sleep, lest thou be given over to death and be shut out from the kingdom; but awake, crying, Holy, holy, holy art thou, O God. Through the Mother of God, have mercy upon us.
+
+#### Hymn to the Theotokos
 
 Glory to the Father, and to the Son, and to the Holy Ghost.
 
@@ -1066,17 +1110,19 @@ O Mother of God, thou art the true vine that budded to us the fruit of life. We 
 
 Blessed be the Lord God, blessed be the Lord day by day. May the God of our salvation further us, even our God, who is the God of salvation.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+#### Trisagion prayers
 
-*(Three times)*
+**Say 3 times:**
+
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -1086,15 +1132,17 @@ Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy wil
 
 O Blessed One, I have transgressed more than the sinful woman, but in nowise do I bring unto thee floods of tears. Still, in silence I fall down, longing with love to embrace thy most pure feet, so that thou, O Lord, mayest grant me forgiveness of my trespasses, when I cry unto thee, Deliver me, O Saviour, from the defilement of my deeds.
 
-Lord, have mercy.
+#### Prayer of the Hours
 
-*(40 times)*
+**Say 40 times:**
+
+Lord, have mercy.
 
 Thou that in all times and at every hour, in heaven and upon earth, art worshipped and glorified, Christ God, long-suffering, most merciful and of great tenderness, who lovest the righteous and art merciful to sinners, who hast called all men to salvation by the promise of future blessings; do thou, O Lord, accept our prayers at this hour, and guide our life in thy commandments. Sanctify our souls, make chaste our bodies, govern our thoughts, purify our intentions, and deliver us from every affliction and pain, and from all evil. Surround us by thy holy Angels, that, preserved and guided by their hosts, we may come to the unity of the faith, and to the knowledge of thine inaccessible glory; for blessed art thou to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -1106,23 +1154,23 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 
 Lord and Master of my life, give me not the spirit of indolence, despair, ambition and vain speaking.
 
-*(Bow to the ground)*
+*(Then bow to the ground)*
 
 But rather the spirit of chastity, humble-mindedness, patience and love do thou grant unto me, thy servant.
 
-*(Bow to the ground)*
+*(Then bow to the ground)*
 
 Yea, O Lord King, let me see my own faults, and let me not judge my brother; for thou art blessed to ages of ages. Amen.
 
-*(Bow to the ground)*
+*(Then bow to the ground)*
+
+**Say 12 times, each with a small bow:**
 
 O God, cleanse me, a sinner.
 
-*(12 times, each with a small bow)*
-
 Lord and Master of my life, give me not the spirit of indolence, despair, ambition and vain speaking. But rather the spirit of chastity, humble-mindedness, patience and love do thou grant unto me, thy servant. Yea, O Lord King, let me see my own faults, and let me not judge my brother; for thou art blessed to ages of ages. Amen.
 
-*(Bow to the ground)*
+*(Then bow to the ground)*
 
 #### Closing prayer
 
@@ -1130,9 +1178,9 @@ Master, God, Father almighty, Lord, only-begotten Son, Jesus Christ, and Holy Gh
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
@@ -1140,17 +1188,27 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 
 Tuesday, May 4, 2027, Gregorian calendar. Hymns: fixed.
 
+#### Opening prayers
+
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
+
+**Say 3 times:**
 
 Christ is risen from the dead, death by death down doth he tread, and on those within the tombs he bestoweth life.
 
-*(Three times)*
+#### Hymn of the Resurrection
 
 Having seen the Resurrection of Christ, we adore the holy Lord Jesus, who alone is without sin. Thy Cross, O Master, we worship, and sing and glorify thy holy Resurrection; for thou art our God, we know none other beside thee, we call upon thy name. O come, all ye faithful, let us adore Christ's holy Resurrection; for, by the Cross great joy is come into all the world. Therefore, ever blessing the Lord, we sing his Resurrection; for, enduring crucifixion, death by death he overthrew.
 
+#### Hypakoe
+
 They who came with Mary, preventing the dawn, and finding the stone rolled away from the sepulchre, heard from the Angel, Why seek ye as a man among the dead him that dwelleth in everlasting light? Behold ye not the sheets of death? Hasten, and tell the world that the Lord hath risen, hath been the death of death, and that he is the Son of God that saveth the race of men.
 
+#### Kontakion
+
 If into the tomb thou didst descend, Immortal One, yet didst thou overthrow the might of hades, and as victor rise, O Christ, saying, Hail! to the women bearing myrrh, granting peace to thine Apostles, and resurrection to the fallen.
+
+#### Troparia
 
 In the tomb bodily, in hades with thy soul as God, in Paradise with the thief, and on the throne with the Father and the Spirit, wast thou, O Christ, unspeakably fulfilling all things.
 
@@ -1162,9 +1220,11 @@ Both now and ever, and to ages of ages. Amen.
 
 Hail! sacred and divine abode of the Most High. For through thee, O Mother of God, joy is given to them that cry, Blessed art thou among women, O Lady most pure.
 
-Lord, have mercy.
+#### Closing prayers
 
-*(40 times)*
+**Say 40 times:**
+
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -1172,13 +1232,15 @@ The more honourable than the Cherubim, and incomparably more glorious than the S
 
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
-Christ is risen from the dead, death by death down doth he tread, and on those within the tombs he bestoweth life.
+**Say 3 times:**
 
-*(Three times)*
+Christ is risen from the dead, death by death down doth he tread, and on those within the tombs he bestoweth life.
 
 ### 8. Ninth Hour on a day after a feast, the Transfiguration
 
 Tuesday, August 10, 2027, Gregorian calendar. Hymns: troparia `transfiguration`, kontakion `transfiguration`.
+
+#### Opening prayers
 
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
@@ -1186,25 +1248,25 @@ Glory to thee, our God, glory to thee.
 
 O heavenly King, O Paraclete, the Spirit of truth, that art every where present and that fillest all things, that art the Treasury of blessings and the Giver of life; come, and make thine abode in us, and cleanse us from every defilement, and save our souls, O Blessed One.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+**Say 3 times:**
 
-*(Three times)*
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done on earth, as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive them that trespass against us. And lead us not into temptation. But deliver us from evil.
 
-Lord, have mercy.
+**Say 12 times:**
 
-*(12 times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -1267,17 +1329,19 @@ Establish with me a token for good; and let them that hate me see it and be asha
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
+**Say 3 times:**
+
 Alleluia, alleluia, alleluia, glory to thee, O God.
 
-*(Three times)*
+**Say 3 times:**
 
 Lord, have mercy.
-
-*(Three times)*
 
 #### Troparion
 
 Thou wast transfigured on the mountain, O Christ God, thereby shewing thy glory to thy Disciples as much as they could bear. O may thine everlasting light shine also upon us sinners, through the intercessions of the Mother of God. O Giver of light, glory to thee.
+
+#### Hymn to the Theotokos
 
 Glory to the Father, and to the Son, and to the Holy Ghost.
 
@@ -1287,17 +1351,19 @@ Thou that for our sakes wast born of the Virgin, and didst, O Blessed One, endur
 
 O cast us not away at the last for thy name's sake, neither annul thy testament, nor remove thy mercy from us; for the sake of Abraham thy well beloved, and of Isaac thy servant, and Israel thy Saint.
 
-Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
+#### Trisagion prayers
 
-*(Three times)*
+**Say 3 times:**
+
+Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, forgive our transgressions. Visit us, O Holy One, and heal our infirmities, for thy name's sake.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -1307,15 +1373,17 @@ Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy wil
 
 Thou wast transfigured on the mountain, O Christ God, and thy Disciples, as much as they could bear, beheld thy glory, that when they should see thee crucified, they might understand thy voluntary Passion, and preach to the world that thou art verily the Light of the Father.
 
-Lord, have mercy.
+#### Prayer of the Hours
 
-*(40 times)*
+**Say 40 times:**
+
+Lord, have mercy.
 
 Thou that in all times and at every hour, in heaven and upon earth, art worshipped and glorified, Christ God, long-suffering, most merciful and of great tenderness, who lovest the righteous and art merciful to sinners, who hast called all men to salvation by the promise of future blessings; do thou, O Lord, accept our prayers at this hour, and guide our life in thy commandments. Sanctify our souls, make chaste our bodies, govern our thoughts, purify our intentions, and deliver us from every affliction and pain, and from all evil. Surround us by thy holy Angels, that, preserved and guided by their hosts, we may come to the unity of the faith, and to the knowledge of thine inaccessible glory; for blessed art thou to ages of ages. Amen.
 
-Lord, have mercy.
+**Say 3 times:**
 
-*(Three times)*
+Lord, have mercy.
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -1329,9 +1397,8 @@ Master, Lord Jesus Christ our God, who art long-patient with our sins, and hast 
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
+**Say 3 times:**
+
 Lord, have mercy.
 
-*(Three times)*
-
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
-

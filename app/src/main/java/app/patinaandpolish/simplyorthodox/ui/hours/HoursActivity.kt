@@ -2,20 +2,21 @@ package app.patinaandpolish.simplyorthodox.ui.hours
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.color.MaterialColors
 import com.google.android.material.tabs.TabLayout
 import app.patinaandpolish.simplyorthodox.R
 import app.patinaandpolish.simplyorthodox.data.BlockKind
@@ -46,6 +47,10 @@ class HoursActivity : AppCompatActivity() {
     private lateinit var tabs: TabLayout
     private lateinit var scroll: NestedScrollView
     private lateinit var blocks: ViewGroup
+    private lateinit var section: TextView
+
+    /** Each section's name and heading, in order. */
+    private var sections = emptyList<Pair<String, View>>()
 
     private val repository by lazy { OrthoRepository.create(this) }
     private var date = LocalDate.MIN
@@ -65,6 +70,9 @@ class HoursActivity : AppCompatActivity() {
         tabs = findViewById(R.id.hours_tabs)
         scroll = findViewById(R.id.hours_scroll)
         blocks = findViewById(R.id.hours_blocks)
+        section = findViewById(R.id.hours_section)
+        section.setOnClickListener { showContents() }
+        scroll.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, _, _, _ -> showSection() })
         applyEdgeToEdgeInsets()
 
         val name = savedInstanceState?.getString(EXTRA_HOUR) ?: intent.getStringExtra(EXTRA_HOUR)
@@ -136,18 +144,62 @@ class HoursActivity : AppCompatActivity() {
         shown = showing
         blocks.removeAllViews()
         // ponytail: reads the 75 KB of text on the main thread the first time, a few milliseconds.
-        HourText.load(this).blocks(hour, plan, date).forEach { blocks.addView(view(it)) }
+        sections = HourText.load(this).blocks(hour, plan, date).mapNotNull { block ->
+            val view = view(block).also(blocks::addView)
+            (block.text to view).takeIf { block.kind == BlockKind.HEADING }
+        }
+        blocks.doOnLayout { showSection() }
+    }
+
+    private fun currentSection(): Int = when {
+        // The last ones may be too short to reach the top.
+        !scroll.canScrollVertically(1) -> sections.lastIndex
+        else -> sections.indexOfLast { (_, heading) -> top(heading) <= scroll.scrollY }.coerceAtLeast(0)
+    }
+
+    private fun top(heading: View) = blocks.top + heading.top
+
+    private fun showSection() {
+        val name = sections.getOrNull(currentSection())?.first ?: return
+        if (section.text.toString() == name) return
+        section.text = name
+        section.contentDescription = getString(R.string.hours_section_desc, name)
+    }
+
+    private fun showContents() {
+        PopupMenu(this, section).apply {
+            sections.forEachIndexed { index, (name, _) -> menu.add(0, index, index, name) }
+            menu.setGroupCheckable(0, true, true)
+            menu.findItem(currentSection())?.isChecked = true
+            setOnMenuItemClickListener {
+                val heading = sections[it.itemId].second
+                scroll.scrollTo(0, top(heading))
+                heading.findViewById<View>(R.id.block_text)
+                    .performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+                true
+            }
+        }.show()
     }
 
     private fun view(block: HourBlock): View {
-        val layout = if (block.kind == BlockKind.HEADING) R.layout.item_hour_heading else R.layout.item_hour_block
-        val view = layoutInflater.inflate(layout, blocks, false) as TextView
-        view.text = block.text
-        if (block.kind == BlockKind.INSTRUCTION) {
-            view.setTypeface(view.typeface, Typeface.ITALIC)
-            view.setTextColor(MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurfaceVariant))
+        val noted = block.count != null || block.action != null
+        val layout = when {
+            block.kind == BlockKind.HEADING -> R.layout.item_hour_heading
+            noted -> R.layout.item_hour_noted
+            else -> R.layout.item_hour_block
+        }
+        val view = layoutInflater.inflate(layout, blocks, false)
+        view.findViewById<TextView>(R.id.block_text).text = block.text
+        if (noted) {
+            view.findViewById<TextView>(R.id.block_count).showOrHide(block.count)
+            view.findViewById<TextView>(R.id.block_action).showOrHide(block.action)
         }
         return view
+    }
+
+    private fun TextView.showOrHide(value: String?) {
+        text = value
+        isVisible = value != null
     }
 
     /** targetSdk 36 forces edge-to-edge; pad the app bar (top) and content (bottom). */

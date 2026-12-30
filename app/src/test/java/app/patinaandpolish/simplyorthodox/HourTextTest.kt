@@ -49,7 +49,8 @@ class HourTextTest {
         val hours = listOf("first", "third", "sixth", "ninth")
         val fixed = listOf(
             "opening", "heavenly-king", "christ-is-risen", "trisagion", "come-worship", "glory", "both-now",
-            "alleluia", "prayer-of-hours", "more-honorable", "ephraim", "ending", "paschal",
+            "alleluia", "prayer-of-hours", "more-honorable", "ephraim", "ending",
+            "paschal.opening", "paschal.resurrection", "paschal.hypakoe", "paschal.kontakion", "paschal.troparia", "paschal.closing",
             "lent.kontakia.first.mtt", "lent.kontakia.first.wf",
             "lent.kontakia.third", "lent.kontakia.sixth", "lent.kontakia.ninth",
         ) + listOf(5, 16, 24, 50, 53, 54, 83, 84, 85, 89, 90, 100).map { "psalm.$it" } +
@@ -102,8 +103,35 @@ class HourTextTest {
     @Test
     fun order_ofAnOrdinaryHour() {
         assertEquals(
-            listOf("Psalm 16", "Psalm 24", "Psalm 50", "Troparion", "Kontakion", "Closing prayer"),
+            listOf(
+                "Opening prayers", "Psalm 16", "Psalm 24", "Psalm 50", "Troparion", "Hymn to the Theotokos",
+                "Trisagion prayers", "Kontakion", "Prayer of the Hours", "Closing prayer",
+            ),
             blocks(Hour.THIRD, 2027, 7, 6).headings(),
+        )
+    }
+
+    @Test
+    fun oneTroparion_leavesGloryToTheTheotokion() {
+        val texts = blocks(Hour.THIRD, 2027, 7, 6).map { it.text }
+        val first = texts.indexOf(file["trop.tue"])
+        assertEquals(listOf("Hymn to the Theotokos", file["glory"], file["both-now"]), texts.subList(first + 1, first + 4))
+    }
+
+    @Test
+    fun countsAndActions_belongToTheirPrayer() {
+        val blocks = blocks(Hour.THIRD, 2027, 3, 16)
+        assertTrue(HourBlock(BlockKind.PRAYER, "Lord, have mercy.", count = "Say 40 times") in blocks)
+        assertTrue(HourBlock(BlockKind.PRAYER, "Lord, have mercy.", count = "Say 3 times") in blocks)
+        assertEquals("Then bow to the ground", blocks.first { it.text.startsWith("Lord and Master of my life") }.action)
+        assertTrue(blocks.none { it.text.startsWith("(") })
+    }
+
+    @Test
+    fun paschalHours_haveSections() {
+        assertEquals(
+            listOf("Opening prayers", "Hymn of the Resurrection", "Hypakoe", "Kontakion", "Troparia", "Closing prayers"),
+            blocks(Hour.SIXTH, 2027, 5, 4).headings(),
         )
     }
 
@@ -112,8 +140,11 @@ class HourTextTest {
         val texts = blocks(Hour.THIRD, 2027, 7, 8).map { it.text }
         val first = texts.indexOf(file["trop.thu-apostles"])
         assertEquals(
-            listOf(file["trop.thu-apostles"], file["glory"], "Troparion", file["trop.thu-nicholas"], file["both-now"]),
-            texts.subList(first, first + 5),
+            listOf(
+                file["trop.thu-apostles"], "Second troparion", file["glory"], file["trop.thu-nicholas"],
+                "Hymn to the Theotokos", file["both-now"], file["theotokion.third"],
+            ),
+            texts.subList(first, first + 7),
         )
         assertTrue(file["kont.thu-nicholas"] in texts)
         assertTrue(file["kont.thu-apostles"] !in texts)

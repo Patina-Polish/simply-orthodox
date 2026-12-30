@@ -1,0 +1,4 @@
+<!-- Half strength, so the label inside the box still stands out. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.5" android:color="?attr/colorSurfaceVariant" />
+</selector>

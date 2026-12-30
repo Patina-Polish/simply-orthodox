@@ -68,6 +68,7 @@
     <string name="hours_tab_third">Third</string>
     <string name="hours_tab_sixth">Sixth</string>
     <string name="hours_tab_ninth">Ninth</string>
+    <string name="hours_section_desc">%1$s. Table of contents</string>
     <string name="hours_lent">Lent</string>
     <string name="hours_bright_week">Bright Week</string>
     <string name="hours_no_saint">Couldn\'t load today\'s saint.</string>

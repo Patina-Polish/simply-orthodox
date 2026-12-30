@@ -47,6 +47,23 @@
                 android:layout_height="wrap_content"
                 android:text="@string/hours_tab_ninth" />
         </com.google.android.material.tabs.TabLayout>
+
+        <!-- The section on screen. Tapping it opens the table of contents. -->
+        <TextView
+            android:id="@+id/hours_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:paddingHorizontal="16dp"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="?attr/colorPrimary"
+            app:drawableEndCompat="@drawable/ic_expand_more"
+            app:drawableTint="?attr/colorPrimary" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView

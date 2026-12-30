@@ -105,7 +105,9 @@ notification) share the same data, caching, and formatting layers.
   weekday's hymns: **never guess**, a wrong hymn is worse.
 - `HourText` — the words, all in `assets/hours.txt`: a `[key]` line, then the text. A text
   used twice has both keys (`[trop.mon trop.angels]`), so a correction is made once.
-  `blocks(...)` puts an Hour together. Prayers are from Shann's *Euchology* (1891) and
+  `blocks(...)` puts an Hour together, under
+  headings. A paragraph in (brackets) belongs to the prayer before it: "(Say 3 times)" is
+  its count, anything else is what to do after it. Prayers are from Shann's *Euchology* (1891) and
   psalms from Brenton (1851), both public domain. **Don't paste in a modern
   translation**: most are copyrighted. A new hymn set needs a table entry and its texts,
   and `HourTextTest` fails if either is missing.
@@ -235,7 +237,8 @@ makes it eligible for a daily alert when it's commemorated.
     (which requests POST_NOTIFICATIONS). Hour rows are built at runtime from
     `ReminderJob`.
 - `HoursActivity` (`ui/hours/`) — today's four Hours, one to a tab, opened from the menu or
-  a reminder. Shows at once without the day, then again if the day's saint changes the
+  a reminder. The bar under the tabs names the section on screen and opens the table of
+  contents. Shows at once without the day, then again if the day's saint changes the
   hymns.
 - `OrthoWidgetConfigureActivity` — the widget configuration screen.
 - `OrthoApp` — `Application`; applies Material You dynamic color, holds a
