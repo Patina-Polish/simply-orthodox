@@ -54,9 +54,12 @@ data class CatalogListItem(
     val id: String,
     val name: String,
     val image: String? = null,
-    /** Loaded only for the lists that can be searched. */
+    /** Loaded only where names are matched: search and follow alerts. */
     @ColumnInfo(name = "alt_names")
     val altNames: String? = null,
+    /** Loaded only for follow alerts. */
+    @ColumnInfo(name = "feast_days")
+    val feastDays: String? = null,
 )
 
 /** Words people put around a name that the catalog mostly leaves out. */
@@ -74,9 +77,9 @@ fun List<CatalogListItem>.matching(query: String): List<CatalogListItem> {
 }
 
 private val ACCENTS = Regex("\\p{Mn}+")
-private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
+internal val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
 
-private fun String.folded() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(ACCENTS, "").lowercase()
+internal fun String.folded() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(ACCENTS, "").lowercase()
 
 /**
  * Where the scraper repo publishes the images.

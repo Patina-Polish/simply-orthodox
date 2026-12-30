@@ -26,9 +26,9 @@ interface CatalogDao {
     )
     suspend fun linkedTo(id: String): List<CatalogListItem>
 
-    /** Id + name for a set of ids (e.g. the followed items), alphabetical. */
+    /** The items with these ids and what's needed to match them to a day, alphabetical. */
     @Query(
-        "SELECT id, name, image FROM catalog_entries WHERE id IN (:ids) " +
+        "SELECT id, name, image, alt_names, feast_days FROM catalog_entries WHERE id IN (:ids) " +
             "ORDER BY name COLLATE NOCASE ASC"
     )
     suspend fun namesByIds(ids: Collection<String>): List<CatalogListItem>

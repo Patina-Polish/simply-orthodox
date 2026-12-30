@@ -2,17 +2,24 @@ package app.patinaandpolish.simplyorthodox.notify
 
 import app.patinaandpolish.simplyorthodox.data.OrthoDay
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
+import app.patinaandpolish.simplyorthodox.data.catalog.NOT_WORD
+import app.patinaandpolish.simplyorthodox.data.catalog.folded
+import kotlin.math.abs
 
 /**
- * Matches followed catalog items (by name) against the day's commemorations.
+ * Matches followed catalog items against the day's commemorations, by name and other
+ * names. How much of a name it takes depends on the catalog's feast days:
  *
- * The catalog rows carry no dates, so "is it their day?" is answered by comparing
- * a followed item's name to the saints/feasts/titles orthocal lists for the date.
- * Matching is token-based to bridge phrasing differences: a followed item matches
- * a commemoration when **all** of its significant name tokens appear in that
- * commemoration's tokens (e.g. "Nicholas of Myra" ⊆ "St Nicholas the
- * Wonderworker, Archbishop of Myra in Lycia"). This favors precision; very
- * differently-worded entries (some icons) may not match — a known tradeoff.
+ * - **On one of its feast days**, every word has to be there, in any order and give or
+ *   take a letter ("Ohrid", "Ochrid"). One word is enough.
+ * - **On any other day** (relics, synaxes, or no feast day known), the words must be
+ *   spelled the same and in order, belong to the person commemorated rather than a
+ *   relative, and include two that aren't ranks. So "Gideon" doesn't match every Gideon.
+ *
+ * A name that is the whole commemoration always matches.
+ *
+ * ponytail: names alone can't separate people who share one ("John of Constantinople" is
+ * several patriarchs). That needs orthocal to say who it means.
  *
  * Pure and host-testable.
  */
@@ -22,35 +29,68 @@ object FollowMatcher {
         "of", "the", "in", "and", "a", "an", "on", "at", "to", "st", "saint", "holy",
     )
 
+    /** Words that say what someone was, not who. */
+    private val RANKS = setOf(
+        "our", "ven", "venerable", "blessed", "righteous", "martyr", "martyrs", "hieromartyr",
+        "greatmartyr", "apostle", "evangelist", "prophet", "archangel", "bishop", "archbishop",
+        "patriarch", "metropolitan", "pope", "king", "emperor", "father", "mother", "lord",
+        "lady", "new", "great",
+    )
+
+    /** What follows names someone else: "St Ammonas, disciple of St Anthony the Great". */
+    private val RELATIVE = Regex(
+        "\\b(disciple|daughter|son|brother|sister|\\w*mother|\\w*father|wife|parent|teacher)s? of\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
     /** Followed items commemorated on [day], in the order given. */
     fun commemoratedToday(
         followed: List<CatalogListItem>,
         day: OrthoDay,
     ): List<CatalogListItem> {
-        if (followed.isEmpty()) return emptyList()
-        val haystacks = (day.titles + day.feasts + day.saints)
-            .map { tokens(it) }
-            .filter { it.isNotEmpty() }
-        if (haystacks.isEmpty()) return emptyList()
+        val lines = (day.titles + day.feasts + day.saints).map(::Line)
+        val date = "${day.month.twoDigits()}-${day.day.twoDigits()}"
 
         return followed.filter { item ->
-            val needle = significantTokens(item.name)
-            needle.isNotEmpty() && haystacks.any { it.containsAll(needle) }
+            val names = (listOf(item.name) + item.altNames.orEmpty().lines())
+                .map { words(it) }
+                .filter { it.isNotEmpty() }
+            val isFeastDay = date in item.feastDays.orEmpty().split(',').map { it.trim() }
+            names.any { name -> lines.any { it.matches(name, isFeastDay) } }
         }
     }
 
-    private fun tokens(text: String): Set<String> =
-        text.lowercase()
-            .map { if (it.isLetterOrDigit()) it else ' ' }
-            .joinToString("")
-            .split(' ')
-            .filter { it.isNotBlank() }
-            .toSet()
+    private class Line(text: String) {
+        private val all = words(text)
+        private val subject = words(text.split(RELATIVE, limit = 2).first())
 
-    /** Tokens minus stopwords; falls back to all tokens if that leaves nothing. */
-    private fun significantTokens(text: String): Set<String> {
-        val all = tokens(text)
-        val significant = all - STOPWORDS
-        return significant.ifEmpty { all }
+        fun matches(name: List<String>, isFeastDay: Boolean): Boolean = when {
+            name == all -> true
+            isFeastDay -> name.all { word -> all.any { it.isNearly(word) } }
+            else -> (name - RANKS).size > 1 && subject.containsInOrder(name)
+        }
     }
+
+    /** The words of [text] minus [STOPWORDS]; all of them if that leaves nothing. */
+    private fun words(text: String): List<String> {
+        val all = text.folded().split(NOT_WORD).filter { it.isNotEmpty() }
+        return (all - STOPWORDS).ifEmpty { all }
+    }
+
+    private fun List<String>.containsInOrder(words: List<String>): Boolean {
+        val rest = iterator()
+        return words.all { word -> rest.asSequence().any { it == word } }
+    }
+
+    /** Equal, or for words of five letters or more, one letter added, dropped or changed. */
+    private fun String.isNearly(other: String): Boolean {
+        if (this == other) return true
+        if (minOf(length, other.length) < 5 || abs(length - other.length) > 1) return false
+        val same = commonPrefixWith(other).length
+        val a = drop(same)
+        val b = other.drop(same)
+        return a.drop(1) == b.drop(1) || a == b.drop(1) || a.drop(1) == b
+    }
+
+    private fun Int.twoDigits() = toString().padStart(2, '0')
 }

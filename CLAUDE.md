@@ -137,18 +137,18 @@ makes it eligible for a daily alert when it's commemorated.
 - `data/FollowPreferences` — followed item ids (SharedPreferences). The global
   "alert me" switch shares the file but belongs to `Reminders`. ⚠️ Deliberately **outside** `catalog.db` so swapping the
   seeded catalog never wipes the user's favorites. Keyed by catalog item id.
-- `notify/FollowMatcher` — **pure, host-testable.** The catalog rows carry no
-  dates, so "is it their day?" is answered by **token-matching** a followed item's
-  name against the day's `titles`/`feasts`/`saints` from orthocal (which already
-  computes movable feasts). A match needs **all** significant name tokens present
-  (stopwords incl. "st"/"saint"/"holy" dropped) → precision over recall; very
-  differently-worded entries (some icons) may miss. This is the chosen tradeoff.
+- `notify/FollowMatcher` — **pure, host-testable.** Matches a followed item's name and
+  other names against the day's `titles`/`feasts`/`saints` from orthocal, which already
+  computes movable feasts. The catalog's `feast_days` decide how strict it is: loose on
+  the item's own feast day (one word is enough, one letter may differ), strict on any
+  other day (two words that aren't ranks, same spelling, in order). It never alerts on a
+  feast day alone; orthocal has to list the saint. So a wrong feast day in the catalog
+  costs a one-word name its alert.
 - `FollowAlertWorker` — loads today's `OrthoDay`, matches follows, and posts **one**
   alert listing them (channel `followed_days`). Scheduled by `Reminders` at the
   daily-notification time, but **independent of the daily-notification toggle**.
-  ⚠️ **Unverified end-to-end** — nothing here is unit-testable (WorkManager +
-  notifications), and its Settings card is hidden until it's confirmed on a device;
-  see `docs/ROADMAP.md`.
+  Seen firing on an API 36 emulator (2026-12-30), but not covered by unit tests
+  (WorkManager + notifications), so check changes on a device.
   ⚠️ Uses the app's Gregorian default, so Old Calendar followers alert 13 days off.
 
 ### `ui/catalog/` — catalog UI (Views)
@@ -180,7 +180,9 @@ makes it eligible for a daily alert when it's commemorated.
   a setting re-arms what depends on it (daily and follow share one time), each worker
   calls `rearm(job)` for the next day, and receivers call `rearmAll()`.
   Preference file/key and work names are saved on phones, so don't rename them.
-  Timing is WorkManager-approximate (subject to Doze).
+  Timing is WorkManager-approximate: besides Doze, Android 16 can hold a due job up to
+  31 minutes to batch it with others. To run a due one now:
+  `adb shell cmd jobscheduler run -s <package> <job id>`.
 - `BootReceiver` — on `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`, re-arms everything
   (as `TimeChangeReceiver` does on a clock or time zone change). **By design it does NOT
   re-arm after a user force-stop** — that deliberately kills scheduled work and we
@@ -276,8 +278,8 @@ output it produces:
 `docs/ROADMAP.md` is the current state of play — read it before picking up work.
 The short version: the calendar core (fetch → cache → format → widget/notification)
 is finished and tested. **Icons and Saints show a first catalog**, but the icon images
-aren't published, and no icon is linked to a saint. Followed-saint alerts are hidden and
-have never been seen to fire. **Prayer-hours text is still placeholder words.** Don't add
+aren't published, and no icon is linked to a saint. Followed-saint alerts work, on
+the New Calendar only. **Prayer-hours text is still placeholder words.** Don't add
 configuration on top of these until they're proven to work with real content.
 
 `README.md` is the public-facing description of what the app does.
