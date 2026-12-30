@@ -77,8 +77,8 @@ def build(export_path, out_path, schema):
     for sql in schema["setupQueries"]:
         db.execute(sql)
     db.executemany(
-        "INSERT INTO catalog_entries (id, category, name, body, feast_days, image, credit) "
-        "VALUES (:id, :category, :name, :body, :feast_days, :image, :credit)", entries)
+        "INSERT INTO catalog_entries (id, category, name, alt_names, body, feast_days, image, credit) "
+        "VALUES (:id, :category, :name, :alt_names, :body, :feast_days, :image, :credit)", entries)
     db.executemany("INSERT INTO icon_saints (icon_id, saint_id) VALUES (?, ?)", links)
     db.execute(f"PRAGMA user_version = {int(schema['version'])}")
     db.commit()

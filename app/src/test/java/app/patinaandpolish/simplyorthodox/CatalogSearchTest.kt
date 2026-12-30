@@ -7,7 +7,8 @@ import org.junit.Test
 
 class CatalogSearchTest {
 
-    private val items = listOf("Abbán", "Mary of Egypt", "Moses the Black").map { CatalogListItem(it, it) }
+    private val items = listOf("Abbán", "Mary of Egypt", "Moses the Black").map { CatalogListItem(it, it) } +
+        CatalogListItem("jason", "Jason of Thessalonica", altNames = "Jason of Tarsus\nSaint Jason")
 
     private fun search(query: String) = items.matching(query).map { it.name }
 
@@ -18,6 +19,14 @@ class CatalogSearchTest {
     fun `needs every word, in any order`() {
         assertEquals(listOf("Mary of Egypt"), search("egy mary"))
         assertEquals(emptyList<String>(), search("mary black"))
+    }
+
+    @Test
+    fun `finds other names and ignores titles`() {
+        val jason = listOf("Jason of Thessalonica")
+        for (query in listOf("jason tarsus", "saint jason", "St. Jason", "apostle jason", "Jason of the Seventy"))
+            assertEquals(query, jason, search(query))
+        assertEquals("only a title", jason, search("saint"))
     }
 
     @Test

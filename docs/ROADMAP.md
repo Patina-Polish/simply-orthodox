@@ -5,7 +5,7 @@ Where the project actually stands and what's worth doing next. Written 2026-08-0
 ## Finish the Icons and Saints catalog
 
 Both screens have been showing since 2026-12-29, with 1,198 saints and 20 icons (catalog
-version 3), and were checked on a phone. Still to do:
+version 4), and were checked on a phone. Still to do:
 
 - **Publish the icon images.** All 20 addresses return 404, so the app shows its
   placeholder. In `ortho_scraper`, commit `published/` and turn on GitHub Pages (source:
@@ -14,9 +14,9 @@ version 3), and were checked on a phone. Still to do:
   14th Ct.").
 - **Link icons to saints.** There are no links yet, so saint pages have no picture.
 - **Check the saints.** A rule in the scraper approved 923 of them without a person
-  looking, and 230 have no feast day.
-- **Commit the approvals.** This catalog was exported from `curation.json` edits that were
-  not yet committed in `ortho_scraper`.
+  looking, and 206 have no feast day.
+- **Check the feast days.** Some look like Old Calendar dates moved 13 days: Jason of
+  Thessalonica shows May 11 and January 17, for April 28 and January 4.
 
 **To update the catalog:**
 

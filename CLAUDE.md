@@ -155,7 +155,7 @@ makes it eligible for a daily alert when it's commemorated.
 - `AlphabetScrollView` — self-contained compound view: a `RecyclerView`
   (`CatalogAdapter`) plus an `AlphabetIndexBar` A–Z fast-scroll rail, with its own
   loading/empty/message states. Sliding on the rail shows the letter in a bubble beside
-  the finger. `search(query)` filters by name (`matching`, ignores accents); the toolbar
+  the finger. `search(query)` filters by name and other names (`matching`, ignores accents and titles such as "saint"); the toolbar
   search field in `MainActivity.setupSearch` drives it. Owning its children means the two pane instances
   (Icons, Saints) coexist without view-id collisions. Lazy-loaded on first reveal
   by `MainActivity.loadCatalog`. Rows have **no star**: a row tap opens the item,

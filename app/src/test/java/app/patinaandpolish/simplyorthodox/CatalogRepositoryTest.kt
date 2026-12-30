@@ -25,7 +25,7 @@ private class FakeDao(
 class CatalogRepositoryTest {
 
     private fun entry(id: String, category: String, image: String? = null) =
-        CatalogEntryEntity(id, category, "Name", "Body", "", image, "Credit $id")
+        CatalogEntryEntity(id, category, "Name", "", "Body", "", image, "Credit $id")
 
     private val saint = entry("saint:Q1", "saint")
     private val icon = entry("icon:a", "icon", "own.webp")

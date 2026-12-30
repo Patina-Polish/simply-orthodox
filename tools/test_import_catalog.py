@@ -7,8 +7,8 @@ import unittest
 
 import import_catalog as ic
 
-SAINT = ("saint:Q1", "saint", "Nicholas", "Bio", "12-06", None, "Wikipedia")
-ICON = ("icon:a", "icon", "Icon", "", "", "a.webp", "Museum")
+SAINT = ("saint:Q1", "saint", "Nicholas", "Nikolaos", "Bio", "12-06", None, "Wikipedia")
+ICON = ("icon:a", "icon", "Icon", "", "", "", "a.webp", "Museum")
 DAO = os.path.join(ic.ROOT, "app/src/main/java/app/patinaandpolish/simplyorthodox/data/catalog/CatalogDao.kt")
 
 
@@ -23,9 +23,9 @@ class ImportTest(unittest.TestCase):
         if os.path.exists(export):
             os.remove(export)
         db = sqlite3.connect(export)
-        db.execute("CREATE TABLE entries (id, category, name, body, feast_days, image, credit)")
+        db.execute("CREATE TABLE entries (id, category, name, alt_names, body, feast_days, image, credit)")
         db.execute("CREATE TABLE icon_saints (icon_id, saint_id)")
-        db.executemany("INSERT INTO entries VALUES (?,?,?,?,?,?,?)", entries)
+        db.executemany("INSERT INTO entries VALUES (?,?,?,?,?,?,?,?)", entries)
         db.executemany("INSERT INTO icon_saints VALUES (?,?)", links)
         db.commit()
         db.close()
@@ -45,9 +45,9 @@ class ImportTest(unittest.TestCase):
     def test_refuses_bad_exports(self):
         for entries, links in (
             ([SAINT], [("icon:gone", "saint:Q1")]),
-            ([SAINT[:3] + ("",) + SAINT[4:]], []),     # saint without text
-            ([ICON[:5] + (None,) + ICON[6:]], []),     # icon without image
-            ([SAINT[:6] + (" ",)], []),                # no credit
+            ([SAINT[:4] + ("",) + SAINT[5:]], []),     # saint without text
+            ([ICON[:6] + (None,) + ICON[7:]], []),     # icon without image
+            ([SAINT[:7] + (" ",)], []),                # no credit
         ):
             with self.subTest(entries=entries, links=links), self.assertRaises(SystemExit):
                 self.build(entries, links)

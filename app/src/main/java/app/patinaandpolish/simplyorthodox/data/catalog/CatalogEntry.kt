@@ -26,6 +26,9 @@ data class CatalogEntryEntity(
     val id: String,
     val category: String,
     val name: String,
+    /** Other names, one per line, for search; empty when none. */
+    @ColumnInfo(name = "alt_names")
+    val altNames: String,
     /** Empty for most icons. */
     val body: String,
     /** Comma-separated `MM-DD`; empty when unknown. */
@@ -51,16 +54,27 @@ data class CatalogListItem(
     val id: String,
     val name: String,
     val image: String? = null,
+    /** Loaded only for the lists that can be searched. */
+    @ColumnInfo(name = "alt_names")
+    val altNames: String? = null,
 )
 
-/** Items whose name has every word of [query], in any order, ignoring case and accents. */
+/** Words people put around a name that the catalog mostly leaves out. */
+private val TITLES = setOf("saint", "saints", "st", "holy", "apostle", "of", "the", "seventy")
+
+/**
+ * Items whose names have every word of [query], in any order, ignoring case, accents
+ * and [TITLES]. A query of nothing but titles is searched as typed.
+ */
 fun List<CatalogListItem>.matching(query: String): List<CatalogListItem> {
-    val words = query.folded().split(' ').filter { it.isNotEmpty() }
+    val words = query.folded().split(NOT_WORD).filter { it.isNotEmpty() }
+        .let { all -> (all - TITLES).ifEmpty { all } }
     return if (words.isEmpty()) this
-    else filter { item -> item.name.folded().let { name -> words.all { it in name } } }
+    else filter { item -> "${item.name}\n${item.altNames.orEmpty()}".folded().let { names -> words.all { it in names } } }
 }
 
 private val ACCENTS = Regex("\\p{Mn}+")
+private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
 
 private fun String.folded() = Normalizer.normalize(this, Normalizer.Form.NFD).replace(ACCENTS, "").lowercase()
 
