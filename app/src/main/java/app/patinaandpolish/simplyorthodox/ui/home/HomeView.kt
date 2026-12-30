@@ -23,6 +23,7 @@ import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.data.celebration
 import app.patinaandpolish.simplyorthodox.data.headline
 import app.patinaandpolish.simplyorthodox.data.homeSections
+import app.patinaandpolish.simplyorthodox.data.julianDate
 import app.patinaandpolish.simplyorthodox.data.vestment
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -64,7 +65,10 @@ class HomeView @JvmOverloads constructor(
 
     fun show(state: HomeState) {
         // The date shows right away: it confirms the swipe before anything loads.
-        title.text = state.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL))
+        val julian = state.day?.julianDate(state.date)?.let { context.getString(R.string.home_julian_date, it) }
+        title.text = listOfNotNull(
+            state.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), julian,
+        ).joinToString("\n")
         theme.showOrHide(state.day?.headline)
         celebration.showOrHide(state.day?.celebration)
         if (state.day != null) {

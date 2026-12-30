@@ -8,10 +8,12 @@ import app.patinaandpolish.simplyorthodox.data.SectionKind
 import app.patinaandpolish.simplyorthodox.data.celebration
 import app.patinaandpolish.simplyorthodox.data.headline
 import app.patinaandpolish.simplyorthodox.data.homeSections
+import app.patinaandpolish.simplyorthodox.data.julianDate
 import app.patinaandpolish.simplyorthodox.data.sections
 import app.patinaandpolish.simplyorthodox.data.title
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.LocalDate
 import java.util.Locale
 
 class DayContentTest {
@@ -54,6 +56,13 @@ class DayContentTest {
             "Wednesday, December 31, 2026 — Martyr Leontius and Companions",
             day.title(DateStyle.FULL, Locale.US),
         )
+    }
+
+    @Test
+    fun onlyAJulianDayHasAJulianDate() {
+        val day = sampleDay().copy(year = 2026, month = 12, day = 31, weekday = 3)
+        assertEquals("December 31, 2026", day.julianDate(LocalDate.of(2027, 1, 13), Locale.US))
+        assertEquals(null, sampleDay().julianDate(LocalDate.of(2026, 6, 18), Locale.US))
     }
 
     @Test
