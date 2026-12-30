@@ -42,4 +42,4 @@ abstract class CatalogDatabase : RoomDatabase() {
     }
 }
 
-const val CATALOG_VERSION = 4
+const val CATALOG_VERSION = 5
