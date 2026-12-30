@@ -52,9 +52,9 @@ private fun OrthoDay.lines(kind: SectionKind): List<String> = when (kind) {
         .let { if (it.isEmpty()) emptyList() else listOf(it) }
 
     SectionKind.FEASTS -> {
-        val level = feastLevelDescription
-            ?.takeIf { it.isNotBlank() && !it.equals("no memory", ignoreCase = true) }
-        (listOfNotNull(level) + feasts).distinct()
+        val level = feastLevelDescription.orEmpty()
+        (listOf(SERVICES.getOrDefault(level.lowercase(), level)) + feasts)
+            .filter { it.isNotBlank() }.distinct()
     }
 
     SectionKind.SAINTS -> saints
@@ -63,6 +63,20 @@ private fun OrthoDay.lines(kind: SectionKind): List<String> = when (kind) {
         if (it.source.isBlank()) it.display else "${it.source}: ${it.display}"
     }
 }
+
+/** Orthocal's names for the day's rank, in plain words; blank for an ordinary day. */
+private val SERVICES = mapOf(
+    "no memory" to "",
+    "liturgy" to "",
+    "presanctified" to "Presanctified Liturgy",
+    "black squigg (6-stich typikon symbol)" to "Six-stichera service",
+    "red squigg (doxology typikon symbol)" to "Great Doxology",
+    "red cross (polyeleos typikon symbol)" to "Polyeleos",
+    "red cross half-circle (vigil typikon symbol)" to "All-night vigil",
+    "red cross circle (great feast typikon symbol)" to "Great feast",
+    "major feast theotokos" to "Great feast of the Theotokos",
+    "major feast lord" to "Great feast of the Lord",
+)
 
 /** The date in the given [style] and the day's label, or whichever of them there is. */
 fun OrthoDay.title(style: DateStyle, locale: Locale = Locale.getDefault()): String {

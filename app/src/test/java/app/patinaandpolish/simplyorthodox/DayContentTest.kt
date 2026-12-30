@@ -95,7 +95,7 @@ class DayContentTest {
         // Only a service level, no feast: last.
         assertEquals(
             listOf(SectionKind.SAINTS, SectionKind.FASTING, SectionKind.READINGS, SectionKind.FEASTS),
-            order(sampleDay()),
+            order(sampleDay().copy(feastLevelDescription = "Red cross (polyeleos typikon symbol)")),
         )
     }
 
@@ -104,7 +104,6 @@ class DayContentTest {
         assertEquals(
             listOf(
                 DaySection(SectionKind.FASTING, listOf("Apostles Fast — Wine and Oil are Allowed")),
-                DaySection(SectionKind.FEASTS, listOf("Liturgy")),
                 DaySection(SectionKind.SAINTS, listOf("Martyr Leontius", "Venerable Leonty of Optina")),
                 DaySection(SectionKind.READINGS, listOf("Epistle: Romans 8.22-27", "Gospel: Matthew 10.23-31")),
             ),
@@ -126,12 +125,17 @@ class DayContentTest {
     }
 
     @Test
-    fun feastsDropTheNoMemoryLevelAndRepeats() {
+    fun feastsNameTheServiceInPlainWords() {
         fun feasts(level: String, vararg names: String) = sampleDay()
             .copy(feastLevelDescription = level, feasts = names.toList())
             .sections().firstOrNull { it.kind == SectionKind.FEASTS }?.lines
 
         assertEquals(null, feasts("No Memory"))
+        assertEquals(null, feasts("Liturgy")) // an ordinary day
+        assertEquals(listOf("Polyeleos"), feasts("Red cross (polyeleos typikon symbol)"))
+        assertEquals(listOf("Great feast of the Lord", "Theophany"), feasts("Major feast Lord", "Theophany"))
+        // Orthocal adding a level shouldn't hide it.
+        assertEquals(listOf("Something new"), feasts("Something new"))
         assertEquals(listOf("Theophany"), feasts("Theophany", "Theophany"))
     }
 
