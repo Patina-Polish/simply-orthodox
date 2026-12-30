@@ -61,6 +61,7 @@ import app.patinaandpolish.simplyorthodox.data.OrthoRepository
 import app.patinaandpolish.simplyorthodox.data.WidgetConfig
 import app.patinaandpolish.simplyorthodox.data.WidgetPreferences
 import app.patinaandpolish.simplyorthodox.data.WidgetTheme
+import app.patinaandpolish.simplyorthodox.notify.FollowMatcher
 import app.patinaandpolish.simplyorthodox.notify.ReminderJob
 import app.patinaandpolish.simplyorthodox.notify.ReminderKind
 import app.patinaandpolish.simplyorthodox.notify.Reminders
@@ -110,8 +111,19 @@ class MainActivity : AppCompatActivity() {
     private val repository by lazy { OrthoRepository.create(this) }
 
     private val home by lazy {
-        val repository = repository // the model outlives this activity, so don't hold it
-        val factory = viewModelFactory { initializer { HomeViewModel(load = { repository.load(it) }) } }
+        // The model outlives this activity, so it mustn't hold on to it.
+        val repository = repository
+        val catalog = CatalogRepository.create(this)
+        val factory = viewModelFactory { initializer {
+            HomeViewModel(
+                load = { repository.load(it) },
+                links = { day ->
+                    withContext(Dispatchers.Default) {
+                        FollowMatcher.byCommemoration(catalog.list(CatalogCategory.SAINTS), day)
+                    }
+                },
+            )
+        } }
         ViewModelProvider(this, factory)[HomeViewModel::class.java]
     }
 
@@ -425,6 +437,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupHome() {
         contentHome.onRetry = home::retry
         contentHome.onStep = home::step
+        contentHome.onItemClick = { CatalogDetailActivity.start(this, it.id, it.name) }
         lifecycleScope.launch {
             home.state.collect {
                 contentHome.show(it)

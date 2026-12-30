@@ -7,14 +7,17 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.TaskStackBuilder
 import app.patinaandpolish.simplyorthodox.MainActivity
 import app.patinaandpolish.simplyorthodox.R
 import app.patinaandpolish.simplyorthodox.data.DateStyle
 import app.patinaandpolish.simplyorthodox.data.Hour
 import app.patinaandpolish.simplyorthodox.data.HourText
 import app.patinaandpolish.simplyorthodox.data.OrthoDay
+import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.data.sections
 import app.patinaandpolish.simplyorthodox.data.title
+import app.patinaandpolish.simplyorthodox.ui.catalog.CatalogDetailActivity
 
 /** Builds and posts the daily liturgical notification. */
 object OrthoNotifications {
@@ -24,9 +27,14 @@ object OrthoNotifications {
     const val FOLLOW_CHANNEL_ID = "followed_days"
     private const val NOTIFICATION_ID = 1001
     private const val FOLLOW_NOTIFICATION_ID = 1002
+    private const val FOLLOW_SUMMARY_ID = 1003
 
     /** Distinct id per hour so the four reminders don't overwrite each other. */
     private const val HOUR_NOTIFICATION_ID_BASE = 2000
+    private const val FOLLOW_ITEM_REQUEST_BASE = 3000
+
+    /** Android shows no more than three buttons. */
+    private const val MAX_ACTIONS = 3
 
     /** Creates the notification channels; safe to call repeatedly. */
     fun createChannel(context: Context) {
@@ -83,27 +91,39 @@ object OrthoNotifications {
     }
 
     /**
-     * Posts a single alert listing the followed items ([names]) commemorated
-     * today. No-op if the list is empty or notifications are off.
+     * Posts a single alert listing the followed [items] commemorated today. Tapping it
+     * opens the item, or the app when there are several, each with its own button.
+     * No-op if the list is empty or notifications are off.
      */
-    fun showFollowAlert(context: Context, names: List<String>) {
-        if (names.isEmpty()) return
+    fun showFollowAlert(context: Context, items: List<CatalogListItem>) {
+        if (items.isEmpty()) return
         val notifier = NotificationManagerCompat.from(context)
         if (!notifier.areNotificationsEnabled()) return
 
-        val joined = names.joinToString(", ")
-        val notification = NotificationCompat.Builder(context, FOLLOW_CHANNEL_ID)
+        val joined = items.joinToString(", ") { it.name }
+        val builder = NotificationCompat.Builder(context, FOLLOW_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_section_saints)
             .setContentTitle(context.getString(R.string.notif_follow_title))
             .setContentText(joined)
             .setStyle(NotificationCompat.BigTextStyle().bigText(joined))
-            .setContentIntent(openAppPendingIntent(context, FOLLOW_NOTIFICATION_ID))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .build()
+            // A group of its own, never seen as one. Otherwise Android bundles this with the
+            // daily notification, and tapping a bundle only opens the app.
+            .setGroup(FOLLOW_CHANNEL_ID)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+        if (items.size == 1) {
+            builder.setContentIntent(openItemPendingIntent(context, items.first(), 0))
+        } else {
+            builder.setContentIntent(openAppPendingIntent(context, FOLLOW_NOTIFICATION_ID))
+            items.take(MAX_ACTIONS).forEachIndexed { index, item ->
+                builder.addAction(0, item.name, openItemPendingIntent(context, item, index))
+            }
+        }
 
         try {
-            notifier.notify(FOLLOW_NOTIFICATION_ID, notification)
+            notifier.notify(FOLLOW_NOTIFICATION_ID, builder.build())
+            notifier.notify(FOLLOW_SUMMARY_ID, builder.setGroupSummary(true).build())
         } catch (e: SecurityException) {
             // POST_NOTIFICATIONS not granted; nothing to show.
         }
@@ -129,6 +149,15 @@ object OrthoNotifications {
             // POST_NOTIFICATIONS not granted; nothing to show.
         }
     }
+
+    /** Opens the item's page, with the app behind it for Back. [index] keeps each one distinct. */
+    private fun openItemPendingIntent(context: Context, item: CatalogListItem, index: Int): PendingIntent? =
+        TaskStackBuilder.create(context)
+            .addNextIntentWithParentStack(CatalogDetailActivity.intent(context, item.id, item.name))
+            .getPendingIntent(
+                FOLLOW_ITEM_REQUEST_BASE + index,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
 
     /**
      * A tap target that opens the app exactly like its launcher icon. Using the

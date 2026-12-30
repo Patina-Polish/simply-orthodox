@@ -44,23 +44,31 @@ object FollowMatcher {
     )
 
     /** Followed items commemorated on [day], in the order given. */
-    fun commemoratedToday(
-        followed: List<CatalogListItem>,
-        day: OrthoDay,
-    ): List<CatalogListItem> {
+    fun commemoratedToday(followed: List<CatalogListItem>, day: OrthoDay): List<CatalogListItem> {
         val lines = (day.titles + day.feasts + day.saints).map(::Line)
-        val date = "${day.month.twoDigits()}-${day.day.twoDigits()}"
-
-        return followed.filter { item ->
-            val names = (listOf(item.name) + item.altNames.orEmpty().lines())
-                .map { words(it) }
-                .filter { it.isNotEmpty() }
-            val isFeastDay = date in item.feastDays.orEmpty().split(',').map { it.trim() }
-            names.any { name -> lines.any { it.matches(name, isFeastDay) } }
-        }
+        return followed.filter { it.bestLine(lines, day) != null }
     }
 
-    private class Line(text: String) {
+    /**
+     * The [items] each of [day]'s feasts and saints is about, keyed by its text. An item
+     * goes only with the line that fits it best: a loose match is close enough to say
+     * it's someone's day, but not to say which of two Nicholases a line means.
+     */
+    fun byCommemoration(items: List<CatalogListItem>, day: OrthoDay): Map<String, List<CatalogListItem>> {
+        val lines = (day.feasts + day.saints).map(::Line)
+        return items.mapNotNull { item -> item.bestLine(lines, day)?.let { it.text to item } }
+            .groupBy({ it.first }, { it.second })
+    }
+
+    private fun CatalogListItem.bestLine(lines: List<Line>, day: OrthoDay): Line? {
+        val names = (listOf(name) + altNames.orEmpty().lines()).map { words(it) }.filter { it.isNotEmpty() }
+        val date = "${day.month.twoDigits()}-${day.day.twoDigits()}"
+        val isFeastDay = date in feastDays.orEmpty().split(',').map { it.trim() }
+        return lines.filter { line -> names.any { line.matches(it, isFeastDay) } }
+            .maxByOrNull { line -> names.maxOf { line.wordsShared(it) } }
+    }
+
+    private class Line(val text: String) {
         private val all = words(text)
         private val subject = words(text.split(RELATIVE, limit = 2).first())
 
@@ -69,6 +77,8 @@ object FollowMatcher {
             isFeastDay -> name.all { word -> all.any { it.isNearly(word) } }
             else -> (name - RANKS).size > 1 && subject.containsInOrder(name)
         }
+
+        fun wordsShared(name: List<String>): Int = name.count { it in all }
     }
 
     /** The words of [text] minus [STOPWORDS]; all of them if that leaves nothing. */

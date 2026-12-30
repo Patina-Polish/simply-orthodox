@@ -2,6 +2,7 @@ package app.patinaandpolish.simplyorthodox
 
 import app.patinaandpolish.simplyorthodox.data.OrthoDay
 import app.patinaandpolish.simplyorthodox.data.OrthocalParser
+import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.ui.home.HomeState
 import app.patinaandpolish.simplyorthodox.ui.home.HomeViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -19,8 +20,11 @@ class HomeViewModelTest {
     /** Loads still waiting for an answer, oldest first. */
     private val pending = mutableListOf<Pair<LocalDate, CompletableDeferred<OrthoDay?>>>()
 
+    private val saint = CatalogListItem("saint:1", "Basil")
+
     private val model = HomeViewModel(
         load = { date -> CompletableDeferred<OrthoDay?>().also { pending += date to it }.await() },
+        links = { mapOf("St Basil" to listOf(saint)).filterKeys { line -> line in it.saints } },
         today = { today },
         scope = CoroutineScope(Dispatchers.Unconfined),
     )
@@ -56,6 +60,13 @@ class HomeViewModelTest {
         answer(today)
 
         assertEquals(HomeState(tomorrow, day(tomorrow)), model.state.value)
+    }
+
+    @Test
+    fun linksSaintsInTheCatalog() {
+        val withBasil = day(today).copy(saints = listOf("St Basil"))
+        answer(today, withBasil)
+        assertEquals(HomeState(today, withBasil, links = mapOf("St Basil" to listOf(saint))), model.state.value)
     }
 
     @Test

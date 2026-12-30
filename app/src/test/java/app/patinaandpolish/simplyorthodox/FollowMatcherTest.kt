@@ -130,4 +130,31 @@ class FollowMatcherTest {
     fun ignoresAccents() {
         assertTrue(alerts("Justin Popović", "St Justin (Popovic) of Chelije in Serbia (1979)"))
     }
+
+    private fun links(day: OrthoDay, vararg items: CatalogListItem) =
+        FollowMatcher.byCommemoration(items.toList(), day).mapValues { (_, found) -> found.map { it.name } }
+
+    @Test
+    fun linksEachCommemorationToItsSaints() {
+        val both = "Apostles Jason and Sosipater of the Seventy"
+        assertEquals(
+            mapOf(both to listOf("Jason", "Sosipater")),
+            links(
+                day(saints = listOf(both, "Someone Else")),
+                CatalogListItem("1", "Jason", feastDays = "06-21"),
+                CatalogListItem("2", "Sosipater", feastDays = "06-21"),
+                CatalogListItem("3", "Gideon", feastDays = "09-26"),
+            ),
+        )
+    }
+
+    @Test
+    fun linksASaintOnlyToTheLineThatFitsBest() {
+        val myra = "St Nicholas the Wonderworker, Archbishop of Myra"
+        val nicholas = CatalogListItem("1", "Nicholas of Myra", altNames = "Nicolas", feastDays = "06-21")
+        assertEquals(
+            mapOf(myra to listOf("Nicholas of Myra")),
+            links(day(saints = listOf("New Martyr Nicolas Karamos of Smyrna", myra)), nicholas),
+        )
+    }
 }

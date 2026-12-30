@@ -54,10 +54,10 @@ data class CatalogListItem(
     val id: String,
     val name: String,
     val image: String? = null,
-    /** Loaded only where names are matched: search and follow alerts. */
+    /** Loaded only where names are matched: the browsable lists and follow alerts. */
     @ColumnInfo(name = "alt_names")
     val altNames: String? = null,
-    /** Loaded only for follow alerts. */
+    /** Loaded wherever [altNames] is. */
     @ColumnInfo(name = "feast_days")
     val feastDays: String? = null,
 )

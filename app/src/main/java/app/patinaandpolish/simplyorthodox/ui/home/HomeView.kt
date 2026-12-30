@@ -7,9 +7,11 @@ import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
@@ -17,6 +19,7 @@ import com.google.android.material.card.MaterialCardView
 import app.patinaandpolish.simplyorthodox.R
 import app.patinaandpolish.simplyorthodox.data.OrthoDay
 import app.patinaandpolish.simplyorthodox.data.Vestment
+import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.data.celebration
 import app.patinaandpolish.simplyorthodox.data.headline
 import app.patinaandpolish.simplyorthodox.data.homeSections
@@ -36,6 +39,9 @@ class HomeView @JvmOverloads constructor(
     /** A horizontal swipe: +1 for the next day, -1 for the previous. */
     var onStep: ((Long) -> Unit)? = null
 
+    /** A saint in the catalog was tapped. */
+    var onItemClick: ((CatalogListItem) -> Unit)? = null
+
     private val loading: View
     private val error: View
     private val scroll: ScrollView
@@ -54,7 +60,6 @@ class HomeView @JvmOverloads constructor(
         celebration = findViewById(R.id.home_celebration)
         sections = findViewById(R.id.home_sections)
         findViewById<View>(R.id.home_retry_button).setOnClickListener { onRetry?.invoke() }
-        attachDaySwipe()
     }
 
     fun show(state: HomeState) {
@@ -63,7 +68,7 @@ class HomeView @JvmOverloads constructor(
         theme.showOrHide(state.day?.headline)
         celebration.showOrHide(state.day?.celebration)
         if (state.day != null) {
-            render(state.day)
+            render(state.day, state.links)
         } else {
             sections.removeAllViews()
             scroll.scrollTo(0, 0)
@@ -77,7 +82,7 @@ class HomeView @JvmOverloads constructor(
         visibility = if (value.isNullOrBlank()) GONE else VISIBLE
     }
 
-    private fun render(day: OrthoDay) {
+    private fun render(day: OrthoDay, links: Map<String, List<CatalogListItem>>) {
         sections.removeAllViews()
         val content = day.homeSections()
         if (content.isEmpty()) {
@@ -93,9 +98,38 @@ class HomeView @JvmOverloads constructor(
             }
             day.vestment(section.kind)?.let { color(card as MaterialCardView, it) }
             card.findViewById<TextView>(R.id.section_header).setText(section.kind.title)
-            card.findViewById<TextView>(R.id.section_body).text = section.stacked
+            val body = card.findViewById<TextView>(R.id.section_body)
+            if (section.lines.any { it in links }) {
+                body.visibility = GONE
+                val list = card.findViewById<LinearLayout>(R.id.section_lines)
+                for (line in section.lines) list.addView(row(list, line, links[line].orEmpty()))
+            } else {
+                body.text = section.stacked
+            }
             sections.addView(card)
         }
+    }
+
+    /** One feast or saint; tappable when the catalog has [items] for it. */
+    private fun row(list: ViewGroup, line: String, items: List<CatalogListItem>): View {
+        if (items.isEmpty()) {
+            return LayoutInflater.from(context).inflate(R.layout.item_day_line, list, false)
+                .also { (it as TextView).text = line }
+        }
+        val row = LayoutInflater.from(context).inflate(R.layout.item_day_link, list, false) as TextView
+        row.text = line
+        row.setOnClickListener {
+            if (items.size == 1) onItemClick?.invoke(items.first()) else chooseFrom(items, row)
+        }
+        return row
+    }
+
+    /** For a line that names several saints. */
+    private fun chooseFrom(items: List<CatalogListItem>, anchor: View) {
+        PopupMenu(context, anchor).apply {
+            items.forEachIndexed { index, item -> menu.add(0, index, index, item.name) }
+            setOnMenuItemClickListener { onItemClick?.invoke(items[it.itemId]); true }
+        }.show()
     }
 
     /** A disc of the liturgical color behind the icon, and a faint wash of it on the card. */
@@ -111,24 +145,27 @@ class HomeView @JvmOverloads constructor(
         )
     }
 
-    private fun attachDaySwipe() {
-        val detector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onFling(
-                e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float,
-            ): Boolean {
-                if (e1 == null) return false
-                val dx = e2.x - e1.x
-                val dy = e2.y - e1.y
-                if (abs(dx) < SWIPE_MIN_DISTANCE || abs(dx) <= abs(dy) ||
-                    abs(velocityX) < SWIPE_MIN_VELOCITY
-                ) {
-                    return false
-                }
-                onStep?.invoke(if (dx < 0) 1 else -1)
-                return true
+    private val swipes = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+        override fun onFling(
+            e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float,
+        ): Boolean {
+            if (e1 == null) return false
+            val dx = e2.x - e1.x
+            val dy = e2.y - e1.y
+            if (abs(dx) < SWIPE_MIN_DISTANCE || abs(dx) <= abs(dy) ||
+                abs(velocityX) < SWIPE_MIN_VELOCITY
+            ) {
+                return false
             }
-        })
-        scroll.setOnTouchListener { _, event -> detector.onTouchEvent(event) }
+            onStep?.invoke(if (dx < 0) 1 else -1)
+            return true
+        }
+    })
+
+    /** Watches every touch, as a swipe can start on a saint's row. That row mustn't then open. */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (swipes.onTouchEvent(event)) event.action = MotionEvent.ACTION_CANCEL
+        return super.dispatchTouchEvent(event)
     }
 
     private companion object {

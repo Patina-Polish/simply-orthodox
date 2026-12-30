@@ -161,12 +161,12 @@ class CatalogDetailActivity : AppCompatActivity() {
         private const val EXTRA_ID = "extra_id"
         private const val EXTRA_NAME = "extra_name"
 
-        fun start(context: Context, id: String, name: String) {
-            context.startActivity(
-                Intent(context, CatalogDetailActivity::class.java)
-                    .putExtra(EXTRA_ID, id)
-                    .putExtra(EXTRA_NAME, name),
-            )
-        }
+        fun intent(context: Context, id: String, name: String): Intent =
+            Intent(context, CatalogDetailActivity::class.java)
+                .putExtra(EXTRA_ID, id)
+                .putExtra(EXTRA_NAME, name)
+
+        fun start(context: Context, id: String, name: String) =
+            context.startActivity(intent(context, id, name))
     }
 }

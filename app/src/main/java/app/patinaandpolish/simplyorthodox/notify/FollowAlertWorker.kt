@@ -24,7 +24,7 @@ class FollowAlertWorker(
         val day = OrthoRepository.create(context).load() ?: return Result.success()
         val followed = CatalogDatabase.create(context).catalogDao().namesByIds(followedIds)
         val matched = FollowMatcher.commemoratedToday(followed, day)
-        OrthoNotifications.showFollowAlert(context, matched.map { it.name })
+        OrthoNotifications.showFollowAlert(context, matched)
         return Result.success()
     }
 }
