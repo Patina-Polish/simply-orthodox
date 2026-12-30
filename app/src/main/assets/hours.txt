@@ -17,12 +17,12 @@ O heavenly King, O Paraclete, the Spirit of truth, that art every where present 
 [christ-is-risen]
 Christ is risen from the dead, death by death down doth he tread, and on those within the tombs he bestoweth life.
 
-(Three times)
+(Say 3 times)
 
 [trisagion]
 Holy God, Holy Mighty One, Holy Immortal One, have mercy upon us.
 
-(Three times)
+(Say 3 times)
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -30,7 +30,7 @@ O most Holy Trinity, have mercy upon us. O Lord, cleanse our sins. O Master, for
 
 Lord, have mercy.
 
-(Three times)
+(Say 3 times)
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -39,7 +39,7 @@ Our Father, which art in heaven, Hallowed be thy name. Thy kingdom come. Thy wil
 [come-worship]
 Lord, have mercy.
 
-(12 times)
+(Say 12 times)
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -60,11 +60,11 @@ Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, a
 
 Alleluia, alleluia, alleluia, glory to thee, O God.
 
-(Three times)
+(Say 3 times)
 
 Lord, have mercy.
 
-(Three times)
+(Say 3 times)
 
 [psalm.5]
 Hearken to my words, O Lord, attend to my cry.
@@ -286,7 +286,7 @@ Let my mouth be filled with thy praise, O Lord, that I may sing of thy glory and
 [lent.verses.first]
 In the morning hearken unto my voice, my King and my God.
 
-(Twice)
+(Say twice)
 
 Give ear unto my words, O Lord, understand my cry.
 
@@ -314,7 +314,7 @@ Blessed be the Lord God, blessed be the Lord day by day. May the God of our salv
 [lent.verses.third]
 Lord, who didst send down thy most holy Spirit at the third hour upon thine Apostles; take him not from us, O Blessed One, but renew him in us who pray to thee.
 
-(Twice)
+(Say twice)
 
 Create in me a clean heart, O God, and renew a right spirit within me.
 
@@ -347,7 +347,7 @@ Let thy compassions soon overtake us, O Lord, for we have become very poor. Help
 [lent.verses.sixth]
 Thou that at the sixth day and hour didst nail to the Cross the sin Adam dared in Paradise; tear asunder also the handwriting of our offences, O Christ our God, and save us.
 
-(Twice)
+(Say twice)
 
 Hearken, O God, unto my prayer, and despise not my petition.
 
@@ -380,7 +380,7 @@ O cast us not away at the last for thy name's sake, neither annul thy testament,
 [lent.verses.ninth]
 Thou that at the ninth hour didst in thy flesh taste death for us; mortify the lusts of our flesh, O Christ our God, and save us.
 
-(Twice)
+(Say twice)
 
 Let my prayer come in before thee, O Lord: give me understanding according unto thy word.
 
@@ -407,14 +407,14 @@ Master, Lord Jesus Christ our God, who art long-patient with our sins, and hast 
 [prayer-of-hours]
 Lord, have mercy.
 
-(40 times)
+(Say 40 times)
 
 Thou that in all times and at every hour, in heaven and upon earth, art worshipped and glorified, Christ God, long-suffering, most merciful and of great tenderness, who lovest the righteous and art merciful to sinners, who hast called all men to salvation by the promise of future blessings; do thou, O Lord, accept our prayers at this hour, and guide our life in thy commandments. Sanctify our souls, make chaste our bodies, govern our thoughts, purify our intentions, and deliver us from every affliction and pain, and from all evil. Surround us by thy holy Angels, that, preserved and guided by their hosts, we may come to the unity of the faith, and to the knowledge of thine inaccessible glory; for blessed art thou to ages of ages. Amen.
 
 [more-honorable]
 Lord, have mercy.
 
-(Three times)
+(Say 3 times)
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -425,46 +425,50 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 [ephraim]
 Lord and Master of my life, give me not the spirit of indolence, despair, ambition and vain speaking.
 
-(Bow to the ground)
+(Then bow to the ground)
 
 But rather the spirit of chastity, humble-mindedness, patience and love do thou grant unto me, thy servant.
 
-(Bow to the ground)
+(Then bow to the ground)
 
 Yea, O Lord King, let me see my own faults, and let me not judge my brother; for thou art blessed to ages of ages. Amen.
 
-(Bow to the ground)
+(Then bow to the ground)
 
 O God, cleanse me, a sinner.
 
-(12 times, each with a small bow)
+(Say 12 times, each with a small bow)
 
 Lord and Master of my life, give me not the spirit of indolence, despair, ambition and vain speaking. But rather the spirit of chastity, humble-mindedness, patience and love do thou grant unto me, thy servant. Yea, O Lord King, let me see my own faults, and let me not judge my brother; for thou art blessed to ages of ages. Amen.
 
-(Bow to the ground)
+(Then bow to the ground)
 
 [ending]
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
 Lord, have mercy.
 
-(Three times)
+(Say 3 times)
 
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
-[paschal]
+[paschal.opening]
 Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy upon us. Amen.
 
 Christ is risen from the dead, death by death down doth he tread, and on those within the tombs he bestoweth life.
 
-(Three times)
+(Say 3 times)
 
+[paschal.resurrection]
 Having seen the Resurrection of Christ, we adore the holy Lord Jesus, who alone is without sin. Thy Cross, O Master, we worship, and sing and glorify thy holy Resurrection; for thou art our God, we know none other beside thee, we call upon thy name. O come, all ye faithful, let us adore Christ's holy Resurrection; for, by the Cross great joy is come into all the world. Therefore, ever blessing the Lord, we sing his Resurrection; for, enduring crucifixion, death by death he overthrew.
 
+[paschal.hypakoe]
 They who came with Mary, preventing the dawn, and finding the stone rolled away from the sepulchre, heard from the Angel, Why seek ye as a man among the dead him that dwelleth in everlasting light? Behold ye not the sheets of death? Hasten, and tell the world that the Lord hath risen, hath been the death of death, and that he is the Son of God that saveth the race of men.
 
+[paschal.kontakion]
 If into the tomb thou didst descend, Immortal One, yet didst thou overthrow the might of hades, and as victor rise, O Christ, saying, Hail! to the women bearing myrrh, granting peace to thine Apostles, and resurrection to the fallen.
 
+[paschal.troparia]
 In the tomb bodily, in hades with thy soul as God, in Paradise with the thief, and on the throne with the Father and the Spirit, wast thou, O Christ, unspeakably fulfilling all things.
 
 Glory to the Father, and to the Son, and to the Holy Ghost.
@@ -475,9 +479,10 @@ Both now and ever, and to ages of ages. Amen.
 
 Hail! sacred and divine abode of the Most High. For through thee, O Mother of God, joy is given to them that cry, Blessed art thou among women, O Lady most pure.
 
+[paschal.closing]
 Lord, have mercy.
 
-(40 times)
+(Say 40 times)
 
 Glory to the Father, and to the Son, and to the Holy Ghost, both now and ever, and to ages of ages. Amen.
 
@@ -487,7 +492,7 @@ Through the prayers of our holy Fathers, O Lord Jesus Christ our God, have mercy
 
 Christ is risen from the dead, death by death down doth he tread, and on those within the tombs he bestoweth life.
 
-(Three times)
+(Say 3 times)
 
 # The changing hymns: "trop." is a troparion, "kont." a kontakion.
 

@@ -7,7 +7,7 @@ import java.time.LocalDate
 /**
  * The words of the Hours, from `assets/hours.txt`. Each text follows a `[key]` line, or
  * `[key other]` when several share it, with a blank line between paragraphs. `{N}` stands for a saint's name, a paragraph in
- * (brackets) is an instruction, and a line starting "# " is a comment.
+ * (brackets) says how to pray the one before it, and a line starting "# " is a comment.
  */
 class HourText private constructor(private val texts: Map<String, String>) {
 
@@ -45,10 +45,17 @@ class HourText private constructor(private val texts: Map<String, String>) {
     }
 }
 
-enum class BlockKind { HEADING, PRAYER, INSTRUCTION }
+enum class BlockKind { HEADING, PRAYER }
 
 /** One paragraph of an Hour. */
-data class HourBlock(val kind: BlockKind, val text: String)
+data class HourBlock(
+    val kind: BlockKind,
+    val text: String,
+    /** How often to say this prayer. Null for once. */
+    val count: String? = null,
+    /** What to do after it. */
+    val action: String? = null,
+)
 
 private val PSALMS = mapOf(
     Hour.FIRST to listOf(5, 89, 100),
@@ -66,20 +73,31 @@ fun HourText.blocks(hour: Hour, plan: HourPlan, date: LocalDate): List<HourBlock
         val text = requireNotNull(get(key)) { "No text for $key" }.replace("{N}", plan.saint?.name.orEmpty())
         for (paragraph in text.split("\n\n")) {
             if (paragraph.startsWith("(")) {
-                add(HourBlock(BlockKind.INSTRUCTION, paragraph.removeSurrounding("(", ")")))
+                val note = paragraph.removeSurrounding("(", ")")
+                val prayer = removeAt(lastIndex)
+                add(if (note.startsWith("Say")) prayer.copy(count = note) else prayer.copy(action = note))
             } else {
                 add(HourBlock(BlockKind.PRAYER, paragraph))
             }
         }
     }
+    fun section(title: String, key: String) {
+        heading(title)
+        say(key)
+    }
 
     if (plan.form == HourForm.PASCHAL) {
-        say("paschal")
+        section("Opening prayers", "paschal.opening")
+        section("Hymn of the Resurrection", "paschal.resurrection")
+        section("Hypakoe", "paschal.hypakoe")
+        section("Kontakion", "paschal.kontakion")
+        section("Troparia", "paschal.troparia")
+        section("Closing prayers", "paschal.closing")
         return@buildList
     }
     val lenten = plan.form == HourForm.LENTEN
 
-    say("opening")
+    section("Opening prayers", "opening")
     when (plan.opening) {
         Opening.HEAVENLY_KING -> say("heavenly-king")
         Opening.CHRIST_IS_RISEN -> say("christ-is-risen")
@@ -87,24 +105,22 @@ fun HourText.blocks(hour: Hour, plan: HourPlan, date: LocalDate): List<HourBlock
     }
     say("trisagion")
     say("come-worship")
-    for (psalm in PSALMS.getValue(hour)) {
-        heading("Psalm $psalm")
-        say("psalm.$psalm")
-    }
+    for (psalm in PSALMS.getValue(hour)) section("Psalm $psalm", "psalm.$psalm")
     say("alleluia")
 
     val troparia = if (lenten) listOf("lent.verses.$name") else plan.troparia.map { "trop.$it" }.filter { it in keys }
-    heading("Troparion")
-    say(troparia.first())
-    say("glory")
+    section("Troparion", troparia.first())
+    // "Glory" leads into the second troparion, or the Theotokion when there isn't one.
     troparia.getOrNull(1)?.let {
-        heading("Troparion")
+        section("Second troparion", "glory")
         say(it)
     }
+    heading("Hymn to the Theotokos")
+    if (troparia.size == 1) say("glory")
     say("both-now")
     say("theotokion.$name")
     say("verses.$name")
-    say("trisagion")
+    section("Trisagion prayers", "trisagion")
 
     heading("Kontakion")
     say(
@@ -115,13 +131,9 @@ fun HourText.blocks(hour: Hour, plan: HourPlan, date: LocalDate): List<HourBlock
             else -> "lent.kontakia.first.mtt"
         }
     )
-    say("prayer-of-hours")
+    section("Prayer of the Hours", "prayer-of-hours")
     say("more-honorable")
-    if (plan.ephraim) {
-        heading("Prayer of St. Ephraim")
-        say("ephraim")
-    }
-    heading("Closing prayer")
-    say("closing.$name")
+    if (plan.ephraim) section("Prayer of St. Ephraim", "ephraim")
+    section("Closing prayer", "closing.$name")
     say("ending")
 }
