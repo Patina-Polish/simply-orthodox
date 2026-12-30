@@ -38,6 +38,8 @@ Alerts work, and were seen firing on an API 36 emulator on 2026-12-30. Running t
 catalog against orthocal's 2026 gave 469 alerts for 391 saints, 398 of them on a feast day
 in the catalog. Most of the other 71 are relics, synaxes and canonizations. What's left:
 
+- **Wikipedia-style names.** A note in brackets counts as part of the name, so "Daniel
+  (biblical figure)" never matches "Holy Prophet Daniel", for alerts or links on Home.
 - **People who share a full name.** "John of Constantinople" matches several patriarchs.
 - **About 800 catalog saints never alert.** Many aren't in orthocal at all.
 - **Feast days matter.** One-word names alert only on a feast day in the catalog, so
@@ -45,12 +47,6 @@ in the catalog. Most of the other 71 are relics, synaxes and canonizations. What
 
 Keep **the existing single global toggle**: no splitting favorite from alert, per-saint
 lead times, or per-saint notifications without a reason from real use.
-
-## Reminder timing
-
-Android 16 can hold a due reminder up to 31 minutes to batch it with other jobs. This
-affects every reminder, and matters most for prayer hours. Exact timing would need
-`AlarmManager` instead of WorkManager.
 
 ## News feed: before a public release
 
