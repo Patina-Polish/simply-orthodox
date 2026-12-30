@@ -84,6 +84,7 @@
     <string name="notif_follow_channel_desc">Alerts when a saint or icon you follow is commemorated.</string>
     <string name="notif_follow_title">Commemorated today</string>
 
+    <string name="main_calendar_summary">For Home, the daily notification and alerts. Each widget can have its own.</string>
     <string name="main_follow_heading">Followed saints &amp; icons</string>
     <string name="main_follow_notify">Alert me when one is commemorated</string>
     <string name="main_follow_summary">Star a saint or icon to follow it. You\'ll get one daily alert, at the daily notification\'s time, when any you follow is commemorated.</string>
@@ -96,8 +97,8 @@
 
     <string name="config_title">Orthocal Widget</string>
     <string name="config_calendar_heading">Calendar</string>
-    <string name="config_calendar_gregorian">New Calendar (Gregorian)</string>
-    <string name="config_calendar_julian">Old Calendar (Julian)</string>
+    <string name="config_calendar_gregorian">Gregorian</string>
+    <string name="config_calendar_julian">Julian</string>
     <string name="config_appearance_heading">Appearance</string>
     <string name="config_theme_system">System (Material You)</string>
     <string name="config_theme_light">Light</string>

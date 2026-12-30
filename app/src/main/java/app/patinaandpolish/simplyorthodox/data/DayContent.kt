@@ -6,6 +6,8 @@ import app.patinaandpolish.simplyorthodox.R
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.GregorianCalendar
 import java.util.Locale
 
 /** The kinds of content a day can have, in display order. */
@@ -89,13 +91,21 @@ val OrthoDay.celebration: String?
 
 private fun OrthoDay.formattedDate(style: DateStyle, locale: Locale): String? {
     if (style == DateStyle.NONE) return null
-    val calendar = Calendar.getInstance(locale).apply {
-        clear()
+    val calendar = Calendar.getInstance(locale)
+    fun setDate() {
+        calendar.clear()
         // Noon avoids any daylight-saving edge effects on the date.
-        set(year, month - 1, day, 12, 0, 0)
+        calendar.set(year, month - 1, day, 12, 0, 0)
+    }
+    setDate()
+    // A Julian date falls on another weekday than the same date in Gregorian.
+    if (calendar is GregorianCalendar && calendar[Calendar.DAY_OF_WEEK] - 1 != weekday) {
+        calendar.gregorianChange = Date(Long.MAX_VALUE) // never: Julian throughout
+        setDate()
     }
     // Day first everywhere: US English would otherwise put the month first.
     val format = if (style == DateStyle.SHORT) SimpleDateFormat("dd/MM/yy", locale)
     else DateFormat.getDateInstance(style.javaStyle, locale)
+    format.calendar = calendar
     return format.format(calendar.time)
 }

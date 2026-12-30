@@ -15,7 +15,7 @@ version 4), and were checked on a phone. Still to do:
 - **Link icons to saints.** There are no links yet, so saint pages have no picture.
 - **Check the saints.** A rule in the scraper approved 923 of them without a person
   looking, and 206 have no feast day.
-- **Check the feast days.** Some look like Old Calendar dates moved 13 days: Jason of
+- **Check the feast days.** Some look like Julian dates moved 13 days: Jason of
   Thessalonica shows May 11 and January 17, for April 28 and January 4.
 
 **To update the catalog:**
@@ -51,17 +51,6 @@ lead times, or per-saint notifications without a reason from real use.
 Android 16 can hold a due reminder up to 31 minutes to batch it with other jobs. This
 affects every reminder, and matters most for prayer hours. Exact timing would need
 `AlarmManager` instead of WorkManager.
-
-## Calendar coherence
-
-Home, the daily notification and follow alerts all use `OrthoRepository.load`'s
-Gregorian default. The Julian option exists only per-widget. Adding an app-wide
-setting now means changing that one default (and Settings).
-
-An Old Calendar user therefore gets a Julian widget and a Gregorian everything-else —
-their followed saints alert on the wrong day, 13 days off. This is currently a
-deliberate deferral (there is no app-global calendar setting) but it reads as a bug
-to the user experiencing it. Worth resolving while in the notification code.
 
 ## News feed: before a public release
 

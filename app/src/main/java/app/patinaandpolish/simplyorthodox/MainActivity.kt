@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.addCallback
@@ -27,6 +28,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
@@ -59,6 +61,7 @@ import app.patinaandpolish.simplyorthodox.data.WidgetTheme
 import app.patinaandpolish.simplyorthodox.notify.ReminderJob
 import app.patinaandpolish.simplyorthodox.notify.ReminderKind
 import app.patinaandpolish.simplyorthodox.notify.Reminders
+import app.patinaandpolish.simplyorthodox.widget.OrthoGlanceWidget
 import app.patinaandpolish.simplyorthodox.widget.OrthoGlanceWidgetReceiver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -78,7 +81,7 @@ import java.util.Calendar
  *  - **News** — headlines from Orthodox outlets ([NewsRepository]).
  *  - **Widgets** — pin a widget and edit existing ones.
  *  - **Icons** and **Saints** — browsable catalogs ([CatalogRepository]).
- *  - **Settings** — the daily-notification and prayer-hours options.
+ *  - **Settings** — the calendar and the reminders.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -101,8 +104,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var existingHeader: TextView
     private lateinit var existingContainer: LinearLayout
 
+    private val repository by lazy { OrthoRepository.create(this) }
+
     private val home by lazy {
-        val repository = OrthoRepository.create(this)
+        val repository = repository // the model outlives this activity, so don't hold it
         val factory = viewModelFactory { initializer { HomeViewModel(load = { repository.load(it) }) } }
         ViewModelProvider(this, factory)[HomeViewModel::class.java]
     }
@@ -133,6 +138,7 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
         setupHome()
         setupWidgets()
+        setupCalendar()
         setupReminders()
         setupNewsFilter(savedInstanceState)
 
@@ -507,6 +513,21 @@ class MainActivity : AppCompatActivity() {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
         }
         startActivity(intent)
+    }
+
+    // --- Settings: calendar -----------------------------------------------------
+
+    private fun setupCalendar() {
+        val group = findViewById<RadioGroup>(R.id.app_calendar_group)
+        group.check(if (repository.useJulian) R.id.app_radio_julian else R.id.app_radio_gregorian)
+        group.setOnCheckedChangeListener { _, checkedId ->
+            val useJulian = checkedId == R.id.app_radio_julian
+            if (useJulian == repository.useJulian) return@setOnCheckedChangeListener
+            repository.useJulian = useJulian
+            home.retry() // the same date, on the other calendar
+            WidgetPreferences.onAppCalendarChanged()
+            lifecycleScope.launch { OrthoGlanceWidget().updateAll(applicationContext) }
+        }
     }
 
     // --- Settings: reminders ----------------------------------------------------

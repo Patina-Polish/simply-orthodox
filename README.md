@@ -15,7 +15,7 @@ day, cached on disk.
 
 | Setting | Options |
 |---|---|
-| Calendar | Gregorian (New) or Julian (Old) |
+| Calendar | Gregorian or Julian; a new widget starts with the app's |
 | Theme | System, Light, Dark, Transparent |
 | Date style | Full, Long, Medium, Short, or hidden |
 | Font scale | Small → Large |

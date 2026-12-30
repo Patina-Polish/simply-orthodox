@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 class OrthoRepository(
     private val source: DaySource,
     private val cache: DayCache,
+    private val settings: KeyValueStore,
     private val today: () -> LocalDate = LocalDate::now,
 ) {
 
@@ -21,13 +22,18 @@ class OrthoRepository(
     private val memory = ConcurrentHashMap<String, OrthoDay>()
 
     /**
+     * The app's calendar, chosen in Settings: Julian, or Gregorian if false. A widget
+     * with its own choice passes that to [load] instead.
+     */
+    var useJulian: Boolean
+        get() = settings.getString(KEY_CALENDAR) == JULIAN
+        set(value) = settings.putString(KEY_CALENDAR, if (value) JULIAN else GREGORIAN)
+
+    /**
      * The day for [date], or null if it isn't cached and can't be fetched. Safe to
      * call from any thread.
-     *
-     * The [useJulian] default is the app's calendar: only widgets, which have their
-     * own setting, should pass it.
      */
-    suspend fun load(date: LocalDate = today(), useJulian: Boolean = false): OrthoDay? =
+    suspend fun load(date: LocalDate = today(), useJulian: Boolean = this.useJulian): OrthoDay? =
         withContext(Dispatchers.IO) {
             // Nothing in here suspends, so this can't swallow a cancellation.
             try {
@@ -38,7 +44,7 @@ class OrthoRepository(
         }
 
     private fun loadBlocking(date: LocalDate, useJulian: Boolean): OrthoDay {
-        val calendar = if (useJulian) "julian" else "gregorian"
+        val calendar = if (useJulian) JULIAN else GREGORIAN
         val memKey = "$calendar|$date"
         memory[memKey]?.let { return it }
 
@@ -51,6 +57,12 @@ class OrthoRepository(
     }
 
     companion object {
+        // Saved on phones, in the settings and as cache keys: never rename.
+        private const val KEY_CALENDAR = "calendar"
+        private const val GREGORIAN = "gregorian"
+        private const val JULIAN = "julian"
+        private const val SETTINGS_FILE = "app.patinaandpolish.simplyorthodox.Settings"
+
         @Volatile
         private var instance: OrthoRepository? = null
 
@@ -64,6 +76,7 @@ class OrthoRepository(
                 instance ?: OrthoRepository(
                     OrthocalApiClient(),
                     DayCache(PrefsKeyValueStore(context.applicationContext)),
+                    PrefsKeyValueStore(context, SETTINGS_FILE),
                 ).also { instance = it }
             }
     }

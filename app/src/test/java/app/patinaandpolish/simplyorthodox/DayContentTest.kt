@@ -47,6 +47,16 @@ class DayContentTest {
     }
 
     @Test
+    fun aJulianDateKeepsItsOwnWeekday() {
+        // December 31 Julian is Wednesday, January 13 Gregorian.
+        val day = sampleDay().copy(year = 2026, month = 12, day = 31, weekday = 3)
+        assertEquals(
+            "Wednesday, December 31, 2026 — Martyr Leontius and Companions",
+            day.title(DateStyle.FULL, Locale.US),
+        )
+    }
+
+    @Test
     fun titleIsBlankWithoutDateOrLabel() {
         val bare = sampleDay().copy(summaryTitle = null, titles = emptyList())
         assertEquals("", bare.title(DateStyle.NONE, Locale.US))

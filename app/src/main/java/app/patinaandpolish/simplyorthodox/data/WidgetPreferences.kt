@@ -18,10 +18,16 @@ object WidgetPreferences {
         saves++
     }
 
-    /** The widget's saved settings, or the defaults if it has none. */
+    /** The widget's saved settings. If it has none, the defaults on the app's calendar. */
     fun load(context: Context, widgetId: Int): WidgetConfig {
         saves // read so that compositions calling this follow it
-        return context.prefs().getString(key(widgetId), null)?.let(WidgetConfig::fromJson) ?: WidgetConfig()
+        return context.prefs().getString(key(widgetId), null)?.let(WidgetConfig::fromJson) 
+            ?: WidgetConfig(useJulian = OrthoRepository.create(context).useJulian)
+    }
+
+    /** Call after the app's calendar changes: widgets with nothing saved follow it. */
+    fun onAppCalendarChanged() {
+        saves++
     }
 
     /** True if this widget has been configured and saved before (i.e. it's an edit). */

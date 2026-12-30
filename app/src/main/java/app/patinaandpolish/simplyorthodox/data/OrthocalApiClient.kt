@@ -32,8 +32,8 @@ interface DaySource {
  * Fetches a day's liturgical information from the orthocal.info REST API.
  *
  * The API exposes two calendars:
- *  - `gregorian` — the New (Revised Julian) calendar
- *  - `julian`    — the Old (Julian) calendar
+ *  - `gregorian` — the Gregorian calendar
+ *  - `julian`    — the Julian calendar
  */
 class OrthocalApiClient(
     private val baseUrl: String = DEFAULT_BASE_URL,

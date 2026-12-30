@@ -61,10 +61,11 @@ notification) share the same data, caching, and formatting layers.
 ### `data/` — data, caching, config
 - `OrthoDay` / `Reading` — domain model (only the fields the app uses).
 - `OrthocalApiClient` (`DaySource`) — fetches raw JSON via `HttpURLConnection`.
-  Two calendars: `gregorian` (New) and `julian` (Old).
+  Two calendars: `gregorian` and `julian`. Always call them that, never "New"/"Old Calendar".
 - `OrthocalParser` — JSON → `OrthoDay`. Pure, host-testable (uses `org.json`).
 - `OrthoRepository` — the only way to get a day: `load(date, useJulian)`. It owns
-  threading and the app's default calendar (Gregorian; only widgets pass their own),
+  threading and the app's calendar (`useJulian`, chosen in Settings, Gregorian until
+  then; only widgets pass their own),
   and returns null when a day can't be loaded. **Two caching layers:**
   1. **In-memory** parsed `OrthoDay` (process-wide singleton via `create()`), so
      repeated renders (cosmetic config changes) skip disk + JSON parse.
@@ -149,7 +150,8 @@ makes it eligible for a daily alert when it's commemorated.
   daily-notification time, but **independent of the daily-notification toggle**.
   Seen firing on an API 36 emulator (2026-12-30), but not covered by unit tests
   (WorkManager + notifications), so check changes on a device.
-  ⚠️ Uses the app's Gregorian default, so Old Calendar followers alert 13 days off.
+  Uses the app's calendar. Orthocal labels a Julian day with its Julian date, so the
+  catalog's feast days match on both calendars.
 
 ### `ui/catalog/` — catalog UI (Views)
 - `AlphabetScrollView` — self-contained compound view: a `RecyclerView`
@@ -199,9 +201,9 @@ makes it eligible for a daily alert when it's commemorated.
     `OrthoDay.celebration` adds a line only for what no card already says.
     **Any date is browsable:** a horizontal fling steps ±1 day, the toolbar calendar
     icon opens a `MaterialDatePicker`, and "Today" (hidden while on today) returns.
-    Both toolbar items live in `home_menu` and stay in `MainActivity`. Home and the
-    notifications use the app's Gregorian default; the Julian choice is per-widget
-    only, with no app-global calendar setting.
+    Both toolbar items live in `home_menu` and stay in `MainActivity`. Home shows
+    the ordinary date on both calendars; widgets and the daily notification show the
+    Julian one when on Julian.
   - **News** — `NewsView` (`ui/news/`), a self-contained list with its own states.
     `NewsFilter.kt` (`data/`) decides what shows and in what order; pure, host-testable.
     Picked outlets and topics are remembered (`NewsRepository`); sort and time reset when
@@ -210,9 +212,11 @@ makes it eligible for a daily alert when it's commemorated.
     Loads when the pane opens and on resume; the repository decides whether to fetch.
     Tapping an item opens the outlet's page in the browser.
   - **Widgets** — pin-a-widget + the "edit existing widgets" list.
-  - **Settings** — a switch per `ReminderKind` and a time button per reminder time, all
-    bound to `Reminders` by one shared flow (which requests POST_NOTIFICATIONS). Hour
-    rows are built at runtime from `ReminderJob`.
+  - **Settings** — the app's calendar (Home, the notifications, and any widget with no
+    saved settings, such as one added from the app), then a switch per `ReminderKind`
+    and a time button per reminder time, all bound to `Reminders` by one shared flow
+    (which requests POST_NOTIFICATIONS). Hour rows are built at runtime from
+    `ReminderJob`.
 - `OrthoWidgetConfigureActivity` — the widget configuration screen.
 - `OrthoApp` — `Application`; applies Material You dynamic color, holds a
   process-wide `appScope`.
@@ -278,8 +282,8 @@ output it produces:
 `docs/ROADMAP.md` is the current state of play — read it before picking up work.
 The short version: the calendar core (fetch → cache → format → widget/notification)
 is finished and tested. **Icons and Saints show a first catalog**, but the icon images
-aren't published, and no icon is linked to a saint. Followed-saint alerts work, on
-the New Calendar only. **Prayer-hours text is still placeholder words.** Don't add
-configuration on top of these until they're proven to work with real content.
+aren't published, and no icon is linked to a saint. Followed-saint alerts work.
+**Prayer-hours text is still placeholder words.** Don't add configuration on top of
+these until they're proven to work with real content.
 
 `README.md` is the public-facing description of what the app does.

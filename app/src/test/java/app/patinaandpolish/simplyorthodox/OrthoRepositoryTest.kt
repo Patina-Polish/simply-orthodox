@@ -25,6 +25,7 @@ class OrthoRepositoryTest {
 
     private val today = LocalDate.of(2026, 6, 18)
     private val store = FakeStore()
+    private val settings = FakeStore()
 
     /** Every network request, as "calendar date". */
     private val requests = mutableListOf<String>()
@@ -42,14 +43,30 @@ class OrthoRepositoryTest {
         """{"year":${date.year},"month":${date.monthValue},"day":${date.dayOfMonth},"fast_level_desc":"Fast"}"""
 
     /** A repository with nothing in memory, as when the app's process starts. */
-    private fun freshProcess() = OrthoRepository(source, DayCache(store), today = { today })
+    private fun freshProcess() = OrthoRepository(source, DayCache(store), settings, today = { today })
 
     @Test
-    fun loadsTodayOnTheNewCalendarByDefault() = runBlocking {
+    fun loadsTodayOnTheGregorianCalendarByDefault() = runBlocking {
         val day = freshProcess().load()
 
         assertEquals(18, day?.day)
         assertEquals(listOf("gregorian 2026-06-18"), requests)
+    }
+
+    @Test
+    fun theChosenCalendarIsUsedAndRemembered() = runBlocking {
+        freshProcess().useJulian = true
+        val repository = freshProcess()
+
+        repository.load()
+        repository.load(useJulian = false) // a widget with its own choice
+        repository.useJulian = false
+        repository.load(today.plusDays(1))
+
+        assertEquals(
+            listOf("julian 2026-06-18", "gregorian 2026-06-18", "gregorian 2026-06-19"),
+            requests,
+        )
     }
 
     @Test
