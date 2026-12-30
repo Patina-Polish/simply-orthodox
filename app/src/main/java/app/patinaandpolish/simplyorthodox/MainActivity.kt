@@ -2,6 +2,7 @@ package app.patinaandpolish.simplyorthodox
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.PendingIntent
 import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
@@ -473,7 +474,7 @@ class MainActivity : AppCompatActivity() {
         if (manager.isRequestPinAppWidgetSupported) {
             addButton.setOnClickListener {
                 val provider = ComponentName(this, OrthoGlanceWidgetReceiver::class.java)
-                manager.requestPinAppWidget(provider, null, null)
+                manager.requestPinAppWidget(provider, null, configureAddedWidget())
             }
         } else {
             // Some launchers don't support programmatic pinning.
@@ -481,6 +482,13 @@ class MainActivity : AppCompatActivity() {
             hint.setText(R.string.main_pin_unsupported)
         }
     }
+
+    /** Opens the settings of a widget the launcher just added; it fills in which one. */
+    private fun configureAddedWidget() = PendingIntent.getActivity(
+        this, 0,
+        Intent(this, OrthoWidgetConfigureActivity::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+    )
 
     private fun populateExistingWidgets() {
         existingContainer.removeAllViews()

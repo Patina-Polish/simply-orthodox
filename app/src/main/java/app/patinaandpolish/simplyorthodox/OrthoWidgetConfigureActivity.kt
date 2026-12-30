@@ -87,9 +87,9 @@ class OrthoWidgetConfigureActivity : AppCompatActivity() {
         bind(WidgetPreferences.load(this, widgetId))
     }
 
-    /** True when this widget already has saved settings (reconfigure / edit). */
+    /** Only a launcher placing a widget waits for a result; otherwise it's already there. */
     private fun isExistingWidget(): Boolean =
-        WidgetPreferences.exists(this, widgetId)
+        callingActivity == null || WidgetPreferences.exists(this, widgetId)
 
     private fun bind(config: WidgetConfig) {
         calendarGroup.check(if (config.useJulian) R.id.radio_julian else R.id.radio_gregorian)
