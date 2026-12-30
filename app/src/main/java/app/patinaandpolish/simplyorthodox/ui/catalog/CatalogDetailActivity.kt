@@ -19,11 +19,13 @@ import coil.load
 import com.google.android.material.appbar.MaterialToolbar
 import app.patinaandpolish.simplyorthodox.R
 import app.patinaandpolish.simplyorthodox.data.FollowPreferences
+import app.patinaandpolish.simplyorthodox.data.OrthoRepository
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogCategory
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogItemDetail
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogRepository
 import app.patinaandpolish.simplyorthodox.data.catalog.IMAGE_BASE_URL
+import app.patinaandpolish.simplyorthodox.data.nextGregorianDate
 import kotlinx.coroutines.launch
 import java.time.MonthDay
 import java.time.format.DateTimeFormatter
@@ -137,12 +139,18 @@ class CatalogDetailActivity : AppCompatActivity() {
         }
     }
 
-    /** "01-27,09-13" as "January 27 · September 13", in the phone's language. */
+    /**
+     * "01-27,09-13" as "January 27 · September 13", in the phone's language. On the Julian
+     * calendar each also says which Gregorian day that is, one to a line.
+     */
     private fun formatFeastDays(days: String): String {
         val locale = Locale.getDefault()
         val format = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMd"), locale)
-        return days.split(',').filter { it.isNotBlank() }
-            .joinToString(" · ") { MonthDay.parse("--$it").format(format) }
+        val feasts = days.split(',').filter { it.isNotBlank() }.map { MonthDay.parse("--$it") }
+        if (!OrthoRepository.create(this).useJulian) return feasts.joinToString(" · ") { it.format(format) }
+        return feasts.joinToString("\n") {
+            getString(R.string.catalog_feast_day_julian, it.format(format), it.nextGregorianDate().format(format))
+        }
     }
 
     /** targetSdk 36 forces edge-to-edge; pad the app bar (top) and content (bottom). */
@@ -161,12 +169,12 @@ class CatalogDetailActivity : AppCompatActivity() {
         private const val EXTRA_ID = "extra_id"
         private const val EXTRA_NAME = "extra_name"
 
-        fun start(context: Context, id: String, name: String) {
-            context.startActivity(
-                Intent(context, CatalogDetailActivity::class.java)
-                    .putExtra(EXTRA_ID, id)
-                    .putExtra(EXTRA_NAME, name),
-            )
-        }
+        fun intent(context: Context, id: String, name: String): Intent =
+            Intent(context, CatalogDetailActivity::class.java)
+                .putExtra(EXTRA_ID, id)
+                .putExtra(EXTRA_NAME, name)
+
+        fun start(context: Context, id: String, name: String) =
+            context.startActivity(intent(context, id, name))
     }
 }

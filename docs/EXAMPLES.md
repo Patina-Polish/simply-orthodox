@@ -30,14 +30,14 @@ OrthoDay(
 
 ## 2. `OrthoDay` → title and sections (en-US)
 
-`day.title(DateStyle.FULL)` and `day.sections()`:
+`day.title(DateStyle.FULL)` and `day.sections()`. There is no FEASTS section: "Liturgy" is
+orthocal's level for an ordinary day.
 
 ```
 title = "Thursday, June 18, 2026 — Martyr Leontius and Companions"
 
 sections:
   FASTING  -> ["Apostles Fast — Wine and Oil are Allowed"]
-  FEASTS   -> ["Liturgy"]
   SAINTS   -> ["Martyr Leontius and Companions"]
   READINGS -> ["Epistle: Romans 8.22-27", "Gospel: Matthew 10.23-31"]
 ```
@@ -55,7 +55,6 @@ header (the icon labels it):
 │ Thursday, June 18, 2026 — Martyr Leontius …   │   ← title (header)
 │                                                │
 │ 🕊  Apostles Fast — Wine and Oil are Allowed   │   ← FASTING  (tinted icon)
-│ 🍞  Liturgy                                     │   ← FEASTS
 │ ⛪  • Martyr Leontius and Companions            │   ← SAINTS
 │ 📖  Epistle: Romans 8.22-27                    │   ← READINGS
 │     Gospel: Matthew 10.23-31                   │
@@ -63,7 +62,7 @@ header (the icon labels it):
 ```
 
 On a **compact** widget the same content is capped to the first two enabled
-sections (e.g. Fasting + Feasts), respecting whatever toggles are on.
+sections (e.g. Fasting + Saints), respecting whatever toggles are on.
 
 Colors come from the chosen `WidgetTheme` (System uses Material You dynamic
 colors; Transparent draws no background and uses light text with a shadow).
@@ -77,7 +76,6 @@ fasting line collapsed, and the full day expanded:
 Title:     Jun 18, 2026 — Martyr Leontius and Companions
 Collapsed: Apostles Fast — Wine and Oil are Allowed
 Expanded:  Fasting: Apostles Fast — Wine and Oil are Allowed
-           Feasts: Liturgy
            Commemorations: Martyr Leontius and Companions
            Readings: Epistle: Romans 8.22-27 · Gospel: Matthew 10.23-31
 ```

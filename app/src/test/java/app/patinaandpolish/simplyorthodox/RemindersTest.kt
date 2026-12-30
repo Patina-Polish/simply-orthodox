@@ -15,7 +15,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Duration
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -27,8 +26,8 @@ class RemindersTest {
     /** When each queued job will fire. */
     private val queued = mutableMapOf<ReminderJob, ZonedDateTime>()
     private val queue = object : ReminderQueue {
-        override fun enqueue(job: ReminderJob, delay: Duration) {
-            queued[job] = now.plus(delay)
+        override fun enqueue(job: ReminderJob, at: ZonedDateTime) {
+            queued[job] = at
         }
         override fun cancel(job: ReminderJob) {
             queued.remove(job)

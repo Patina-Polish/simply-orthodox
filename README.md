@@ -69,7 +69,7 @@ Requires JDK 11+ and the Android SDK (compileSdk 36).
 ```
 
 Tests are plain host-side JVM tests — no emulator needed. Widget rendering,
-notifications, and WorkManager scheduling are **not** unit-testable here and must be
+notifications, and background scheduling are **not** unit-testable here and must be
 verified on a device or emulator.
 
 | | |
@@ -79,7 +79,7 @@ verified on a device or emulator.
 | Widget UI | Jetpack Glance (Compose) |
 | App UI | Views + Material 3 with dynamic color |
 | Storage | Room (catalog), SharedPreferences (settings) |
-| Background work | WorkManager |
+| Background work | WorkManager; alarms for reminders |
 | Images | Coil |
 
 > **Toolchain note:** the Kotlin version is owned by AGP's built-in Kotlin and

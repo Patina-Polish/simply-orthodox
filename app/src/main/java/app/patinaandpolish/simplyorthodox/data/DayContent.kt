@@ -8,6 +8,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.GregorianCalendar
+import java.time.LocalDate
 import java.util.Locale
 
 /** The kinds of content a day can have, in display order. */
@@ -52,9 +53,9 @@ private fun OrthoDay.lines(kind: SectionKind): List<String> = when (kind) {
         .let { if (it.isEmpty()) emptyList() else listOf(it) }
 
     SectionKind.FEASTS -> {
-        val level = feastLevelDescription
-            ?.takeIf { it.isNotBlank() && !it.equals("no memory", ignoreCase = true) }
-        (listOfNotNull(level) + feasts).distinct()
+        val level = feastLevelDescription.orEmpty()
+        (listOf(SERVICES.getOrDefault(level.lowercase(), level)) + feasts)
+            .filter { it.isNotBlank() }.distinct()
     }
 
     SectionKind.SAINTS -> saints
@@ -64,11 +65,29 @@ private fun OrthoDay.lines(kind: SectionKind): List<String> = when (kind) {
     }
 }
 
+/** Orthocal's names for the day's rank, in plain words; blank for an ordinary day. */
+private val SERVICES = mapOf(
+    "no memory" to "",
+    "liturgy" to "",
+    "presanctified" to "Presanctified Liturgy",
+    "black squigg (6-stich typikon symbol)" to "Six-stichera service",
+    "red squigg (doxology typikon symbol)" to "Great Doxology",
+    "red cross (polyeleos typikon symbol)" to "Polyeleos",
+    "red cross half-circle (vigil typikon symbol)" to "All-night vigil",
+    "red cross circle (great feast typikon symbol)" to "Great feast",
+    "major feast theotokos" to "Great feast of the Theotokos",
+    "major feast lord" to "Great feast of the Lord",
+)
+
 /** The date in the given [style] and the day's label, or whichever of them there is. */
 fun OrthoDay.title(style: DateStyle, locale: Locale = Locale.getDefault()): String {
     val label = summaryTitle?.takeIf { it.isNotBlank() } ?: titles.firstOrNull()
     return listOfNotNull(formattedDate(style, locale), label).joinToString(" — ")
 }
+
+/** This day's Julian date, when it was loaded for [date] on the Julian calendar. */
+fun OrthoDay.julianDate(date: LocalDate, locale: Locale = Locale.getDefault()): String? =
+    if (month == date.monthValue && day == date.dayOfMonth) null else formattedDate(DateStyle.LONG, locale)
 
 /** "Monday of the " before a numbered week, but not before "2nd Sunday of Pascha". */
 private val WEEKDAY_OF_WEEK = Regex("^\\w+day of the (?=\\w+ week )", RegexOption.IGNORE_CASE)

@@ -25,6 +25,9 @@ Tests are plain JVM unit tests (no instrumentation). `org.json` is added as a
 (RemoteViews, WorkManager, notifications) is **not** covered by unit tests — it
 must be checked on a device/emulator.
 
+`.github/workflows/tests.yml` runs these, a build, and the Python tests on every pull
+request and push to `main`.
+
 ## ⚠️ Toolchain gotcha: Kotlin version is owned by AGP
 
 This project uses **AGP's built-in Kotlin** (no `org.jetbrains.kotlin.android`
@@ -148,8 +151,9 @@ makes it eligible for a daily alert when it's commemorated.
 - `FollowAlertWorker` — loads today's `OrthoDay`, matches follows, and posts **one**
   alert listing them (channel `followed_days`). Scheduled by `Reminders` at the
   daily-notification time, but **independent of the daily-notification toggle**.
-  Seen firing on an API 36 emulator (2026-12-30), but not covered by unit tests
-  (WorkManager + notifications), so check changes on a device.
+  Tapping it opens the saint; with several, each has a button. It has its own
+  notification group, because Android 16 otherwise bundles it with the daily one, and
+  tapping a bundle only opens the app. Not covered by unit tests, so check on a device.
   Uses the app's calendar. Orthocal labels a Julian day with its Julian date, so the
   catalog's feast days match on both calendars.
 
@@ -177,15 +181,18 @@ makes it eligible for a daily alert when it's commemorated.
   `HourText` provider; `showFollowAlert` lists followed items commemorated today).
   Owns three channels: `daily_calendar`, `prayer_hours`, and `followed_days`.
 - `Reminders` — every reminder's on/off setting, time and schedule. Three kinds
-  (`DAILY`, `FOLLOW`, `HOURS`) and six chained WorkManager jobs (`ReminderJob`, one
-  per prayer hour). **Never schedule or cancel reminder work anywhere else**: changing
-  a setting re-arms what depends on it (daily and follow share one time), each worker
-  calls `rearm(job)` for the next day, and receivers call `rearmAll()`.
-  Preference file/key and work names are saved on phones, so don't rename them.
-  Timing is WorkManager-approximate: besides Doze, Android 16 can hold a due job up to
-  31 minutes to batch it with others. To run a due one now:
-  `adb shell cmd jobscheduler run -s <package> <job id>`.
-- `BootReceiver` — on `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`, re-arms everything
+  (`DAILY`, `FOLLOW`, `HOURS`) and six chained alarms (`ReminderJob`, one per prayer
+  hour). **Never schedule or cancel reminders anywhere else**: changing a setting re-arms
+  what depends on it (daily and follow share one time), and receivers call `rearmAll()`.
+  Preference file/key and `ReminderJob` names are saved on phones, so don't rename them.
+  To the minute once the user allows exact alarms (the card in Settings asks), within a
+  10-minute window until then. Not WorkManager: Android 16 holds a due job up to 31
+  minutes to batch it with others. To see them: `adb shell dumpsys alarm`.
+- `ReminderReceiver` — an alarm went off: re-arms it for tomorrow, then shows the prayer
+  hour or starts the worker that loads the day (`DailyNotificationWorker`,
+  `FollowAlertWorker`).
+- `BootReceiver` — on `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`, and when exact alarms are
+  allowed, re-arms everything
   (as `TimeChangeReceiver` does on a clock or time zone change). **By design it does NOT
   re-arm after a user force-stop** — that deliberately kills scheduled work and we
   honor it; only reboots/updates restore.
@@ -201,9 +208,12 @@ makes it eligible for a daily alert when it's commemorated.
     `OrthoDay.celebration` adds a line only for what no card already says.
     **Any date is browsable:** a horizontal fling steps ±1 day, the toolbar calendar
     icon opens a `MaterialDatePicker`, and "Today" (hidden while on today) returns.
+    A feast or saint in the catalog is a link to its page
+    (`FollowMatcher.byCommemoration`); a line naming several opens a menu.
     Both toolbar items live in `home_menu` and stay in `MainActivity`. Home shows
-    the ordinary date on both calendars; widgets and the daily notification show the
-    Julian one when on Julian.
+    the Gregorian date, with the Julian one under it when on Julian; widgets and the
+    daily notification show only the Julian one. A saint's page gives both
+    (`JulianDate.kt`).
   - **News** — `NewsView` (`ui/news/`), a self-contained list with its own states.
     `NewsFilter.kt` (`data/`) decides what shows and in what order; pure, host-testable.
     Picked outlets and topics are remembered (`NewsRepository`); sort and time reset when
@@ -211,7 +221,7 @@ makes it eligible for a daily alert when it's commemorated.
     the outlet, not its liturgical meaning.
     Loads when the pane opens and on resume; the repository decides whether to fetch.
     Tapping an item opens the outlet's page in the browser.
-  - **Widgets** — pin-a-widget + the "edit existing widgets" list.
+  - **Widgets** — pin-a-widget (which then opens that widget's settings) + the "edit existing widgets" list.
   - **Settings** — the app's calendar (Home, the notifications, and any widget with no
     saved settings, such as one added from the app), then a switch per `ReminderKind`
     and a time button per reminder time, all bound to `Reminders` by one shared flow

@@ -1,14 +1,11 @@
 package app.patinaandpolish.simplyorthodox.notify
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
-import androidx.work.CoroutineWorker
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
-import androidx.work.workDataOf
 import app.patinaandpolish.simplyorthodox.data.Hour
-import java.time.Duration
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
@@ -23,26 +20,27 @@ enum class ReminderKind(internal val file: String, internal val onKey: String) {
 
 /**
  * One reminder that fires each day. Only prayer hours have an [hour]; the other
- * two share the daily notification's time. Work names are saved on phones too.
+ * two share the daily notification's time. Names identify queued alarms, so renaming
+ * one would leave the old alarm firing.
  */
 enum class ReminderJob(
     val kind: ReminderKind,
+    /** What versions before alarms queued it as, in WorkManager. */
     val workName: String,
-    internal val worker: Class<out CoroutineWorker>,
     val hour: Hour? = null,
 ) {
-    DAILY(ReminderKind.DAILY, "ortho_daily_notification", DailyNotificationWorker::class.java),
-    FOLLOW(ReminderKind.FOLLOW, "ortho_follow_alert", FollowAlertWorker::class.java),
-    FIRST_HOUR(ReminderKind.HOURS, "ortho_hour_FIRST", HourNotificationWorker::class.java, Hour.FIRST),
-    THIRD_HOUR(ReminderKind.HOURS, "ortho_hour_THIRD", HourNotificationWorker::class.java, Hour.THIRD),
-    SIXTH_HOUR(ReminderKind.HOURS, "ortho_hour_SIXTH", HourNotificationWorker::class.java, Hour.SIXTH),
-    NINTH_HOUR(ReminderKind.HOURS, "ortho_hour_NINTH", HourNotificationWorker::class.java, Hour.NINTH),
+    DAILY(ReminderKind.DAILY, "ortho_daily_notification"),
+    FOLLOW(ReminderKind.FOLLOW, "ortho_follow_alert"),
+    FIRST_HOUR(ReminderKind.HOURS, "ortho_hour_FIRST", Hour.FIRST),
+    THIRD_HOUR(ReminderKind.HOURS, "ortho_hour_THIRD", Hour.THIRD),
+    SIXTH_HOUR(ReminderKind.HOURS, "ortho_hour_SIXTH", Hour.SIXTH),
+    NINTH_HOUR(ReminderKind.HOURS, "ortho_hour_NINTH", Hour.NINTH),
 }
 
-/** Holds each [ReminderJob]'s next run; WorkManager in the app, a map in tests. */
+/** Holds each [ReminderJob]'s next run; alarms in the app, a map in tests. */
 interface ReminderQueue {
     /** Replaces any run already queued for [job]. */
-    fun enqueue(job: ReminderJob, delay: Duration)
+    fun enqueue(job: ReminderJob, at: ZonedDateTime)
     fun cancel(job: ReminderJob)
 }
 
@@ -50,7 +48,7 @@ interface ReminderQueue {
  * Every reminder's on/off setting, time and schedule. Changing a setting here also
  * re-arms whatever depends on it, so callers never schedule anything themselves.
  *
- * Each job runs once and its worker calls [rearm] for the next day.
+ * Each job fires once, and [ReminderReceiver] calls [rearm] for the next day.
  */
 class Reminders(
     private val prefs: (file: String) -> SharedPreferences,
@@ -88,12 +86,13 @@ class Reminders(
         val now = now()
         val today = now.with(time(job))
         val next = if (today.isAfter(now)) today else now.plusDays(1).with(time(job))
-        queue.enqueue(job, Duration.between(now, next))
+        queue.enqueue(job, next)
     }
 
     /**
      * For when queued runs are lost or wrong: a reboot, app update, or clock or time
-     * zone change. A run that is due but was held back by Doze moves to tomorrow.
+     * zone change, or exact alarms being allowed. A run that is due but was held back
+     * moves to tomorrow.
      */
     fun rearmAll() = ReminderJob.entries.forEach(::rearm)
 
@@ -107,24 +106,41 @@ class Reminders(
             val app = context.applicationContext
             return Reminders(
                 prefs = { app.getSharedPreferences(it, Context.MODE_PRIVATE) },
-                queue = WorkManagerQueue(app),
+                queue = AlarmQueue(app),
             )
         }
     }
 }
 
-private class WorkManagerQueue(private val context: Context) : ReminderQueue {
+/**
+ * Alarms rather than WorkManager, which Android 16 lets run up to 31 minutes late.
+ * They go when the user force-stops the app, and nothing restores them until a reboot,
+ * an update or a changed setting.
+ */
+private class AlarmQueue(private val context: Context) : ReminderQueue {
 
-    override fun enqueue(job: ReminderJob, delay: Duration) {
-        val request = OneTimeWorkRequest.Builder(job.worker)
-            .setInitialDelay(delay)
-            .setInputData(workDataOf(HourNotificationWorker.KEY_HOUR to job.hour?.name))
-            .build()
-        WorkManager.getInstance(context)
-            .enqueueUniqueWork(job.workName, ExistingWorkPolicy.REPLACE, request)
+    private val alarms = context.getSystemService(AlarmManager::class.java)
+
+    override fun enqueue(job: ReminderJob, at: ZonedDateTime) {
+        val millis = at.toInstant().toEpochMilli()
+        if (alarms.canScheduleExactAlarms()) {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, intent(job))
+        } else {
+            // The narrowest window Android gives without permission; Doze can still hold it.
+            alarms.setWindow(AlarmManager.RTC_WAKEUP, millis, WINDOW_MILLIS, intent(job))
+        }
     }
 
-    override fun cancel(job: ReminderJob) {
-        WorkManager.getInstance(context).cancelUniqueWork(job.workName)
+    override fun cancel(job: ReminderJob) = alarms.cancel(intent(job))
+
+    /** The action tells the jobs apart, so setting one again replaces it. */
+    private fun intent(job: ReminderJob) = PendingIntent.getBroadcast(
+        context, 0,
+        Intent(context, ReminderReceiver::class.java).setAction(job.name),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    private companion object {
+        const val WINDOW_MILLIS = 10 * 60 * 1000L
     }
 }

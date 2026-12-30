@@ -8,7 +8,7 @@ interface CatalogDao {
 
     /** Alphabetical list for a catalog; used to build the AlphabetScrollView. */
     @Query(
-        "SELECT id, name, image, alt_names FROM catalog_entries WHERE category = :category " +
+        "SELECT id, name, image, alt_names, feast_days FROM catalog_entries WHERE category = :category " +
             "ORDER BY name COLLATE NOCASE ASC"
     )
     suspend fun listByCategory(category: String): List<CatalogListItem>

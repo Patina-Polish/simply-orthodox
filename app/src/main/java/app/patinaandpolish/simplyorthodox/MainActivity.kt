@@ -1,6 +1,8 @@
 package app.patinaandpolish.simplyorthodox
 
 import android.Manifest
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
@@ -10,6 +12,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -26,6 +29,7 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.glance.appwidget.updateAll
@@ -58,6 +62,7 @@ import app.patinaandpolish.simplyorthodox.data.OrthoRepository
 import app.patinaandpolish.simplyorthodox.data.WidgetConfig
 import app.patinaandpolish.simplyorthodox.data.WidgetPreferences
 import app.patinaandpolish.simplyorthodox.data.WidgetTheme
+import app.patinaandpolish.simplyorthodox.notify.FollowMatcher
 import app.patinaandpolish.simplyorthodox.notify.ReminderJob
 import app.patinaandpolish.simplyorthodox.notify.ReminderKind
 import app.patinaandpolish.simplyorthodox.notify.Reminders
@@ -107,8 +112,19 @@ class MainActivity : AppCompatActivity() {
     private val repository by lazy { OrthoRepository.create(this) }
 
     private val home by lazy {
-        val repository = repository // the model outlives this activity, so don't hold it
-        val factory = viewModelFactory { initializer { HomeViewModel(load = { repository.load(it) }) } }
+        // The model outlives this activity, so it mustn't hold on to it.
+        val repository = repository
+        val catalog = CatalogRepository.create(this)
+        val factory = viewModelFactory { initializer {
+            HomeViewModel(
+                load = { repository.load(it) },
+                links = { day ->
+                    withContext(Dispatchers.Default) {
+                        FollowMatcher.byCommemoration(catalog.list(CatalogCategory.SAINTS), day)
+                    }
+                },
+            )
+        } }
         ViewModelProvider(this, factory)[HomeViewModel::class.java]
     }
 
@@ -123,6 +139,7 @@ class MainActivity : AppCompatActivity() {
             reminderSwitch(kind).isChecked = granted
             if (granted) {
                 reminders.setOn(kind, true)
+                showExactAlarmsCard()
             } else {
                 Toast.makeText(this, R.string.main_notif_denied, Toast.LENGTH_LONG).show()
             }
@@ -421,6 +438,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupHome() {
         contentHome.onRetry = home::retry
         contentHome.onStep = home::step
+        contentHome.onItemClick = { CatalogDetailActivity.start(this, it.id, it.name) }
         lifecycleScope.launch {
             home.state.collect {
                 contentHome.show(it)
@@ -456,7 +474,7 @@ class MainActivity : AppCompatActivity() {
         if (manager.isRequestPinAppWidgetSupported) {
             addButton.setOnClickListener {
                 val provider = ComponentName(this, OrthoGlanceWidgetReceiver::class.java)
-                manager.requestPinAppWidget(provider, null, null)
+                manager.requestPinAppWidget(provider, null, configureAddedWidget())
             }
         } else {
             // Some launchers don't support programmatic pinning.
@@ -464,6 +482,13 @@ class MainActivity : AppCompatActivity() {
             hint.setText(R.string.main_pin_unsupported)
         }
     }
+
+    /** Opens the settings of a widget the launcher just added; it fills in which one. */
+    private fun configureAddedWidget() = PendingIntent.getActivity(
+        this, 0,
+        Intent(this, OrthoWidgetConfigureActivity::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+    )
 
     private fun populateExistingWidgets() {
         existingContainer.removeAllViews()
@@ -549,8 +574,14 @@ class MainActivity : AppCompatActivity() {
                     notificationPermission.getValue(kind).launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
                     reminders.setOn(kind, checked)
+                    showExactAlarmsCard()
                 }
             }
+        }
+        findViewById<View>(R.id.exact_alarms_button).setOnClickListener {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", packageName, null))
+            )
         }
 
         bindTimeButton(findViewById(R.id.notif_time_button), ReminderJob.DAILY) {
@@ -560,6 +591,18 @@ class MainActivity : AppCompatActivity() {
         for (job in ReminderJob.entries) {
             if (job.hour != null) hoursContainer.addView(hourRow(job, job.hour))
         }
+    }
+
+    /** Runs on resume too, as this is allowed and taken back in Android's settings. */
+    private fun showExactAlarmsCard() {
+        val allowed = getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+        findViewById<View>(R.id.exact_alarms_card).isVisible =
+            !allowed && ReminderKind.entries.any(reminders::isOn)
+
+        // Allowing it re-arms by broadcast. Taking it back only drops the alarms.
+        val prefs = getPreferences(MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_EXACT_ALARMS, false) && !allowed) reminders.rearmAll()
+        prefs.edit().putBoolean(KEY_EXACT_ALARMS, allowed).apply()
     }
 
     private fun canNotify(): Boolean =
@@ -641,6 +684,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // Rebuild the edit list each time so it reflects newly added/removed widgets.
         populateExistingWidgets()
+        showExactAlarmsCard()
         if (currentPaneId == R.id.nav_news) loadNews()
         // A follow toggled on the detail screen should show on return.
         if (currentPaneId == R.id.nav_icons) contentIcons.refresh()
@@ -649,6 +693,7 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_PANE = "pane"
+        const val KEY_EXACT_ALARMS = "exact_alarms"
         const val KEY_NEWS_SORT = "news_sort"
         const val KEY_NEWS_PERIOD = "news_period"
     }
