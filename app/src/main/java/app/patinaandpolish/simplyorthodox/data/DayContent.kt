@@ -48,6 +48,23 @@ fun OrthoDay.homeSections(): List<DaySection> = sections().sortedBy {
     }
 }
 
+/**
+ * The day as plain text to send to someone, in Home's order: [heading] is the date,
+ * [sectionTitle] a section's name, [fastText] the Fasting card's wording.
+ */
+fun OrthoDay.asText(
+    heading: String,
+    sectionTitle: (SectionKind) -> String,
+    fastText: (DayLine) -> String,
+): String {
+    val top = listOfNotNull(heading, headline, celebration).filter { it.isNotBlank() }.joinToString("\n")
+    val cards = homeSections().map {
+        val body = if (it.kind == SectionKind.FASTING) fastText(it.lines.first()) else it.stacked
+        sectionTitle(it.kind) + "\n" + body
+    }
+    return (listOf(top) + cards).joinToString("\n\n")
+}
+
 private fun OrthoDay.lines(kind: SectionKind): List<DayLine> = when (kind) {
     SectionKind.FASTING -> listOfNotNull(fastLevelDesc, fastExceptionDesc)
         .filter { it.isNotBlank() }

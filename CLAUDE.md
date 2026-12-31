@@ -92,6 +92,9 @@ notification) share the same data, caching, and formatting layers.
   credits it), in the order they're read, so don't sort them. ⚠️ `OrthocalParser` drops a
   passage whose verses have **no book**: those are Archimandrite Ephrem Lash's translations,
   which are under copyright. Don't go by the word "Composite"; some of those are King James.
+- `Coming.kt` — `coming(today, useJulian)`: the next great feast or start of a long fast, for
+  Home's "Theophany in 7 days". Uses the Hours' feast table, so it works offline. Pure,
+  host-testable.
 - `Vestment` + `OrthoDay.vestment(kind)`: the liturgical color of a day's section, each
   color with **one meaning only** (see the table in
   `docs/superpowers/specs/2026-12-28-liturgical-icon-colors-design.md`). Goes by the
@@ -238,7 +241,9 @@ makes it eligible for a daily alert when it's commemorated.
     widget and daily notification keep orthocal's wording.
     A feast or saint in the catalog is a link to its page
     (`FollowMatcher.byCommemoration`); a line naming several opens a menu.
-    Both toolbar items live in `home_menu` and stay in `MainActivity`. Home shows
+    The "What's coming" line shows only on today. The share icon sends `OrthoDay.asText`,
+    which follows Home's order and wording.
+    The toolbar items live in `home_menu` and stay in `MainActivity`. Home shows
     the Gregorian date, with the Julian one under it when on Julian (`dateHeading`, shared with the Hours); widgets and the
     daily notification show only the Julian one. A saint's page gives both
     (`JulianDate.kt`).

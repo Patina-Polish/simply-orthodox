@@ -6,6 +6,7 @@ import app.patinaandpolish.simplyorthodox.data.Food
 import app.patinaandpolish.simplyorthodox.data.OrthoDay
 import app.patinaandpolish.simplyorthodox.data.Reading
 import app.patinaandpolish.simplyorthodox.data.SectionKind
+import app.patinaandpolish.simplyorthodox.data.asText
 import app.patinaandpolish.simplyorthodox.data.celebration
 import app.patinaandpolish.simplyorthodox.data.headline
 import app.patinaandpolish.simplyorthodox.data.homeSections
@@ -45,6 +46,30 @@ class DayContentTest {
         assertEquals("Jun 18, 2026 — Martyr Leontius and Companions", titleFor(DateStyle.MEDIUM))
         assertEquals("18/06/26 — Martyr Leontius and Companions", titleFor(DateStyle.SHORT))
         assertEquals("Martyr Leontius and Companions", titleFor(DateStyle.NONE))
+    }
+
+    @Test
+    fun sharedText_hasEverySectionInHomesOrder() {
+        val text = sampleDay().asText("Thursday, June 18, 2026", { it.name }, { "Avoid: meat" })
+        assertEquals(
+            """
+            Thursday, June 18, 2026
+            3rd week after Pentecost
+            Martyr Leontius and Companions
+
+            SAINTS
+            • Martyr Leontius
+            • Venerable Leonty of Optina
+
+            FASTING
+            Avoid: meat
+
+            READINGS
+            Epistle: Romans 8.22-27
+            Gospel: Matthew 10.23-31
+            """.trimIndent(),
+            text,
+        )
     }
 
     @Test

@@ -1,5 +1,6 @@
 package app.patinaandpolish.simplyorthodox
 
+import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -26,6 +27,8 @@ import app.patinaandpolish.simplyorthodox.data.catalog.CatalogRepository
 import app.patinaandpolish.simplyorthodox.ui.catalog.AlphabetScrollView
 import app.patinaandpolish.simplyorthodox.ui.catalog.CatalogDetailActivity
 import app.patinaandpolish.simplyorthodox.ui.catalog.CatalogPane
+import app.patinaandpolish.simplyorthodox.ui.dateHeading
+import app.patinaandpolish.simplyorthodox.ui.fastText
 import app.patinaandpolish.simplyorthodox.ui.home.HomeView
 import app.patinaandpolish.simplyorthodox.ui.hours.HoursActivity
 import app.patinaandpolish.simplyorthodox.ui.home.HomeViewModel
@@ -36,6 +39,8 @@ import app.patinaandpolish.simplyorthodox.ui.reading.ReadingActivity
 import app.patinaandpolish.simplyorthodox.ui.settings.SettingsPane
 import app.patinaandpolish.simplyorthodox.ui.widgets.WidgetsPane
 import app.patinaandpolish.simplyorthodox.data.OrthoRepository
+import app.patinaandpolish.simplyorthodox.data.asText
+import app.patinaandpolish.simplyorthodox.data.coming
 import app.patinaandpolish.simplyorthodox.notify.FollowMatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -124,7 +129,7 @@ class MainActivity : AppCompatActivity() {
         WidgetsPane(this)
         SettingsPane(this, onCalendarChange = { home.retry() }) // the same date, on the other calendar
         panes = mapOf(
-            R.id.nav_home to Pane(contentHome),
+            R.id.nav_home to Pane(contentHome, ::showComing),
             R.id.nav_news to Pane(contentNews, news::load),
             R.id.nav_widgets to Pane(findViewById(R.id.content_widgets)),
             R.id.nav_icons to Pane(contentIcons, CatalogPane(this, contentIcons, CatalogCategory.ICONS)::show),
@@ -261,6 +266,7 @@ class MainActivity : AppCompatActivity() {
     override fun onPrepareOptionsMenu(menu: android.view.Menu): Boolean {
         val onHome = currentPaneId == R.id.nav_home
         menu.findItem(R.id.action_month)?.isVisible = onHome
+        menu.findItem(R.id.action_share)?.isVisible = onHome && home.state.value.day != null
         menu.findItem(R.id.action_search)?.isVisible = catalogPane() != null
         // "Today" only makes sense on Home and when not already showing today.
         menu.findItem(R.id.action_today)?.isVisible = onHome && home.state.value.date != LocalDate.now()
@@ -270,6 +276,7 @@ class MainActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean =
         when (item.itemId) {
             R.id.action_month -> { chooseDay.launch(MonthActivity.intent(this, home.state.value.date)); true }
+            R.id.action_share -> { shareDay(); true }
             R.id.action_today -> { home.show(LocalDate.now()); true }
             else -> super.onOptionsItemSelected(item)
         }
@@ -284,10 +291,28 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             home.state.collect {
                 contentHome.show(it, repository.useJulian)
+                showComing()
                 // "Today" depends on the date. Elsewhere this would close an open search.
                 if (currentPaneId == R.id.nav_home) invalidateOptionsMenu()
             }
         }
+    }
+
+    /** Only for today, which may have changed since the app was last open. */
+    private fun showComing() {
+        val today = LocalDate.now()
+        contentHome.showComing(if (home.state.value.date == today) coming(today, repository.useJulian) else null)
+    }
+
+    private fun shareDay() {
+        val (date, day) = home.state.value
+        val text = day?.asText(
+            heading = dateHeading(date, repository.useJulian),
+            sectionTitle = { getString(it.title) },
+            fastText = { fastText(it) },
+        ) ?: return
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        startActivity(Intent.createChooser(send, null))
     }
 
     override fun onResume() {
