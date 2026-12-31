@@ -15,6 +15,8 @@ data class Saint(val set: String, val name: String)
 
 /** Which texts an Hour uses, by name. A set "x" is the texts "trop.x" and "kont.x" in hours.txt. */
 data class HourPlan(
+    val hour: Hour,
+    val weekday: DayOfWeek,
     val form: HourForm,
     /** One or two sets; none in the Lenten and Paschal forms, whose hymns are fixed. */
     val troparia: List<String>,
@@ -203,6 +205,8 @@ fun hourPlan(hour: Hour, date: LocalDate, useJulian: Boolean, day: OrthoDay?): H
         saint: Saint? = null,
         saintMissing: Boolean = false,
     ) = HourPlan(
+        hour = hour,
+        weekday = date.dayOfWeek,
         form = form,
         troparia = sets,
         kontakion = if (early) sets else sets.reversed(),

@@ -5,6 +5,7 @@ import app.patinaandpolish.simplyorthodox.data.NewsParser
 import app.patinaandpolish.simplyorthodox.data.NewsRepository
 import java.io.IOException
 import java.time.Instant
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -42,7 +43,9 @@ class NewsRepositoryTest {
                    "published":"2026-12-23T01:33:01Z","excerpt":"Text"}]}
     """.trimIndent()
 
-    private fun loadedTitle() = repository.load().items.single().title
+    private fun load() = runBlocking { repository.load() }
+
+    private fun loadedTitle() = load().items.single().title
 
     @Test
     fun parsesFeedAndSourceNames() {
@@ -107,7 +110,7 @@ class NewsRepositoryTest {
     /** They're read as the app opens, so they can't share the big file the news is in. */
     @Test
     fun keepsChoicesApartFromTheNews() {
-        repository.load()
+        load()
         repository.selectedSources = setOf("oca")
         repository.selectedTopics = setOf("theology")
         assertEquals(setOf("news_json", "news_checked_at"), store.map.keys)
@@ -144,7 +147,7 @@ class NewsRepositoryTest {
 
     @Test
     fun servesCacheWithinTwoHours() {
-        repository.load()
+        load()
         clock += TWO_HOURS - 60_000
         assertEquals("First", loadedTitle())
         assertEquals(1, fetches)
@@ -152,7 +155,7 @@ class NewsRepositoryTest {
 
     @Test
     fun refetchesAfterTwoHours() {
-        repository.load()
+        load()
         clock += TWO_HOURS
         response = { feed("Second") }
         assertEquals("Second", loadedTitle())
@@ -161,15 +164,15 @@ class NewsRepositoryTest {
 
     @Test
     fun refetchesWhenClockMovedBack() {
-        repository.load()
+        load()
         clock -= 60_000
-        repository.load()
+        load()
         assertEquals(2, fetches)
     }
 
     @Test
     fun fallsBackToCacheOffline() {
-        repository.load()
+        load()
         clock += TWO_HOURS
         response = { throw IOException("offline") }
         assertEquals("First", loadedTitle())
@@ -179,7 +182,7 @@ class NewsRepositoryTest {
 
     @Test
     fun badResponseDoesNotReplaceCache() {
-        repository.load()
+        load()
         clock += TWO_HOURS
         response = { "<html>" }
         assertEquals("First", loadedTitle())
@@ -189,7 +192,7 @@ class NewsRepositoryTest {
     @Test
     fun throwsWhenOfflineWithNoCache() {
         response = { throw IOException("offline") }
-        assertThrows(IOException::class.java) { repository.load() }
+        assertThrows(IOException::class.java) { load() }
     }
 
     @Test
@@ -202,10 +205,10 @@ class NewsRepositoryTest {
 
     @Test
     fun savedCopyIsReadableWithoutFetching() {
-        assertNull(repository.saved())
-        repository.load()
+        assertNull(runBlocking { repository.saved() })
+        load()
         clock += TWO_HOURS // expired, but still worth showing while a refresh runs
-        assertEquals("First", repository.saved()?.items?.single()?.title)
+        assertEquals("First", runBlocking { repository.saved() }?.items?.single()?.title)
         assertEquals(1, fetches)
     }
 

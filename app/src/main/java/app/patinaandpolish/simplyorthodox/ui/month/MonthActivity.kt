@@ -14,11 +14,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.AttrRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
@@ -34,6 +31,7 @@ import app.patinaandpolish.simplyorthodox.data.fastKind
 import app.patinaandpolish.simplyorthodox.data.greatFeast
 import app.patinaandpolish.simplyorthodox.ui.fastText
 import app.patinaandpolish.simplyorthodox.ui.ruleLines
+import app.patinaandpolish.simplyorthodox.ui.padForSystemBars
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDate
@@ -77,7 +75,7 @@ class MonthActivity : AppCompatActivity() {
         findViewById<View>(R.id.month_retry).setOnClickListener { model.retry() }
         findViewById<View>(R.id.month_julian).isVisible = OrthoRepository.create(this).useJulian
         listenToPicker() // one left open through a rotation
-        applyEdgeToEdgeInsets()
+        padForSystemBars(findViewById(R.id.month_appbar), findViewById(R.id.month_scroll))
         lifecycleScope.launch { model.state.collect(::show) }
     }
 
@@ -227,18 +225,6 @@ class MonthActivity : AppCompatActivity() {
     private fun listenToPicker() {
         val picker = supportFragmentManager.findFragmentByTag(PICKER) as? MaterialDatePicker<Long>
         picker?.addOnPositiveButtonClickListener { choose(LocalDate.ofEpochDay(Math.floorDiv(it, dayMillis))) }
-    }
-
-    /** targetSdk 36 forces edge-to-edge; pad the app bar (top) and content (bottom). */
-    private fun applyEdgeToEdgeInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.month_appbar)) { v, insets ->
-            v.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top)
-            insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.month_scroll)) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
-            insets
-        }
     }
 
     companion object {

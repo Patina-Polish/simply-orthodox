@@ -80,7 +80,8 @@ notification) share the same data, caching, and formatting layers.
   Only successful, parseable responses are cached, so failures retry.
 - `DayContent.kt` — `OrthoDay.title(style)` and `OrthoDay.sections()`: what a day has to
   show, shared by the widget, Home and the daily notification. Sections keep their
-  items as separate lines, and each renderer picks `stacked` or `oneLine`.
+  items as separate lines (`DayLine`), each with the reading or fast it's about. Renderers
+  pick `stacked` or `oneLine`, or draw the lines themselves; they don't go back to the day.
   `SectionKind` owns each section's name and icon. Pure, host-testable.
 - `Fasting.kt` — `OrthoDay.fastRule()`: what the day's fast avoids and allows, only when
   orthocal's list, level and wording all agree. Otherwise null, and the UI shows orthocal's
@@ -110,7 +111,7 @@ notification) share the same data, caching, and formatting layers.
 - `Hour` — enum of the four canonical prayer hours (`FIRST`/`THIRD`/`SIXTH`/`NINTH`),
   each with a default time, its name and the verse its reminder shows.
 - `Hours.kt` — the rules for **what to pray when**: `hourPlan(hour, date, useJulian, day)`
-  names the texts an Hour uses. Pure, host-testable. Everything but the saint is worked
+  names the texts an Hour uses, and is all `HourText.blocks(plan)` needs. Pure, host-testable. Everything but the saint is worked
   out from the date, so it works offline. The table is in
   `docs/superpowers/specs/2026-12-30-prayer-hours-design.md`. `saintOf` reads the kind of
   saint from orthocal's wording. When that is unclear it returns null and the day gets the
@@ -185,12 +186,12 @@ makes it eligible for a daily alert when it's commemorated.
   the finger. `search(query)` filters by name and other names (`matching`, ignores accents and titles such as "saint"); the toolbar
   search field in `MainActivity.setupSearch` drives it. Owning its children means the two pane instances
   (Icons, Saints) coexist without view-id collisions. Lazy-loaded on first reveal
-  by `MainActivity.loadCatalog`. Rows have **no star**: a row tap opens the item,
-  a **long-press** raises a one-item favorites popup (`MainActivity.showFavoriteMenu`).
+  by `CatalogPane.show`. Rows have **no star**: a row tap opens the item,
+  a **long-press** raises a one-item favorites popup (`CatalogPane.showFavoriteMenu`).
   **Favorited items float to the top** — the adapter keeps the alphabetical base
   and applies a *stable* favorites-first sort (`resort()`), so each group stays
   A→Z. `isFollowed` supplies order; `refresh()` re-sorts on return from detail
-  (`MainActivity.onResume`).
+  (`CatalogPane.show`).
 - `CatalogDetailActivity` — opened on item tap: image, feast days, text, the linked
   saints or icons (each opens its own page), and credits. The **orans**
   (`ic_orans_praying`) stands in while an image loads or if it can't. A toolbar **star**
@@ -207,7 +208,8 @@ makes it eligible for a daily alert when it's commemorated.
   what depends on it (daily and follow share one time), and receivers call `rearmAll()`.
   Preference file/key and `ReminderJob` names are saved on phones, so don't rename them.
   To the minute once the user allows exact alarms (the card in Settings asks), within a
-  10-minute window until then. Not WorkManager: Android 16 holds a due job up to 31
+  10-minute window until then. `needExactAlarms()` says whether to show that card, and
+  re-arms if the user took them back. Not WorkManager: Android 16 holds a due job up to 31
   minutes to batch it with others. To see them: `adb shell dumpsys alarm`.
 - `ReminderReceiver` — an alarm went off: re-arms it for tomorrow, then shows the prayer
   hour or starts the worker that loads the day (`DailyNotificationWorker`,
@@ -221,7 +223,10 @@ makes it eligible for a daily alert when it's commemorated.
 ### App UI
 - `MainActivity` — a `DrawerLayout` shell (hamburger via `ActionBarDrawerToggle`)
   with six swappable panes toggled by visibility (`showPane`), not fragments —
-  Home, News, Widgets, Icons, Saints, Settings (the catalog panes are described above):
+  Home, News, Widgets, Icons, Saints, Settings (the catalog panes are described above).
+  It holds only the drawer, toolbar and Home's wiring. Each other pane has a `…Pane` class
+  that sets itself up in `onCreate`. **Put a pane's behavior there, not in `MainActivity`.**
+  A new pane needs an entry in `setupPanes`, a view and a drawer item:
   - **Home** — `HomeView` + `HomeViewModel` (`ui/home/`). The model owns the shown date
     and its load: a new date cancels the previous load, and the date survives rotation.
     The view shows the date small, the day's name (`OrthoDay.headline`), then
@@ -229,12 +234,12 @@ makes it eligible for a daily alert when it's commemorated.
     `OrthoDay.celebration` adds a line only for what no card already says.
     **Any date is browsable:** a horizontal fling steps ±1 day, the toolbar calendar
     icon opens the month view, and "Today" (hidden while on today) returns.
-    The Fasting card shows `fastText` (`ui/FastText.kt`), shared with the month view; the
+    The Fasting card shows its line's `fastText` (`ui/FastText.kt`), shared with the month view; the
     widget and daily notification keep orthocal's wording.
     A feast or saint in the catalog is a link to its page
     (`FollowMatcher.byCommemoration`); a line naming several opens a menu.
     Both toolbar items live in `home_menu` and stay in `MainActivity`. Home shows
-    the Gregorian date, with the Julian one under it when on Julian; widgets and the
+    the Gregorian date, with the Julian one under it when on Julian (`dateHeading`, shared with the Hours); widgets and the
     daily notification show only the Julian one. A saint's page gives both
     (`JulianDate.kt`).
   - **News** — `NewsView` (`ui/news/`), a self-contained list with its own states.
@@ -242,10 +247,10 @@ makes it eligible for a daily alert when it's commemorated.
     Picked outlets and topics are remembered (`NewsRepository`); sort and time reset when
     the app reopens. Posts with no topic are filtered as `UNLABELED`. Here a color means
     the outlet, not its liturgical meaning.
-    Loads when the pane opens and on resume; the repository decides whether to fetch.
+    `NewsPane` loads when the pane opens and on resume; the repository decides whether to fetch.
     Tapping an item opens the outlet's page in the browser.
-  - **Widgets** — pin-a-widget (which then opens that widget's settings) + the "edit existing widgets" list.
-  - **Settings** — the app's calendar (Home, the notifications, and any widget with no
+  - **Widgets** — `WidgetsPane` (`ui/widgets/`): pin-a-widget (which then opens that widget's settings) + the "edit existing widgets" list.
+  - **Settings** — `SettingsPane` (`ui/settings/`): the app's calendar (Home, the notifications, and any widget with no
     saved settings, such as one added from the app), then a switch per `ReminderKind`
     and a time button per reminder time, all bound to `Reminders` by one shared flow
     (which requests POST_NOTIFICATIONS). Hour rows are built at runtime from
@@ -311,9 +316,10 @@ A GitHub Action runs `news/build.py` every 2 hours. It fetches the RSS/Atom feed
   targetSdk 36 edge-to-edge is forced; `fitsSystemWindows` on the `DrawerLayout`
   installs its own inset listener that *consumes* the insets, so child
   `OnApplyWindowInsetsListener`s never fire and content draws under the status bar.
-  Instead `applyEdgeToEdgeInsets()` pads the app bar (top) and content (bottom), and
+  Instead `applyEdgeToEdgeInsets()` pads the app bar (top) and content (bottom), both at
+  the sides too (landscape bars and the camera cutout), and
   pads the `NavigationView` header manually — `NavigationView` only insets its menu
-  items, not the header.
+  items, not the header. Every other page calls `padForSystemBars` (`ui/Insets.kt`).
 
 ## Examples
 

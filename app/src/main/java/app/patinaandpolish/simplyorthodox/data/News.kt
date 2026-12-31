@@ -3,6 +3,8 @@ package app.patinaandpolish.simplyorthodox.data
 import android.content.Context
 import java.time.Instant
 import java.time.format.DateTimeParseException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -97,7 +99,8 @@ object NewsParser {
 
 /**
  * Loads the news file, checking for a new one at most every two hours. The app
- * reads only this file and never the outlets themselves; see CLAUDE.md.
+ * reads only this file and never the outlets themselves; see CLAUDE.md. Safe to call
+ * from any thread.
  */
 // ponytail: no in-memory layer, the file is well under 1 MB and only parsed when the pane opens.
 class NewsRepository(
@@ -121,12 +124,16 @@ class NewsRepository(
         choices.getString(key).orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
 
     /** The saved copy, however old, or null. Lets the UI show something before [load]. */
-    fun saved(): NewsFeed? =
+    suspend fun saved(): NewsFeed? = withContext(Dispatchers.IO) { readSaved() }
+
+    private fun readSaved(): NewsFeed? =
         store.getString(KEY_JSON)?.let { runCatching { NewsParser.parse(it) }.getOrNull() }
 
-    /** Blocking. Falls back to the saved copy; throws only if there is nothing to show. */
-    fun load(): NewsFeed {
-        val saved = saved()
+    /** Falls back to the saved copy; throws only if there is nothing to show. */
+    suspend fun load(): NewsFeed = withContext(Dispatchers.IO) { loadBlocking() }
+
+    private fun loadBlocking(): NewsFeed {
+        val saved = readSaved()
         val age = now() - (store.getString(KEY_CHECKED_AT)?.toLongOrNull() ?: 0L)
         // A negative age means the clock moved back, so the saved time means nothing.
         if (saved != null && age in 0 until MAX_AGE_MILLIS) return saved

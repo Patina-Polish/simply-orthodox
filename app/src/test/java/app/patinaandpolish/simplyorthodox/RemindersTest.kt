@@ -33,6 +33,7 @@ class RemindersTest {
         override fun cancel(job: ReminderJob) {
             queued.remove(job)
         }
+        override var exact = false
     }
 
     private val files = mutableMapOf<String, FakePrefs>()
@@ -156,6 +157,31 @@ class RemindersTest {
         reminders.setOn(ReminderKind.DAILY, true)
 
         assertEquals("07:00", queuedTimes()[DAILY])
+    }
+
+    @Test
+    fun asksForExactAlarmsOnlyWhenAReminderNeedsThem() {
+        assertFalse(reminders.needExactAlarms())
+        reminders.setOn(ReminderKind.DAILY, true)
+        assertTrue(reminders.needExactAlarms())
+        queue.exact = true
+        assertFalse(reminders.needExactAlarms())
+    }
+
+    @Test
+    fun takingExactAlarmsBackQueuesTheRemindersAgain() {
+        reminders.setOn(ReminderKind.DAILY, true)
+        queue.exact = true
+        reminders.needExactAlarms()
+
+        queue.exact = false
+        queued.clear() // Android drops them
+        reminders.needExactAlarms()
+        assertEquals(setOf(DAILY), queued.keys)
+
+        queued.clear()
+        reminders.needExactAlarms() // already handled
+        assertTrue(queued.isEmpty())
     }
 
     /** These names are on people's phones; changing one silently resets a setting. */

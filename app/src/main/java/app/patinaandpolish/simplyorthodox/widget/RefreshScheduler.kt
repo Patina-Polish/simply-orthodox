@@ -11,8 +11,7 @@ import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 /**
- * Schedules widget refreshes via WorkManager. Two jobs cover the cases the
- * 3-hour system update can't:
+ * Schedules widget refreshes via WorkManager, in two jobs:
  *
  *  - **Daily refresh**: fires shortly after local midnight so the new day's
  *    data appears promptly. Because it carries a network constraint, if the
@@ -25,7 +24,6 @@ object RefreshScheduler {
 
     private const val DAILY_WORK = "ortho_daily_refresh"
     private const val RETRY_WORK = "ortho_retry_refresh"
-    private const val NOW_WORK = "ortho_refresh_now"
 
     /** A minute past midnight, so the local date has definitely rolled over. */
     private const val MIDNIGHT_BUFFER_MS = 60_000L
@@ -38,19 +36,6 @@ object RefreshScheduler {
             .build()
         WorkManager.getInstance(context)
             .enqueueUniqueWork(DAILY_WORK, ExistingWorkPolicy.REPLACE, request)
-    }
-
-    /**
-     * Refreshes the widgets right now (no constraints). Used after a config
-     * change: WorkManager guarantees it runs even though the settings activity
-     * is finishing and the app is heading to the background.
-     */
-    fun refreshNow(context: Context) {
-        val request = OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
-            .setInputData(workDataOf(WidgetRefreshWorker.KEY_DAILY to false))
-            .build()
-        WorkManager.getInstance(context)
-            .enqueueUniqueWork(NOW_WORK, ExistingWorkPolicy.REPLACE, request)
     }
 
     fun scheduleRetryOnConnectivity(context: Context) {

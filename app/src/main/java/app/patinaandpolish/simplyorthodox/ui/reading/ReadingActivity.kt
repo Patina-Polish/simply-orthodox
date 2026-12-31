@@ -13,10 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.color.MaterialColors
@@ -26,6 +23,7 @@ import app.patinaandpolish.simplyorthodox.data.OrthoRepository
 import app.patinaandpolish.simplyorthodox.data.Reading
 import app.patinaandpolish.simplyorthodox.data.label
 import app.patinaandpolish.simplyorthodox.data.paragraphs
+import app.patinaandpolish.simplyorthodox.ui.padForSystemBars
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -41,7 +39,7 @@ class ReadingActivity : AppCompatActivity() {
         setContentView(R.layout.activity_reading)
         findViewById<MaterialToolbar>(R.id.reading_toolbar).setNavigationOnClickListener { finish() }
         findViewById<View>(R.id.reading_retry).setOnClickListener { load() }
-        applyEdgeToEdgeInsets()
+        padForSystemBars(findViewById(R.id.reading_appbar), findViewById(R.id.reading_scroll))
         load()
     }
 
@@ -82,18 +80,6 @@ class ReadingActivity : AppCompatActivity() {
                 setSpan(span, start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             append(verse.text)
-        }
-    }
-
-    /** targetSdk 36 forces edge-to-edge; pad the app bar (top) and content (bottom). */
-    private fun applyEdgeToEdgeInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.reading_appbar)) { v, insets ->
-            v.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top)
-            insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.reading_scroll)) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
-            insets
         }
     }
 

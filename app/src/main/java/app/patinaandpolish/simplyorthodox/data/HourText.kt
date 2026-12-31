@@ -2,7 +2,6 @@ package app.patinaandpolish.simplyorthodox.data
 
 import android.content.Context
 import java.time.DayOfWeek
-import java.time.LocalDate
 
 /**
  * The words of the Hours, from `assets/hours.txt`. Each text follows a `[key]` line, or
@@ -64,9 +63,9 @@ private val PSALMS = mapOf(
     Hour.NINTH to listOf(83, 84, 85),
 )
 
-/** The whole of [hour] on [date], in order, as [plan] says to pray it. */
-fun HourText.blocks(hour: Hour, plan: HourPlan, date: LocalDate): List<HourBlock> = buildList {
-    val name = hour.name.lowercase()
+/** The whole of the Hour, in order, as [plan] says to pray it. */
+fun HourText.blocks(plan: HourPlan): List<HourBlock> = buildList {
+    val name = plan.hour.name.lowercase()
 
     fun heading(text: String) = add(HourBlock(BlockKind.HEADING, text))
     fun say(key: String) {
@@ -105,7 +104,7 @@ fun HourText.blocks(hour: Hour, plan: HourPlan, date: LocalDate): List<HourBlock
     }
     say("trisagion")
     say("come-worship")
-    for (psalm in PSALMS.getValue(hour)) section("Psalm $psalm", "psalm.$psalm")
+    for (psalm in PSALMS.getValue(plan.hour)) section("Psalm $psalm", "psalm.$psalm")
     say("alleluia")
 
     val troparia = if (lenten) listOf("lent.verses.$name") else plan.troparia.map { "trop.$it" }.filter { it in keys }
@@ -126,8 +125,8 @@ fun HourText.blocks(hour: Hour, plan: HourPlan, date: LocalDate): List<HourBlock
     say(
         when {
             !lenten -> plan.kontakion.map { "kont.$it" }.first { it in keys }
-            hour != Hour.FIRST -> "lent.kontakia.$name"
-            date.dayOfWeek == DayOfWeek.WEDNESDAY || date.dayOfWeek == DayOfWeek.FRIDAY -> "lent.kontakia.first.wf"
+            plan.hour != Hour.FIRST -> "lent.kontakia.$name"
+            plan.weekday == DayOfWeek.WEDNESDAY || plan.weekday == DayOfWeek.FRIDAY -> "lent.kontakia.first.wf"
             else -> "lent.kontakia.first.mtt"
         }
     )
