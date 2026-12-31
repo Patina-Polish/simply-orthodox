@@ -302,8 +302,10 @@ A GitHub Action runs `news/build.py` every 2 hours. It fetches the RSS/Atom feed
   Reading config before `provideContent` captures stale values, so setting changes
   wouldn't appear on refresh. Glance also keeps a composition alive for a while after
   a render, and updates in that time don't re-run `provideGlance`. So `save` bumps a
-  Compose state that `load` reads, and the day reloads when the calendar changes. To
-  check: save two different settings in a row, within a few seconds.
+  Compose state that `load` reads, and the day reloads when the calendar changes or
+  `reloadDay()` is called, which a refresh or a tap must do before updating. To check: save
+  two different settings in a row, within a few seconds; and go offline, tap the widget,
+  then reconnect.
 - **Refresh-on-save is in-process, not WorkManager.** `OrthoWidgetConfigureActivity`
   renders via `lifecycleScope` + `updateAll(...)` and only calls `finish()` after
   the render is pushed (with a timeout guard). This is what makes saves feel
