@@ -10,10 +10,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import coil.load
 import com.google.android.material.appbar.MaterialToolbar
@@ -26,6 +23,7 @@ import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogRepository
 import app.patinaandpolish.simplyorthodox.data.catalog.IMAGE_BASE_URL
 import app.patinaandpolish.simplyorthodox.data.nextGregorianDate
+import app.patinaandpolish.simplyorthodox.ui.padForSystemBars
 import kotlinx.coroutines.launch
 import java.time.MonthDay
 import java.time.format.DateTimeFormatter
@@ -53,7 +51,7 @@ class CatalogDetailActivity : AppCompatActivity() {
         toolbar.inflateMenu(R.menu.catalog_detail_menu)
         toolbar.setOnMenuItemClickListener(::onMenuItem)
         followMenuItem = toolbar.menu.findItem(R.id.action_follow)
-        applyEdgeToEdgeInsets()
+        padForSystemBars(findViewById(R.id.detail_appbar), findViewById(R.id.detail_scroll))
 
         lifecycleScope.launch {
             val detail = CatalogRepository.create(this@CatalogDetailActivity).detail(itemId)
@@ -150,18 +148,6 @@ class CatalogDetailActivity : AppCompatActivity() {
         if (!OrthoRepository.create(this).useJulian) return feasts.joinToString(" · ") { it.format(format) }
         return feasts.joinToString("\n") {
             getString(R.string.catalog_feast_day_julian, it.format(format), it.nextGregorianDate().format(format))
-        }
-    }
-
-    /** targetSdk 36 forces edge-to-edge; pad the app bar (top) and content (bottom). */
-    private fun applyEdgeToEdgeInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.detail_appbar)) { v, insets ->
-            v.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top)
-            insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.detail_scroll)) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
-            insets
         }
     }
 

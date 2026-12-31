@@ -9,11 +9,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
@@ -30,13 +27,12 @@ import app.patinaandpolish.simplyorthodox.data.OrthoRepository
 import app.patinaandpolish.simplyorthodox.data.blocks
 import app.patinaandpolish.simplyorthodox.data.headline
 import app.patinaandpolish.simplyorthodox.data.hourPlan
-import app.patinaandpolish.simplyorthodox.data.julianDate
 import app.patinaandpolish.simplyorthodox.notify.Reminders
+import app.patinaandpolish.simplyorthodox.ui.dateHeading
+import app.patinaandpolish.simplyorthodox.ui.padForSystemBars
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /**
  * Today's four Hours, one to a tab. The text ships with the app and shows at once; when the
@@ -59,7 +55,7 @@ class HoursActivity : AppCompatActivity() {
     private var loading: Job? = null
 
     /** What's on screen, so it's only redrawn when it changes. */
-    private var shown: Triple<Hour, LocalDate, HourPlan>? = null
+    private var shown: HourPlan? = null
 
     private val hour get() = Hour.entries[tabs.selectedTabPosition]
 
@@ -73,7 +69,7 @@ class HoursActivity : AppCompatActivity() {
         section = findViewById(R.id.hours_section)
         section.setOnClickListener { showContents() }
         scroll.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, _, _, _ -> showSection() })
-        applyEdgeToEdgeInsets()
+        padForSystemBars(findViewById(R.id.hours_appbar), findViewById(R.id.hours_scroll))
 
         val name = savedInstanceState?.getString(EXTRA_HOUR) ?: intent.getStringExtra(EXTRA_HOUR)
         val start = Hour.entries.find { it.name == name } ?: Reminders.create(this).latestHour()
@@ -124,8 +120,7 @@ class HoursActivity : AppCompatActivity() {
             HourForm.ORDINARY, HourForm.HOLY_WEEK -> plan.title ?: day?.headline
         }
         findViewById<TextView>(R.id.hours_day).text = listOfNotNull(
-            date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
-            day?.julianDate(date)?.let { getString(R.string.home_julian_date, it) },
+            dateHeading(date, useJulian),
             season,
             plan.saint?.name,
         ).filter { it.isNotBlank() }.joinToString("\n")
@@ -139,12 +134,12 @@ class HoursActivity : AppCompatActivity() {
             isVisible = notes.isNotEmpty()
         }
 
-        val showing = Triple(hour, date, plan.copy(saintMissing = false))
+        val showing = plan.copy(saintMissing = false)
         if (showing == shown) return
         shown = showing
         blocks.removeAllViews()
         // ponytail: reads the 75 KB of text on the main thread the first time, a few milliseconds.
-        sections = HourText.load(this).blocks(hour, plan, date).mapNotNull { block ->
+        sections = HourText.load(this).blocks(plan).mapNotNull { block ->
             val view = view(block).also(blocks::addView)
             (block.text to view).takeIf { block.kind == BlockKind.HEADING }
         }
@@ -200,18 +195,6 @@ class HoursActivity : AppCompatActivity() {
     private fun TextView.showOrHide(value: String?) {
         text = value
         isVisible = value != null
-    }
-
-    /** targetSdk 36 forces edge-to-edge; pad the app bar (top) and content (bottom). */
-    private fun applyEdgeToEdgeInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.hours_appbar)) { v, insets ->
-            v.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top)
-            insets
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
-            insets
-        }
     }
 
     companion object {

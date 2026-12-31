@@ -8,7 +8,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.GregorianCalendar
-import java.time.LocalDate
 import java.util.Locale
 
 /** The kinds of content a day can have, in display order. */
@@ -19,15 +18,18 @@ enum class SectionKind(@param:StringRes val title: Int, @param:DrawableRes val i
     READINGS(R.string.section_readings, R.drawable.ic_section_readings),
 }
 
-/** One kind of content for a day: at least one line, one item each. */
-data class DaySection(val kind: SectionKind, val lines: List<String>) {
+/** One item of a section. The [reading] or [fast] it's about is there for more than [text] says. */
+data class DayLine(val text: String, val reading: Reading? = null, val fast: Fast? = null)
+
+/** One kind of content for a day: at least one line, one item each. Readings keep the day's order. */
+data class DaySection(val kind: SectionKind, val lines: List<DayLine>) {
 
     /** One item per line, for the widget and Home. */
     val stacked: String
-        get() = lines.joinToString("\n") { if (kind == SectionKind.SAINTS) "• $it" else it }
+        get() = lines.joinToString("\n") { if (kind == SectionKind.SAINTS) "• ${it.text}" else it.text }
 
     /** Everything on a single line, for the notification. */
-    val oneLine: String get() = lines.joinToString(" · ")
+    val oneLine: String get() = lines.joinToString(" · ") { it.text }
 }
 
 /** Everything the day has to show; kinds with nothing are left out. */
@@ -46,22 +48,22 @@ fun OrthoDay.homeSections(): List<DaySection> = sections().sortedBy {
     }
 }
 
-private fun OrthoDay.lines(kind: SectionKind): List<String> = when (kind) {
+private fun OrthoDay.lines(kind: SectionKind): List<DayLine> = when (kind) {
     SectionKind.FASTING -> listOfNotNull(fastLevelDesc, fastExceptionDesc)
         .filter { it.isNotBlank() }
         .joinToString(" — ")
-        .let { if (it.isEmpty()) emptyList() else listOf(it) }
+        .let { if (it.isEmpty()) emptyList() else listOf(DayLine(it, fast = fast)) }
 
     SectionKind.FEASTS -> {
         val level = feastLevelDescription.orEmpty()
         (listOf(SERVICES.getOrDefault(level.lowercase(), level)) + feasts)
-            .filter { it.isNotBlank() }.distinct()
+            .filter { it.isNotBlank() }.distinct().map { DayLine(it) }
     }
 
-    SectionKind.SAINTS -> saints
+    SectionKind.SAINTS -> saints.map { DayLine(it) }
 
     SectionKind.READINGS -> readings.map {
-        if (it.source.isBlank()) it.display else "${it.source}: ${it.display}"
+        DayLine(listOf(it.label, it.display).filter(String::isNotBlank).joinToString(": "), reading = it)
     }
 }
 
@@ -84,10 +86,6 @@ fun OrthoDay.title(style: DateStyle, locale: Locale = Locale.getDefault()): Stri
     val label = summaryTitle?.takeIf { it.isNotBlank() } ?: titles.firstOrNull()
     return listOfNotNull(formattedDate(style, locale), label).joinToString(" — ")
 }
-
-/** This day's Julian date, when it was loaded for [date] on the Julian calendar. */
-fun OrthoDay.julianDate(date: LocalDate, locale: Locale = Locale.getDefault()): String? =
-    if (month == date.monthValue && day == date.dayOfMonth) null else formattedDate(DateStyle.LONG, locale)
 
 /** "Monday of the " before a numbered week, but not before "2nd Sunday of Pascha". */
 private val WEEKDAY_OF_WEEK = Regex("^\\w+day of the (?=\\w+ week )", RegexOption.IGNORE_CASE)

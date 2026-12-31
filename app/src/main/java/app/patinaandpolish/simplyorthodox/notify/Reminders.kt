@@ -42,6 +42,9 @@ interface ReminderQueue {
     /** Replaces any run already queued for [job]. */
     fun enqueue(job: ReminderJob, at: ZonedDateTime)
     fun cancel(job: ReminderJob)
+
+    /** Whether the user lets runs fire to the minute. */
+    val exact: Boolean
 }
 
 /**
@@ -102,12 +105,29 @@ class Reminders(
      */
     fun rearmAll() = ReminderJob.entries.forEach(::rearm)
 
+    /**
+     * Whether to ask the user to allow exact alarms. Call this whenever they may be back from
+     * Android's settings: allowing them re-arms by broadcast, but taking them back only drops
+     * the alarms, so this re-arms them.
+     */
+    fun needExactAlarms(): Boolean {
+        val prefs = prefs(ReminderKind.DAILY.file)
+        val exact = queue.exact
+        // Never checked before counts as allowed: re-arming for nothing is harmless.
+        if (prefs.getBoolean(KEY_EXACT, true) && !exact) rearmAll()
+        prefs.edit().putBoolean(KEY_EXACT, exact).apply()
+        return !exact && ReminderKind.entries.any(::isOn)
+    }
+
     private fun timePrefs(job: ReminderJob) =
         prefs((if (job.hour == null) ReminderKind.DAILY else ReminderKind.HOURS).file)
 
     private val ReminderJob.keySuffix get() = hour?.let { "_${it.name}" }.orEmpty()
 
     companion object {
+        /** Whether exact alarms were allowed when last checked. */
+        private const val KEY_EXACT = "exact_alarms"
+
         fun create(context: Context): Reminders {
             val app = context.applicationContext
             return Reminders(
@@ -127,9 +147,11 @@ private class AlarmQueue(private val context: Context) : ReminderQueue {
 
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
+    override val exact get() = alarms.canScheduleExactAlarms()
+
     override fun enqueue(job: ReminderJob, at: ZonedDateTime) {
         val millis = at.toInstant().toEpochMilli()
-        if (alarms.canScheduleExactAlarms()) {
+        if (exact) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, intent(job))
         } else {
             // The narrowest window Android gives without permission; Doze can still hold it.

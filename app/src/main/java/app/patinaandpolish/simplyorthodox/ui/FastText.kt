@@ -2,20 +2,20 @@ package app.patinaandpolish.simplyorthodox.ui
 
 import android.content.Context
 import app.patinaandpolish.simplyorthodox.R
+import app.patinaandpolish.simplyorthodox.data.DayLine
 import app.patinaandpolish.simplyorthodox.data.FastRule
 import app.patinaandpolish.simplyorthodox.data.Food
 import app.patinaandpolish.simplyorthodox.data.OrthoDay
 import app.patinaandpolish.simplyorthodox.data.SectionKind
-import app.patinaandpolish.simplyorthodox.data.fastName
-import app.patinaandpolish.simplyorthodox.data.fastRule
 import app.patinaandpolish.simplyorthodox.data.sections
 
-/** The day's fast, and what to avoid. When the rule is unclear, orthocal's own wording. */
-fun Context.fastText(day: OrthoDay): String {
-    val rule = day.fastRule()
-        ?: return day.sections().find { it.kind == SectionKind.FASTING }?.stacked.orEmpty()
-    return (listOf(day.fastName) + ruleLines(rule)).joinToString("\n")
-}
+/** The [fastText] of the day's fast. */
+fun Context.fastText(day: OrthoDay): String =
+    day.sections().find { it.kind == SectionKind.FASTING }?.let { fastText(it.lines.first()) }.orEmpty()
+
+/** A fast's name, and what to avoid. When the rule is unclear, orthocal's own wording. */
+fun Context.fastText(line: DayLine): String =
+    line.fast?.let { (listOf(it.name) + ruleLines(it.rule)).joinToString("\n") } ?: line.text
 
 /** "Avoid: …" and "Allowed: …", or nothing when there is no fast. */
 fun Context.ruleLines(rule: FastRule): List<String> {

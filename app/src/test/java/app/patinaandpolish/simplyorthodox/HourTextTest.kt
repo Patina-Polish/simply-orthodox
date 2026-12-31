@@ -73,9 +73,9 @@ class HourTextTest {
         while (date.year <= 2046) {
             for (julian in listOf(false, true)) for (hour in Hour.entries) {
                 val plan = hourPlan(hour, date, julian, null)
-                // Only the plan and the weekday matter, so equal ones needn't be checked again.
-                if (!seen.add(Triple(hour, plan, date.dayOfWeek))) continue
-                val blocks = file.blocks(hour, plan, date)
+                // Only the plan matters, so equal ones needn't be checked again.
+                if (!seen.add(plan)) continue
+                val blocks = file.blocks(plan)
                 val at = "$date $hour julian=$julian"
                 assertTrue(at, blocks.none { it.text.isBlank() || left.containsMatchIn(it.text) })
                 if (plan.form == HourForm.ORDINARY || plan.form == HourForm.HOLY_WEEK) {
@@ -94,7 +94,7 @@ class HourTextTest {
         val plain = hourPlan(Hour.THIRD, date, false, null)
         for (set in HOUR_SETS.filter { it.startsWith("common.") }) {
             val plan = plain.copy(troparia = listOf(set), kontakion = listOf(set), saint = Saint(set, "Artemius"))
-            val text = file.blocks(Hour.THIRD, plan, date).joinToString("\n") { it.text }
+            val text = file.blocks(plan).joinToString("\n") { it.text }
             assertNull(set, Regex("""\{N}|\bN\.""").find(text))
             if (set == "common.martyr") assertTrue("Thy Martyr Artemius, O Lord" in text)
         }
@@ -173,7 +173,7 @@ class HourTextTest {
     }
 
     private fun blocks(hour: Hour, year: Int, month: Int, day: Int) = LocalDate.of(year, month, day).let {
-        file.blocks(hour, hourPlan(hour, it, false, null), it)
+        file.blocks(hourPlan(hour, it, false, null))
     }
 
     private fun List<HourBlock>.headings() = filter { it.kind == BlockKind.HEADING }.map { it.text }

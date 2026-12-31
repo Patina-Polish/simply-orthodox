@@ -44,6 +44,7 @@ class WidgetRefreshWorker(
         val days = calendars.map { useJulian -> repository.load(useJulian = useJulian) }
 
         // Re-render every widget from the (now warm) cache.
+        OrthoGlanceWidget.reloadDay()
         OrthoGlanceWidget().updateAll(context)
         return days.none { it == null }
     }

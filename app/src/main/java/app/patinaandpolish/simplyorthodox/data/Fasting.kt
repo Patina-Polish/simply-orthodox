@@ -24,6 +24,9 @@ data class FastRule(val allowed: Set<Food>) {
     val avoid: List<Food> get() = LISTED - allowed
 }
 
+/** A fast whose rule is clear, and its name. */
+data class Fast(val name: String, val rule: FastRule)
+
 /** A fast as the month view marks it: each has its own shape, so color is never the only sign. */
 enum class FastKind(@param:DrawableRes val icon: Int?, val rule: FastRule?) {
     NONE(null, FastRule(LISTED.toSet())),
@@ -78,6 +81,9 @@ val OrthoDay.fastName: String
         fastLevelDesc,
         fastExceptionDesc?.takeUnless { isAllowance(it) || it.equals("No overrides", ignoreCase = true) },
     ).joinToString(" — ")
+
+/** The day's fast, or null when [fastRule] can't tell the rule. */
+val OrthoDay.fast: Fast? get() = fastRule()?.let { Fast(fastName, it) }
 
 val OrthoDay.fastKind: FastKind
     get() = fastRule().let { rule -> FastKind.entries.find { it.rule == rule } } ?: FastKind.OTHER

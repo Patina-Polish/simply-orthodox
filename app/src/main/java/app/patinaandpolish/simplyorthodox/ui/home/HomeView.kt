@@ -25,12 +25,9 @@ import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.data.celebration
 import app.patinaandpolish.simplyorthodox.data.headline
 import app.patinaandpolish.simplyorthodox.data.homeSections
-import app.patinaandpolish.simplyorthodox.data.julianDate
-import app.patinaandpolish.simplyorthodox.data.label
 import app.patinaandpolish.simplyorthodox.data.vestment
+import app.patinaandpolish.simplyorthodox.ui.dateHeading
 import app.patinaandpolish.simplyorthodox.ui.fastText
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlin.math.abs
 
 /** The Home pane: one day's calendar content, with its own loading and error states. */
@@ -70,12 +67,9 @@ class HomeView @JvmOverloads constructor(
         findViewById<View>(R.id.home_retry_button).setOnClickListener { onRetry?.invoke() }
     }
 
-    fun show(state: HomeState) {
+    fun show(state: HomeState, useJulian: Boolean) {
         // The date shows right away: it confirms the swipe before anything loads.
-        val julian = state.day?.julianDate(state.date)?.let { context.getString(R.string.home_julian_date, it) }
-        title.text = listOfNotNull(
-            state.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), julian,
-        ).joinToString("\n")
+        title.text = context.dateHeading(state.date, useJulian)
         theme.showOrHide(state.day?.headline)
         celebration.showOrHide(state.day?.celebration)
         if (state.day != null) {
@@ -110,16 +104,17 @@ class HomeView @JvmOverloads constructor(
             day.vestment(section.kind)?.let { color(card as MaterialCardView, it) }
             card.findViewById<TextView>(R.id.section_header).setText(section.kind.title)
             val body = card.findViewById<TextView>(R.id.section_body)
-            if (section.kind == SectionKind.READINGS) {
+            if (section.lines.any { it.reading != null || it.text in links }) {
                 body.visibility = GONE
                 val list = card.findViewById<LinearLayout>(R.id.section_lines)
-                day.readings.forEachIndexed { index, reading -> list.addView(readingRow(list, reading, index)) }
-            } else if (section.lines.any { it in links }) {
-                body.visibility = GONE
-                val list = card.findViewById<LinearLayout>(R.id.section_lines)
-                for (line in section.lines) list.addView(row(list, line, links[line].orEmpty()))
+                section.lines.forEachIndexed { index, line ->
+                    list.addView(
+                        if (line.reading != null) readingRow(list, line.text, line.reading, index)
+                        else row(list, line.text, links[line.text].orEmpty())
+                    )
+                }
             } else {
-                body.text = if (section.kind == SectionKind.FASTING) context.fastText(day) else section.stacked
+                body.text = section.lines.first().takeIf { it.fast != null }?.let(context::fastText) ?: section.stacked
             }
             sections.addView(card)
         }
@@ -135,9 +130,8 @@ class HomeView @JvmOverloads constructor(
         return row
     }
 
-    /** One reading; tappable when we have its text. */
-    private fun readingRow(list: ViewGroup, reading: Reading, index: Int): View {
-        val text = listOf(reading.label, reading.display).filter { it.isNotBlank() }.joinToString(": ")
+    /** The day's reading at [index]; tappable when we have its text. */
+    private fun readingRow(list: ViewGroup, text: String, reading: Reading, index: Int): View {
         if (reading.copyrighted) {
             return line(list, R.layout.item_day_line, text + "\n" + context.getString(R.string.reading_copyrighted))
         }
