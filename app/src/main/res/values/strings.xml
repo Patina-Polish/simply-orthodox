@@ -38,6 +38,11 @@
     <string name="home_prev_day">Previous day</string>
     <string name="home_next_day">Next day</string>
     <string name="home_today">Today</string>
+    <string name="home_share">Share this day</string>
+    <!-- What's next after today, e.g. "Theophany" or "Great Lent begins". -->
+    <string name="coming_tomorrow">%1$s tomorrow</string>
+    <string name="coming_days">%1$s in %2$d days</string>
+    <string name="coming_weeks">%1$s in about %2$d weeks</string>
     <string name="home_pick_date">Pick a date</string>
 
     <string name="food_meat">meat</string>

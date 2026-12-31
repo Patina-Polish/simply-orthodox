@@ -15,6 +15,13 @@
         android:title="@string/month_title"
         app:showAsAction="always" />
 
+    <!-- Send the day as text; hidden until it has loaded. -->
+    <item
+        android:id="@+id/action_share"
+        android:icon="@drawable/ic_share"
+        android:title="@string/home_share"
+        app:showAsAction="always" />
+
     <!-- Icons and Saints only; expands into a field across the toolbar. -->
     <item
         android:id="@+id/action_search"

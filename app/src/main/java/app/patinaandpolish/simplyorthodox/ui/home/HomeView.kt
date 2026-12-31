@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.card.MaterialCardView
 import app.patinaandpolish.simplyorthodox.R
+import app.patinaandpolish.simplyorthodox.data.Coming
 import app.patinaandpolish.simplyorthodox.data.OrthoDay
 import app.patinaandpolish.simplyorthodox.data.Reading
 import app.patinaandpolish.simplyorthodox.data.SectionKind
@@ -29,6 +30,7 @@ import app.patinaandpolish.simplyorthodox.data.vestment
 import app.patinaandpolish.simplyorthodox.ui.dateHeading
 import app.patinaandpolish.simplyorthodox.ui.fastText
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** The Home pane: one day's calendar content, with its own loading and error states. */
 class HomeView @JvmOverloads constructor(
@@ -53,6 +55,7 @@ class HomeView @JvmOverloads constructor(
     private val title: TextView
     private val theme: TextView
     private val celebration: TextView
+    private val coming: TextView
     private val sections: LinearLayout
 
     init {
@@ -63,6 +66,7 @@ class HomeView @JvmOverloads constructor(
         title = findViewById(R.id.home_title)
         theme = findViewById(R.id.home_theme)
         celebration = findViewById(R.id.home_celebration)
+        coming = findViewById(R.id.home_coming)
         sections = findViewById(R.id.home_sections)
         findViewById<View>(R.id.home_retry_button).setOnClickListener { onRetry?.invoke() }
     }
@@ -81,6 +85,15 @@ class HomeView @JvmOverloads constructor(
         error.visibility = if (state.failed) VISIBLE else GONE
         loading.visibility = if (state.day == null && !state.failed) VISIBLE else GONE
     }
+
+    /** The next great feast or fast, or null to say nothing. */
+    fun showComing(next: Coming?) = coming.showOrHide(next?.let {
+        when {
+            it.days == 1 -> context.getString(R.string.coming_tomorrow, it.name)
+            it.days < 14 -> context.getString(R.string.coming_days, it.name, it.days)
+            else -> context.getString(R.string.coming_weeks, it.name, (it.days / 7f).roundToInt())
+        }
+    })
 
     private fun TextView.showOrHide(value: String?) {
         text = value

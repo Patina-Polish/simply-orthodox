@@ -53,15 +53,15 @@ fun tone(date: LocalDate): Int {
 }
 
 /** A great feast, from [from] to [to], its last day. Feasts of the Lord replace a Sunday's hymns. */
-private data class Feast<T>(val set: String, val from: T, val to: T = from, val ofLord: Boolean = false)
+internal data class Feast<T>(val set: String, val from: T, val to: T = from, val ofLord: Boolean = false)
 
-private val MOVABLE_FEASTS = listOf(
+internal val MOVABLE_FEASTS = listOf(
     Feast("palms", -7, ofLord = true),
     Feast("ascension", 39, 47, ofLord = true),
     Feast("pentecost", 49, 55, ofLord = true),
 )
 
-private val FIXED_FEASTS = listOf(
+internal val FIXED_FEASTS = listOf(
     Feast("nativity-theotokos", MonthDay.of(9, 8), MonthDay.of(9, 12)),
     Feast("cross", MonthDay.of(9, 14), MonthDay.of(9, 21), ofLord = true),
     Feast("protection", MonthDay.of(10, 1)),
