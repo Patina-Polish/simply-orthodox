@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A fast's shape and a great feast's cross. In sp, so they grow with
+     the text; the weights shrink them when both don't fit. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ImageView
+        android:id="@+id/day_fast"
+        android:layout_width="16sp"
+        android:layout_height="16sp"
+        android:layout_weight="1"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/day_feast"
+        android:layout_width="16sp"
+        android:layout_height="16sp"
+        android:layout_weight="1"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_great_feast"
+        app:tint="?attr/colorOnSurface"
+        android:visibility="gone" />
+</merge>

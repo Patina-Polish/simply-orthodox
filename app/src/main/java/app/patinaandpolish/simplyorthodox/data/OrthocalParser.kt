@@ -28,6 +28,7 @@ object OrthocalParser {
         saints = stringList(obj.optJSONArray("saints")),
         readings = readingList(obj.optJSONArray("readings")),
         feastLevel = obj.optInt("feast_level"),
+        fastAbstentions = obj.optJSONArray("fast_abstentions")?.let(::stringList),
     )
 
     private fun stringList(array: JSONArray?): List<String> {
@@ -46,15 +47,36 @@ object OrthocalParser {
         for (i in 0 until array.length()) {
             val item = array.optJSONObject(i) ?: continue
             val display = item.optStringOrNull("display") ?: continue
+            val verses = verses(item.optJSONArray("passage"))
+            // No book is how orthocal sends the composites translated by Archimandrite Ephrem
+            // Lash, whose copyright doesn't let us show them.
+            val copyrighted = verses.any { it.book.isBlank() }
             result.add(
                 Reading(
                     source = item.optString("source", ""),
                     display = display,
                     shortDisplay = item.optStringOrNull("short_display") ?: display,
+                    description = item.optString("description", ""),
+                    passage = if (copyrighted) emptyList() else verses,
+                    copyrighted = copyrighted,
                 )
             )
         }
         return result
+    }
+
+    private fun verses(array: JSONArray?): List<Verse> {
+        if (array == null) return emptyList()
+        return (0 until array.length()).map { i ->
+            val item = array.getJSONObject(i)
+            Verse(
+                book = item.optString("book", ""),
+                chapter = item.optInt("chapter"),
+                verse = item.optInt("verse"),
+                text = item.optString("content", "").trim(),
+                startsParagraph = item.optBoolean("paragraph_start"),
+            )
+        }
     }
 
     /** Like [JSONObject.optString] but returns null for missing or JSON-null values. */

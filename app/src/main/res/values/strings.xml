@@ -40,6 +40,31 @@
     <string name="home_today">Today</string>
     <string name="home_pick_date">Pick a date</string>
 
+    <string name="food_meat">meat</string>
+    <string name="food_fish">fish</string>
+    <string name="food_dairy">dairy</string>
+    <string name="food_eggs">eggs</string>
+    <string name="food_wine">wine</string>
+    <string name="food_oil">oil</string>
+    <string name="food_caviar">caviar</string>
+    <!-- %1$s is a list of foods -->
+    <string name="fast_avoid">Avoid: %1$s</string>
+    <string name="fast_allowed">Allowed: %1$s</string>
+
+    <string name="month_title">Calendar</string>
+    <string name="month_previous">Previous month</string>
+    <string name="month_next">Next month</string>
+    <string name="month_loading">Loading this month…</string>
+    <string name="month_error">Couldn\'t load the fasts and feasts. Check your connection and try again.</string>
+    <string name="month_julian">Fasts and feasts follow the Julian calendar. The days are numbered in Gregorian.</string>
+    <string name="month_no_mark">No mark: no fast</string>
+    <string name="month_other_rule">Different rule. Tap the day to see it.</string>
+    <!-- The day of the month, then the feast's name -->
+    <string name="month_feast">%1$d · %2$s</string>
+    <string name="month_great_feast">Great feast: %1$s</string>
+    <string name="month_not_loaded">Fasts not loaded</string>
+    <string name="month_source">From orthocal.info. Your parish may keep a different rule.</string>
+
     <string name="news_updated">Updated %1$s</string>
     <string name="news_meta">%1$s · %2$s</string>
     <string name="news_error">Couldn\'t load the news. Check your connection and try again.</string>
@@ -73,6 +98,9 @@
     <string name="hours_bright_week">Bright Week</string>
     <string name="hours_no_saint">Couldn\'t load today\'s saint.</string>
     <string name="hours_royal">The Royal Hours are appointed today. This is the ordinary form.</string>
+    <string name="reading_copyrighted">Text not shown: this translation is under copyright.</string>
+    <string name="reading_credit">Scripture: King James Version. Readings from orthocal.info.</string>
+    <string name="reading_septuagint">In church this reading follows the Septuagint. The King James follows the Hebrew text, so some verses may differ or be missing.</string>
     <string name="hours_credit">Prayers from G. V. Shann, Euchology (1891), transcribed by the Christian Classics Ethereal Library. Psalms from L. C. L. Brenton\'s Septuagint (1851).</string>
     <!-- A line from each Hour, as in assets/hours.txt. -->
     <string name="hour_verse_first">Order my steps according to thy word.</string>

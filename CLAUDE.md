@@ -69,7 +69,10 @@ notification) share the same data, caching, and formatting layers.
 - `OrthoRepository` — the only way to get a day: `load(date, useJulian)`. It owns
   threading and the app's calendar (`useJulian`, chosen in Settings, Gregorian until
   then; only widgets pass their own),
-  and returns null when a day can't be loaded. **Two caching layers:**
+  and returns null when a day can't be loaded. `loadMonth(month)` gets a whole Gregorian
+  month in one request, kept apart because its days lack verses and saints' lives. This
+  month and next are saved in their own file for offline, and fetched again after a week.
+  **Two caching layers:**
   1. **In-memory** parsed `OrthoDay` (process-wide singleton via `create()`), so
      repeated renders (cosmetic config changes) skip disk + JSON parse.
   2. **On-disk** `DayCache` — raw JSON per calendar for the **7 dates nearest today**
@@ -79,6 +82,15 @@ notification) share the same data, caching, and formatting layers.
   show, shared by the widget, Home and the daily notification. Sections keep their
   items as separate lines, and each renderer picks `stacked` or `oneLine`.
   `SectionKind` owns each section's name and icon. Pure, host-testable.
+- `Fasting.kt` — `OrthoDay.fastRule()`: what the day's fast avoids and allows, only when
+  orthocal's list, level and wording all agree. Otherwise null, and the UI shows orthocal's
+  wording: **never guess**. A new wording needs a row in `ALLOWED`. `fastKind` is the month
+  view's mark, `greatFeast` names its great feasts. Pure, host-testable.
+- `Passage.kt` — `Reading.label` and `Reading.paragraphs()`, for the reading page. Verses
+  come with the day (King James, asked for by name in `OrthocalApiClient` because the page
+  credits it), in the order they're read, so don't sort them. ⚠️ `OrthocalParser` drops a
+  passage whose verses have **no book**: those are Archimandrite Ephrem Lash's translations,
+  which are under copyright. Don't go by the word "Composite"; some of those are King James.
 - `Vestment` + `OrthoDay.vestment(kind)`: the liturgical color of a day's section, each
   color with **one meaning only** (see the table in
   `docs/superpowers/specs/2026-12-28-liturgical-icon-colors-design.md`). Goes by the
@@ -216,7 +228,9 @@ makes it eligible for a daily alert when it's commemorated.
     `OrthoDay.homeSections()` as cards (`item_day_section`), what's celebrated first.
     `OrthoDay.celebration` adds a line only for what no card already says.
     **Any date is browsable:** a horizontal fling steps ±1 day, the toolbar calendar
-    icon opens a `MaterialDatePicker`, and "Today" (hidden while on today) returns.
+    icon opens the month view, and "Today" (hidden while on today) returns.
+    The Fasting card shows `fastText` (`ui/FastText.kt`), shared with the month view; the
+    widget and daily notification keep orthocal's wording.
     A feast or saint in the catalog is a link to its page
     (`FollowMatcher.byCommemoration`); a line naming several opens a menu.
     Both toolbar items live in `home_menu` and stay in `MainActivity`. Home shows
@@ -236,6 +250,14 @@ makes it eligible for a daily alert when it's commemorated.
     and a time button per reminder time, all bound to `Reminders` by one shared flow
     (which requests POST_NOTIFICATIONS). Hour rows are built at runtime from
     `ReminderJob`.
+- `MonthActivity` + `MonthViewModel` (`ui/month/`) — a month's fasts and great feasts.
+  Tapping a day, or picking a distant one in its `MaterialDatePicker`, returns the date to
+  Home. Every `FastKind` has its own shape and each day a content description, so color is
+  never the only sign. Its colors are the theme's, not liturgical ones. Days stay gray until
+  loaded, so they can't pass for days without a fast.
+- `ReadingActivity` (`ui/reading/`) — the text of one reading, opened from Home by its place
+  in the day's readings. A reading marked "LXX" gets a note that the King James follows the
+  Hebrew text. A reading with no text stays a plain line on Home, and a `copyrighted` one says why.
 - `HoursActivity` (`ui/hours/`) — today's four Hours, one to a tab, opened from the menu or
   a reminder. The bar under the tabs names the section on screen and opens the table of
   contents. Shows at once without the day, then again if the day's saint changes the

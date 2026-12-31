@@ -75,6 +75,18 @@
             android:theme="@style/Theme.SimplyOrthodox" />
 
         <activity
+            android:name=".ui.reading.ReadingActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.SimplyOrthodox" />
+
+        <activity
+            android:name=".ui.month.MonthActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.SimplyOrthodox" />
+
+        <activity
             android:name=".OrthoWidgetConfigureActivity"
             android:exported="false"
             android:theme="@style/Theme.SimplyOrthodox">

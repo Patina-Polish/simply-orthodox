@@ -8,11 +8,11 @@
         android:title="@string/home_today"
         app:showAsAction="ifRoom" />
 
-    <!-- Open a calendar to pick any date. -->
+    <!-- Open the month view, to see its fasts and pick a day. -->
     <item
-        android:id="@+id/action_pick_date"
+        android:id="@+id/action_month"
         android:icon="@drawable/ic_calendar"
-        android:title="@string/home_pick_date"
+        android:title="@string/month_title"
         app:showAsAction="always" />
 
     <!-- Icons and Saints only; expands into a field across the toolbar. -->

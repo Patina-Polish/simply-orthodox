@@ -1,12 +1,25 @@
 package app.patinaandpolish.simplyorthodox.data
 
-/**
- * A single scripture reading reference for the day (e.g. an Epistle or Gospel).
- */
+/** One of the day's scripture readings, such as an Epistle or Gospel. */
 data class Reading(
     val source: String,
     val display: String,
     val shortDisplay: String,
+    /** What it's for, such as "St Basil", when a day has several of the same kind. */
+    val description: String = "",
+    /** In the order it's read, which can go back and forth between books. Empty if we can't show it. */
+    val passage: List<Verse> = emptyList(),
+    /** The text is a translation we have no permission to show, so [passage] is empty. */
+    val copyrighted: Boolean = false,
+)
+
+/** A verse of a [Reading]. [book] is a code, such as "MAT". */
+data class Verse(
+    val book: String,
+    val chapter: Int,
+    val verse: Int,
+    val text: String,
+    val startsParagraph: Boolean,
 )
 
 /**
@@ -29,4 +42,6 @@ data class OrthoDay(
     val readings: List<Reading>,
     /** From 0, an ordinary day, to 8. From 2 a saint has their own hymns. */
     val feastLevel: Int = 0,
+    /** What the fast leaves out, in orthocal's words. Null if it didn't say. */
+    val fastAbstentions: List<String>? = null,
 )

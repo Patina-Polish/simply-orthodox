@@ -43,7 +43,8 @@ sections:
 ```
 
 The widget and Home stack a section's lines (`stacked`, with bullets for saints); the
-notification puts them on one line (`oneLine`).
+notification puts them on one line (`oneLine`). Home's Fasting card says it in full instead:
+"Apostles Fast", "Avoid: meat, fish, dairy, eggs", "Allowed: wine, oil".
 
 ## 3. Widget render (icons on)
 

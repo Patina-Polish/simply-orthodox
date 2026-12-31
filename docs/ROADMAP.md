@@ -43,6 +43,36 @@ Known gaps:
 - **Lent leaves out** the kathisma and the Sixth Hour's reading from Isaiah.
 - **Wednesday and Friday of the week before Lent** leave out St. Ephraim's prayer.
 
+## Fasting and the month view
+
+Both work, and were checked on an API 36 emulator on 2026-12-30. The design and the data
+check are in `docs/superpowers/specs/2026-12-30-fasting-and-month-view-design.md`. Known gaps:
+
+- **Only this month and next are saved**, and each only once opened. Any other month needs a
+  connection after a restart.
+- **The rules are orthocal's.** A parish may keep another, and the month view says so.
+- **The widget and daily notification** still show orthocal's wording, "No overrides"
+  included. A small fasting widget could use `fastRule()`.
+
+## Scripture readings
+
+Tapping a reading on Home opens its text. Checked on an API 36 emulator on 2026-12-30.
+Before a public release:
+
+- **Ask about the UK.** The King James is public domain except there, where the Crown holds
+  printing rights. Ask Cambridge University Press whether that covers an app, and leave the
+  UK out of the Play listing until they answer.
+- **Write to orthocal's author.** He asks to hear who uses it. Also ask whether apps may show
+  Archimandrite Ephrem Lash's translations. Until then those 22 Vespers readings show only
+  their reference.
+
+Known gaps:
+
+- **Septuagint readings.** A few, such as Job on Good Friday, differ from what's read in
+  church. The page says so.
+- **The NKJV** (the Orthodox Study Bible's New Testament) needs a license from HarperCollins
+  Christian Publishing, and orthocal doesn't have it.
+
 ## Follow alerts: known limits
 
 Alerts work, and were seen firing on an API 36 emulator on 2026-12-30. Running the whole

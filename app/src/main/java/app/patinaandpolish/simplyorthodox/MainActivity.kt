@@ -39,7 +39,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.navigation.NavigationView
 import app.patinaandpolish.simplyorthodox.data.FollowPreferences
@@ -57,7 +56,9 @@ import app.patinaandpolish.simplyorthodox.ui.catalog.CatalogDetailActivity
 import app.patinaandpolish.simplyorthodox.ui.home.HomeView
 import app.patinaandpolish.simplyorthodox.ui.hours.HoursActivity
 import app.patinaandpolish.simplyorthodox.ui.home.HomeViewModel
+import app.patinaandpolish.simplyorthodox.ui.month.MonthActivity
 import app.patinaandpolish.simplyorthodox.ui.news.NewsView
+import app.patinaandpolish.simplyorthodox.ui.reading.ReadingActivity
 import app.patinaandpolish.simplyorthodox.data.OrthoRepository
 import app.patinaandpolish.simplyorthodox.data.WidgetConfig
 import app.patinaandpolish.simplyorthodox.data.WidgetPreferences
@@ -73,7 +74,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
-import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Calendar
@@ -126,6 +126,11 @@ class MainActivity : AppCompatActivity() {
             )
         } }
         ViewModelProvider(this, factory)[HomeViewModel::class.java]
+    }
+
+    /** The month view, which answers with the day that was tapped. */
+    private val chooseDay = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        MonthActivity.chosenDate(it.data)?.let(home::show)
     }
 
     /** Which pane is visible; drives whether the Home date actions show. */
@@ -421,7 +426,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPrepareOptionsMenu(menu: android.view.Menu): Boolean {
         val onHome = currentPaneId == R.id.nav_home
-        menu.findItem(R.id.action_pick_date)?.isVisible = onHome
+        menu.findItem(R.id.action_month)?.isVisible = onHome
         menu.findItem(R.id.action_search)?.isVisible = catalogPane() != null
         // "Today" only makes sense on Home and when not already showing today.
         menu.findItem(R.id.action_today)?.isVisible = onHome && home.state.value.date != LocalDate.now()
@@ -430,7 +435,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean =
         when (item.itemId) {
-            R.id.action_pick_date -> { pickDate(); true }
+            R.id.action_month -> { chooseDay.launch(MonthActivity.intent(this, home.state.value.date)); true }
             R.id.action_today -> { home.show(LocalDate.now()); true }
             else -> super.onOptionsItemSelected(item)
         }
@@ -441,6 +446,7 @@ class MainActivity : AppCompatActivity() {
         contentHome.onRetry = home::retry
         contentHome.onStep = home::step
         contentHome.onItemClick = { CatalogDetailActivity.start(this, it.id, it.name) }
+        contentHome.onReadingClick = { startActivity(ReadingActivity.intent(this, home.state.value.date, it)) }
         lifecycleScope.launch {
             home.state.collect {
                 contentHome.show(it)
@@ -448,20 +454,6 @@ class MainActivity : AppCompatActivity() {
                 if (currentPaneId == R.id.nav_home) invalidateOptionsMenu()
             }
         }
-    }
-
-    /** Opens a calendar picker at the date Home is showing. */
-    private fun pickDate() {
-        // The picker works in UTC midnights, which are whole epoch days.
-        val dayMillis = Duration.ofDays(1).toMillis()
-        val picker = MaterialDatePicker.Builder.datePicker()
-            .setTitleText(R.string.home_pick_date)
-            .setSelection(home.state.value.date.toEpochDay() * dayMillis)
-            .build()
-        picker.addOnPositiveButtonClickListener {
-            home.show(LocalDate.ofEpochDay(Math.floorDiv(it, dayMillis)))
-        }
-        picker.show(supportFragmentManager, "home_date_picker")
     }
 
     // --- Widgets pane ---------------------------------------------------------

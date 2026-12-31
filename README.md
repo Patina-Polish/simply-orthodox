@@ -5,7 +5,7 @@ fasting rules, feasts, commemorated saints, and scripture readings — sourced f
 [orthocal.info](https://orthocal.info).
 
 No account, no tracking, no ads. Calendar data takes one network call per calendar per
-day, cached on disk.
+day, cached on disk, and one for each month you look at.
 
 ---
 
@@ -26,7 +26,16 @@ larger sizes it shows the full day. It refreshes at local midnight, on timezone 
 clock changes, and retries on reconnect if the device was offline.
 
 **In-app day browser.** Open the app for the same content in full. Fling left/right
-to step a day, tap the calendar icon to jump to any date, tap "Today" to come back.
+to step a day, tap "Today" to come back. The fasting card says what to avoid and what is
+allowed.
+
+**Scripture readings.** Tap a reading on Home to read it in the King James Version. Works
+offline for days you've already opened. A few Vespers readings show only their reference,
+because that translation is under copyright.
+
+**Month view.** Tap the calendar icon to see a month's fasts and great feasts at a glance,
+and tap a day to open it. Each kind of fast has its own shape and color, with a key below.
+This month and next work offline once you've opened them; other months need a connection.
 
 **News.** Headlines from Orthodox outlets across jurisdictions, each with its own color.
 Pick the outlets and topics you follow, sort them, or show only today or this week. Tap

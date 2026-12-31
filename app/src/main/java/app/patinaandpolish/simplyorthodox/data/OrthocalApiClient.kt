@@ -23,9 +23,12 @@ internal fun httpGet(url: String): String {
     }
 }
 
-/** Supplies the raw JSON for a calendar day; implemented by the network client. */
+/** Supplies the raw JSON for calendar days; implemented by the network client. */
 interface DaySource {
     fun fetchJson(useJulian: Boolean, year: Int, month: Int, day: Int): String
+
+    /** Every day of a Gregorian month, as a JSON array. Julian days keep their Julian dates. */
+    fun fetchMonthJson(useJulian: Boolean, year: Int, month: Int): String
 }
 
 /**
@@ -39,10 +42,15 @@ class OrthocalApiClient(
     private val baseUrl: String = DEFAULT_BASE_URL,
 ) : DaySource {
 
-    override fun fetchJson(useJulian: Boolean, year: Int, month: Int, day: Int): String {
-        val calendar = if (useJulian) "julian" else "gregorian"
-        return httpGet("$baseUrl/$calendar/$year/$month/$day/")
-    }
+    /** Names the translation, because the reading page credits it and orthocal's default could change. */
+    override fun fetchJson(useJulian: Boolean, year: Int, month: Int, day: Int): String =
+        httpGet("${calendarUrl(useJulian)}/$year/$month/$day/?translation=kjv")
+
+    override fun fetchMonthJson(useJulian: Boolean, year: Int, month: Int): String =
+        httpGet("${calendarUrl(useJulian)}/$year/$month/")
+
+    private fun calendarUrl(useJulian: Boolean) =
+        "$baseUrl/${if (useJulian) "julian" else "gregorian"}"
 
     companion object {
         const val DEFAULT_BASE_URL = "https://orthocal.info/api"

@@ -18,13 +18,17 @@ import androidx.core.graphics.ColorUtils
 import com.google.android.material.card.MaterialCardView
 import app.patinaandpolish.simplyorthodox.R
 import app.patinaandpolish.simplyorthodox.data.OrthoDay
+import app.patinaandpolish.simplyorthodox.data.Reading
+import app.patinaandpolish.simplyorthodox.data.SectionKind
 import app.patinaandpolish.simplyorthodox.data.Vestment
 import app.patinaandpolish.simplyorthodox.data.catalog.CatalogListItem
 import app.patinaandpolish.simplyorthodox.data.celebration
 import app.patinaandpolish.simplyorthodox.data.headline
 import app.patinaandpolish.simplyorthodox.data.homeSections
 import app.patinaandpolish.simplyorthodox.data.julianDate
+import app.patinaandpolish.simplyorthodox.data.label
 import app.patinaandpolish.simplyorthodox.data.vestment
+import app.patinaandpolish.simplyorthodox.ui.fastText
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.abs
@@ -42,6 +46,9 @@ class HomeView @JvmOverloads constructor(
 
     /** A saint in the catalog was tapped. */
     var onItemClick: ((CatalogListItem) -> Unit)? = null
+
+    /** A reading was tapped: its place in the day's readings. */
+    var onReadingClick: ((Int) -> Unit)? = null
 
     private val loading: View
     private val error: View
@@ -103,12 +110,16 @@ class HomeView @JvmOverloads constructor(
             day.vestment(section.kind)?.let { color(card as MaterialCardView, it) }
             card.findViewById<TextView>(R.id.section_header).setText(section.kind.title)
             val body = card.findViewById<TextView>(R.id.section_body)
-            if (section.lines.any { it in links }) {
+            if (section.kind == SectionKind.READINGS) {
+                body.visibility = GONE
+                val list = card.findViewById<LinearLayout>(R.id.section_lines)
+                day.readings.forEachIndexed { index, reading -> list.addView(readingRow(list, reading, index)) }
+            } else if (section.lines.any { it in links }) {
                 body.visibility = GONE
                 val list = card.findViewById<LinearLayout>(R.id.section_lines)
                 for (line in section.lines) list.addView(row(list, line, links[line].orEmpty()))
             } else {
-                body.text = section.stacked
+                body.text = if (section.kind == SectionKind.FASTING) context.fastText(day) else section.stacked
             }
             sections.addView(card)
         }
@@ -116,17 +127,27 @@ class HomeView @JvmOverloads constructor(
 
     /** One feast or saint; tappable when the catalog has [items] for it. */
     private fun row(list: ViewGroup, line: String, items: List<CatalogListItem>): View {
-        if (items.isEmpty()) {
-            return LayoutInflater.from(context).inflate(R.layout.item_day_line, list, false)
-                .also { (it as TextView).text = line }
-        }
-        val row = LayoutInflater.from(context).inflate(R.layout.item_day_link, list, false) as TextView
-        row.text = line
+        if (items.isEmpty()) return line(list, R.layout.item_day_line, line)
+        val row = line(list, R.layout.item_day_link, line)
         row.setOnClickListener {
             if (items.size == 1) onItemClick?.invoke(items.first()) else chooseFrom(items, row)
         }
         return row
     }
+
+    /** One reading; tappable when we have its text. */
+    private fun readingRow(list: ViewGroup, reading: Reading, index: Int): View {
+        val text = listOf(reading.label, reading.display).filter { it.isNotBlank() }.joinToString(": ")
+        if (reading.copyrighted) {
+            return line(list, R.layout.item_day_line, text + "\n" + context.getString(R.string.reading_copyrighted))
+        }
+        if (reading.passage.isEmpty()) return line(list, R.layout.item_day_line, text)
+        return line(list, R.layout.item_day_link, text)
+            .also { it.setOnClickListener { onReadingClick?.invoke(index) } }
+    }
+
+    private fun line(list: ViewGroup, layout: Int, text: String): TextView =
+        (LayoutInflater.from(context).inflate(layout, list, false) as TextView).also { it.text = text }
 
     /** For a line that names several saints. */
     private fun chooseFrom(items: List<CatalogListItem>, anchor: View) {
