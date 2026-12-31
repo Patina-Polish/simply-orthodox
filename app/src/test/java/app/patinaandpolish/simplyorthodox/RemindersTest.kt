@@ -184,6 +184,15 @@ class RemindersTest {
         assertTrue(queued.isEmpty())
     }
 
+    /** Such as after an update, when they were taken back before the app was opened. */
+    @Test
+    fun theFirstCheckQueuesRemindersAgainWithoutExactAlarms() {
+        reminders.setOn(ReminderKind.DAILY, true)
+        queued.clear()
+        reminders.needExactAlarms()
+        assertEquals(setOf(DAILY), queued.keys)
+    }
+
     /** These names are on people's phones; changing one silently resets a setting. */
     @Test
     fun readsSettingsSavedByEarlierVersions() {

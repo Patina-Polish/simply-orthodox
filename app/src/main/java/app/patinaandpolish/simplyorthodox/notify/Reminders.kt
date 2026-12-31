@@ -113,7 +113,8 @@ class Reminders(
     fun needExactAlarms(): Boolean {
         val prefs = prefs(ReminderKind.DAILY.file)
         val exact = queue.exact
-        if (prefs.getBoolean(KEY_EXACT, false) && !exact) rearmAll()
+        // Never checked before counts as allowed: re-arming for nothing is harmless.
+        if (prefs.getBoolean(KEY_EXACT, true) && !exact) rearmAll()
         prefs.edit().putBoolean(KEY_EXACT, exact).apply()
         return !exact && ReminderKind.entries.any(::isOn)
     }

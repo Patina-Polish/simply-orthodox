@@ -15,7 +15,12 @@ class JulianDateTest {
 
     @Test
     fun aGregorianDateHasAJulianOne() {
-        assertEquals("December 31, 2026", julianDate(LocalDate.of(2027, 1, 13), Locale.US))
+        fun julian(date: String) = julianDate(LocalDate.parse(date), Locale.US)
+        assertEquals("December 31, 2026", julian("2027-01-13"))
+        // Not always 13 days apart. These are orthocal's dates.
+        assertEquals("February 26, 1900", julian("1900-03-10"))
+        assertEquals("February 29, 2100", julian("2100-03-14"))
+        assertEquals("March 6, 2100", julian("2100-03-20"))
     }
 
     @Test
